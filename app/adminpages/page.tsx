@@ -2,2608 +2,2265 @@
 
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useState, Suspense } from 'react';
-import { initialStudents, initialTeachers, initialAnnouncements, Student, Teacher, Announcement } from '@/data/mockData';
+import {
+  initialStudents,
+  initialTeachers,
+  initialAnnouncements,
+  Student,
+  Teacher,
+  Announcement,
+} from '@/data/mockData';
+import {
+  SchoolPortalShell,
+  SurfaceCard,
+  KpiCard,
+  ProgressRing,
+  ModalShell,
+  NavGroup,
+  StatusChip,
+  useSchoolTheme,
+  useSchoolToasts,
+  fieldClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+  filterPillClass,
+  tableHeaderClass,
+  tableRowClass,
+  resolvePalette,
+} from '@/components/school/SchoolShell';
+import { SchoolIcon } from '@/components/school/SchoolIcons';
 
 interface SubjectItem {
-    id: string;
-    name: string;
-    code: string;
-    grade: string;
+  id: string;
+  name: string;
+  code: string;
+  grade: string;
 }
 
 interface AdminUser {
-    id: string;
-    name: string;
-    email: string;
-    role: 'Super Admin' | 'Sub-Admin' | 'Accounts Admin' | 'Transport Admin';
-    status: 'Active' | 'Inactive';
-    lastLogin: string;
+  id: string;
+  name: string;
+  email: string;
+  role: 'Super Admin' | 'Sub-Admin' | 'Accounts Admin' | 'Transport Admin';
+  status: 'Active' | 'Inactive';
+  lastLogin: string;
 }
 
 interface PhotoAlbum {
-    id: string;
-    title: string;
-    category: string;
-    photoCount: number;
-    coverImage: string;
-    dateAdded: string;
+  id: string;
+  title: string;
+  category: string;
+  photoCount: number;
+  coverImage: string;
+  dateAdded: string;
 }
 
 interface MarksRecord {
-    id: string;
-    studentName: string;
-    grade: string;
-    examName: string;
-    subject: string;
-    marksObtained: number;
-    maxMarks: number;
+  id: string;
+  studentName: string;
+  grade: string;
+  examName: string;
+  subject: string;
+  marksObtained: number;
+  maxMarks: number;
 }
+
 interface ExamTimeTableSlot {
-    id: string;
-    examName: string;
-    grade: string;
-    subject: string;
-    date: string;
-    timeSlot: string;
+  id: string;
+  examName: string;
+  grade: string;
+  subject: string;
+  date: string;
+  timeSlot: string;
 }
+
 interface StudentFeeRecord {
-    id: string;
-    studentName: string;
-    grade: string;
-    totalFee: number;
-    paidAmount: number;
-    dueDate: string;
+  id: string;
+  studentName: string;
+  grade: string;
+  totalFee: number;
+  paidAmount: number;
+  dueDate: string;
 }
+
 interface FeeStructureItem {
-    id: string;
-    grade: string;
-    tuitionFee: number;
-    libraryFee: number;
-    busFee: number;
-    otherFee: number;
-    total: number;
+  id: string;
+  grade: string;
+  tuitionFee: number;
+  libraryFee: number;
+  busFee: number;
+  otherFee: number;
+  total: number;
 }
 
 interface TimeTableSlot {
-    id: string;
-    grade: string;
-    day: string;
-    period: string;
-    subject: string;
-    teacher: string;
+  id: string;
+  grade: string;
+  day: string;
+  period: string;
+  subject: string;
+  teacher: string;
 }
+
 interface ExamItem {
-    id: string;
-    name: string;
-    maxMarks: string;
-    passingMarks: string;
-    date: string;
+  id: string;
+  name: string;
+  maxMarks: string;
+  passingMarks: string;
+  date: string;
 }
 
 interface TransportAllocation {
-    id: string;
-    studentName: string;
-    grade: string;
-    routeNumber: string;
-    busNumber: string;
-    pickupPoint: string;
+  id: string;
+  studentName: string;
+  grade: string;
+  routeNumber: string;
+  busNumber: string;
+  pickupPoint: string;
 }
-
 
 interface CalendarEvent {
-    id: string;
-    title: string;
-    category: 'Holiday' | 'Exam' | 'Sports' | 'Cultural';
-    date: string;
-    description: string;
+  id: string;
+  title: string;
+  category: 'Holiday' | 'Exam' | 'Sports' | 'Cultural';
+  date: string;
+  description: string;
 }
 
+const TAB_META: Record<string, string> = {
+  dashboard: 'Campus Overview',
+  teachers: 'Faculty Directory',
+  students: 'Student Registry',
+  classes: 'Classes & Sections',
+  subjects: 'Curriculum & Subjects',
+  timetable: 'Master Time Table',
+  attendance: 'Daily Attendance',
+  'exam-setup': 'Exam Setup',
+  'exam-timetable': 'Exam Datesheet',
+  'fee-setup': 'Fee Structure',
+  'marks-ledger': 'Marks & Transcripts',
+  'fee-management': 'Fee Collection',
+  transport: 'Transport & Routes',
+  notices: 'Notices & Circulars',
+  calendar: 'Academic Calendar',
+  'photo-gallery': 'Campus Gallery',
+  'admin-management': 'Roles & Access',
+  settings: 'School Settings',
+};
+
+function initials(name: string) {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('');
+}
 
 function DashboardContent() {
-    const searchParams = useSearchParams();
-    const router = useRouter();
-    const role = searchParams.get('role') || 'admin';
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const role = searchParams.get('role') || 'admin';
+  const { theme, toggleTheme, isDark } = useSchoolTheme('light');
+  const { toasts, pushToast, dismissToast } = useSchoolToasts();
+  const accent = 'chancellery' as const;
+  const pal = resolvePalette(accent);
 
-    // Active Tab State for Admin Dashboard
-    const [activeTab, setActiveTab] = useState('dashboard');
-    const [exams, setExams] = useState<ExamItem[]>([
-        { id: '1', name: 'Mid-Term Examination 2026', maxMarks: '100', passingMarks: '35', date: '2026-09-15' },
-        { id: '2', name: 'Unit Test 1', maxMarks: '50', passingMarks: '18', date: '2026-07-10' },
-    ]);
-    const [newExamName, setNewExamName] = useState('');
-    const [newExamMax, setNewExamMax] = useState('100');
-    const [newExamPass, setNewExamPass] = useState('35');
-    const [newExamDate, setNewExamDate] = useState('');
-    const [isExamModalOpen, setIsExamModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('dashboard');
 
-    const [examTimetables, setExamTimetables] = useState<ExamTimeTableSlot[]>([
-        { id: '1', examName: 'Mid-Term Examination 2026', grade: '10th A', subject: 'Mathematics', date: '2026-09-15', timeSlot: '09:00 AM - 12:00 PM' },
-        { id: '2', examName: 'Mid-Term Examination 2026', grade: '10th A', subject: 'Advanced Physics', date: '2026-09-17', timeSlot: '09:00 AM - 12:00 PM' },
-    ]);
-    const [ettExamName, setEttExamName] = useState('Mid-Term Examination 2026');
-    const [ettGrade, setEttGrade] = useState('10th A');
-    const [ettSubject, setEttSubject] = useState('Mathematics');
-    const [ettDate, setEttDate] = useState('');
-    const [ettTimeSlot, setEttTimeSlot] = useState('09:00 AM - 12:00 PM');
-    const [isExamTtModalOpen, setIsExamTtModalOpen] = useState(false);
+  // Search & Filter states
+  const [teacherQuery, setTeacherQuery] = useState('');
+  const [studentQuery, setStudentQuery] = useState('');
+  const [studentGradeFilter, setStudentGradeFilter] = useState('All');
+  const [ttFilterGrade, setTtFilterGrade] = useState('All');
+  const [feeFilterStatus, setFeeFilterStatus] = useState<'All' | 'Paid' | 'Partial' | 'Pending'>('All');
+  const [calendarFilter, setCalendarFilter] = useState<'All' | CalendarEvent['category']>('All');
+  const [galleryFilter, setGalleryFilter] = useState('All');
+  const [previewAlbum, setPreviewAlbum] = useState<PhotoAlbum | null>(null);
 
+  // Core Data States
+  const [students, setStudents] = useState<Student[]>(initialStudents);
+  const [teachers, setTeachers] = useState<Teacher[]>(initialTeachers);
+  const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements);
 
-    const [photoAlbums, setPhotoAlbums] = useState<PhotoAlbum[]>([
-        { id: '1', title: 'Annual Day Celebration', category: 'Cultural', photoCount: 42, coverImage: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=400', dateAdded: '2026-04-12' },
-        { id: '2', title: 'Science Expo & Exhibits', category: 'Academics', photoCount: 28, coverImage: 'https://images.unsplash.com/photo-1567168544813-cc03465b4fa8?auto=format&fit=crop&q=80&w=400', dateAdded: '2026-03-20' },
-        { id: '3', title: 'Annual Sports Meet', category: 'Sports', photoCount: 56, coverImage: 'https://images.unsplash.com/photo-1576267423445-b2e0074d68a4?auto=format&fit=crop&q=80&w=400', dateAdded: '2026-01-15' },
-    ]);
-    const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
-    const [albumTitle, setAlbumTitle] = useState('');
-    const [albumCategory, setAlbumCategory] = useState('Cultural');
-    const [albumCount, setAlbumCount] = useState('15');
-    const [albumImage, setAlbumImage] = useState('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=400');
+  // Add Student / Teacher / Notice modals
+  const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
+  const [newStuName, setNewStuName] = useState('');
+  const [newStuGrade, setNewStuGrade] = useState('10th A');
+  const [newStuFee, setNewStuFee] = useState<'Paid' | 'Pending'>('Paid');
 
-    const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([
-        { id: '1', title: 'Independence Day Celebration', category: 'Cultural', date: '2026-08-15', description: 'Flag hoisting ceremony and cultural programs in the auditorium.' },
-        { id: '2', title: 'Mid-Term Examinations Begin', category: 'Exam', date: '2026-09-15', description: 'Start of term 1 centralized exams for classes 9th to 12th.' },
-        { id: '3', title: 'Diwali Holiday Break', category: 'Holiday', date: '2026-11-08', description: 'School closed for Deepavali festival holidays.' },
-    ]);
-    const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
-    const [evtTitle, setEvtTitle] = useState('');
-    const [evtCategory, setEvtCategory] = useState<'Holiday' | 'Exam' | 'Sports' | 'Cultural'>('Cultural');
-    const [evtDate, setEvtDate] = useState('');
-    const [evtDesc, setEvtDesc] = useState('');
+  const [isAddTeacherOpen, setIsAddTeacherOpen] = useState(false);
+  const [newTeaName, setNewTeaName] = useState('');
+  const [newTeaSubject, setNewTeaSubject] = useState('');
+  const [newTeaEmail, setNewTeaEmail] = useState('');
 
-    const [transportAllocations, setTransportAllocations] = useState<TransportAllocation[]>([
-        { id: '1', studentName: 'Aarav Sharma', grade: '10th A', routeNumber: 'Route 101', busNumber: 'KA-01-F-9821', pickupPoint: 'MG Road Metro Station' },
-        { id: '2', studentName: 'Ananya Patel', grade: '10th A', routeNumber: 'Route 102', busNumber: 'KA-01-F-4432', pickupPoint: 'Indiranagar 12th Main' },
-        { id: '3', studentName: 'Rohan Verma', grade: '9th B', routeNumber: 'Route 101', busNumber: 'KA-01-F-9821', pickupPoint: 'Brigade Road Signal' },
-    ]);
-    const [isTransportModalOpen, setIsTransportModalOpen] = useState(false);
-    const [tStudentName, setTStudentName] = useState('');
-    const [tGrade, setTGrade] = useState('10th A');
-    const [tRouteNumber, setTRouteNumber] = useState('Route 101 (North Zone)');
-    const [tBusNumber, setTBusNumber] = useState('KA-01-F-9821');
-    const [tPickupPoint, setTPickupPoint] = useState('');
+  const [isNoticeModalOpen, setIsNoticeModalOpen] = useState(false);
+  const [newNoticeTitle, setNewNoticeTitle] = useState('');
+  const [newNoticeContent, setNewNoticeContent] = useState('');
 
+  // Exams
+  const [exams, setExams] = useState<ExamItem[]>([
+    { id: '1', name: 'Mid-Term Examination 2026', maxMarks: '100', passingMarks: '35', date: '2026-09-15' },
+    { id: '2', name: 'Unit Test 1', maxMarks: '50', passingMarks: '18', date: '2026-07-10' },
+  ]);
+  const [newExamName, setNewExamName] = useState('');
+  const [newExamMax, setNewExamMax] = useState('100');
+  const [newExamPass, setNewExamPass] = useState('35');
+  const [newExamDate, setNewExamDate] = useState('');
+  const [isExamModalOpen, setIsExamModalOpen] = useState(false);
 
-    const [adminUsers, setAdminUsers] = useState<AdminUser[]>([
-        { id: '1', name: 'Vyshnavi V Gowda', email: 'vyshnavi@rakvih.com', role: 'Super Admin', status: 'Active', lastLogin: '2026-08-13 10:30 AM' },
-        { id: '2', name: 'Rajesh Kumar', email: 'rajesh.admin@school.edu', role: 'Accounts Admin', status: 'Active', lastLogin: '2026-08-12 04:15 PM' },
-        { id: '3', name: 'Priya Sharma', email: 'priya.transport@school.edu', role: 'Transport Admin', status: 'Inactive', lastLogin: '2026-07-28 09:00 AM' },
-    ]);
-    const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
-    const [admName, setAdmName] = useState('');
-    const [admEmail, setAdmEmail] = useState('');
-    const [admRole, setAdmRole] = useState<'Super Admin' | 'Sub-Admin' | 'Accounts Admin' | 'Transport Admin'>('Sub-Admin');
-    const [admStatus, setAdmStatus] = useState<'Active' | 'Inactive'>('Active');
+  // Exam Timetables
+  const [examTimetables, setExamTimetables] = useState<ExamTimeTableSlot[]>([
+    { id: '1', examName: 'Mid-Term Examination 2026', grade: '10th A', subject: 'Mathematics', date: '2026-09-15', timeSlot: '09:00 AM - 12:00 PM' },
+    { id: '2', examName: 'Mid-Term Examination 2026', grade: '10th A', subject: 'Advanced Physics', date: '2026-09-17', timeSlot: '09:00 AM - 12:00 PM' },
+  ]);
+  const [ettExamName, setEttExamName] = useState('Mid-Term Examination 2026');
+  const [ettGrade, setEttGrade] = useState('10th A');
+  const [ettSubject, setEttSubject] = useState('Mathematics');
+  const [ettDate, setEttDate] = useState('');
+  const [ettTimeSlot, setEttTimeSlot] = useState('09:00 AM - 12:00 PM');
+  const [isExamTtModalOpen, setIsExamTtModalOpen] = useState(false);
 
-    const [schoolName, setSchoolName] = useState('Rakvih School Demo & High School');
-    const [academicYear, setAcademicYear] = useState('2026-2027');
-    const [schoolAddress, setSchoolAddress] = useState('#45, Knowledge Park, Outer Ring Road, Bengaluru - 560103');
-    const [contactEmail, setContactEmail] = useState('info@prashanthischool.edu');
-    const [contactPhone, setContactPhone] = useState('+91 80 2345 6789');
-    const [socialFacebook, setSocialFacebook] = useState('https://facebook.com/prashanthischool');
-    const [socialInstagram, setSocialInstagram] = useState('https://instagram.com/prashanthi_edu');
-    const [socialTwitter, setSocialTwitter] = useState('https://twitter.com/prashanthi_sch');
-    const [socialYoutube, setSocialYoutube] = useState('https://youtube.com/@prashanthischool');
-    const [isSettingsSaved, setIsSettingsSaved] = useState(false);
+  // Photo Albums
+  const [photoAlbums, setPhotoAlbums] = useState<PhotoAlbum[]>([
+    { id: '1', title: 'Annual Day Celebration', category: 'Cultural', photoCount: 42, coverImage: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600', dateAdded: '2026-04-12' },
+    { id: '2', title: 'Science Expo & Exhibits', category: 'Academics', photoCount: 28, coverImage: 'https://images.unsplash.com/photo-1567168544813-cc03465b4fa8?auto=format&fit=crop&q=80&w=600', dateAdded: '2026-03-20' },
+    { id: '3', title: 'Annual Sports Meet', category: 'Sports', photoCount: 56, coverImage: 'https://images.unsplash.com/photo-1576267423445-b2e0074d68a4?auto=format&fit=crop&q=80&w=600', dateAdded: '2026-01-15' },
+  ]);
+  const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
+  const [albumTitle, setAlbumTitle] = useState('');
+  const [albumCategory, setAlbumCategory] = useState('Cultural');
+  const [albumCount, setAlbumCount] = useState('15');
+  const [albumImage, setAlbumImage] = useState('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=600');
 
-    const [feeStructures, setFeeStructures] = useState<FeeStructureItem[]>([
-        { id: '1', grade: '10th A', tuitionFee: 25000, libraryFee: 2000, busFee: 5000, otherFee: 1500, total: 33500 },
-        { id: '2', grade: '9th B', tuitionFee: 22000, libraryFee: 2000, busFee: 5000, otherFee: 1500, total: 30500 },
-    ]);
-    const [feeGrade, setFeeGrade] = useState('11th Science');
-    const [tuitionAmount, setTuitionAmount] = useState('30000');
-    const [libraryAmount, setLibraryAmount] = useState('2500');
-    const [busAmount, setBusAmount] = useState('5000');
-    const [otherAmount, setOtherAmount] = useState('2000');
-    const [isFeeModalOpen, setIsFeeModalOpen] = useState(false);
+  // Calendar
+  const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([
+    { id: '1', title: 'Independence Day Celebration', category: 'Cultural', date: '2026-08-15', description: 'Flag hoisting ceremony and cultural programs in the auditorium.' },
+    { id: '2', title: 'Mid-Term Examinations Begin', category: 'Exam', date: '2026-09-15', description: 'Start of term 1 centralized exams for classes 9th to 12th.' },
+    { id: '3', title: 'Diwali Holiday Break', category: 'Holiday', date: '2026-11-08', description: 'School closed for Deepavali festival holidays.' },
+  ]);
+  const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
+  const [evtTitle, setEvtTitle] = useState('');
+  const [evtCategory, setEvtCategory] = useState<'Holiday' | 'Exam' | 'Sports' | 'Cultural'>('Cultural');
+  const [evtDate, setEvtDate] = useState('');
+  const [evtDesc, setEvtDesc] = useState('');
 
-    const [marksLedger, setMarksLedger] = useState<MarksRecord[]>([
-        { id: '1', studentName: 'Aarav Sharma', grade: '10th A', examName: 'Mid-Term Examination 2026', subject: 'Mathematics', marksObtained: 88, maxMarks: 100 },
-        { id: '2', studentName: 'Ananya Patel', grade: '10th A', examName: 'Mid-Term Examination 2026', subject: 'Advanced Physics', marksObtained: 92, maxMarks: 100 },
-        { id: '3', studentName: 'Rohan Verma', grade: '9th B', examName: 'Unit Test 1', subject: 'Science', marksObtained: 42, maxMarks: 50 },
-    ]);
-    const [isMarksModalOpen, setIsMarksModalOpen] = useState(false);
-    const [mStudentName, setMStudentName] = useState('');
-    const [mGrade, setMGrade] = useState('10th A');
-    const [mExamName, setMExamName] = useState('Mid-Term Examination 2026');
-    const [mSubject, setMSubject] = useState('Mathematics');
-    const [mObtained, setMObtained] = useState('');
-    const [mMax, setMMax] = useState('100');
+  // Transport
+  const [transportAllocations, setTransportAllocations] = useState<TransportAllocation[]>([
+    { id: '1', studentName: 'Aarav Sharma', grade: '10th A', routeNumber: 'Route 101', busNumber: 'KA-01-F-9821', pickupPoint: 'MG Road Metro Station' },
+    { id: '2', studentName: 'Ananya Patel', grade: '10th A', routeNumber: 'Route 102', busNumber: 'KA-01-F-4432', pickupPoint: 'Indiranagar 12th Main' },
+    { id: '3', studentName: 'Rohan Verma', grade: '9th B', routeNumber: 'Route 101', busNumber: 'KA-01-F-9821', pickupPoint: 'Brigade Road Signal' },
+  ]);
+  const [isTransportModalOpen, setIsTransportModalOpen] = useState(false);
+  const [tStudentName, setTStudentName] = useState('');
+  const [tGrade, setTGrade] = useState('10th A');
+  const [tRouteNumber, setTRouteNumber] = useState('Route 101');
+  const [tBusNumber, setTBusNumber] = useState('KA-01-F-9821');
+  const [tPickupPoint, setTPickupPoint] = useState('');
 
+  // Admin Users
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([
+    { id: '1', name: 'Vyshnavi V Gowda', email: 'vyshnavi@rakvih.com', role: 'Super Admin', status: 'Active', lastLogin: '2026-08-13 10:30 AM' },
+    { id: '2', name: 'Rajesh Kumar', email: 'rajesh.admin@school.edu', role: 'Accounts Admin', status: 'Active', lastLogin: '2026-08-12 04:15 PM' },
+    { id: '3', name: 'Priya Sharma', email: 'priya.transport@school.edu', role: 'Transport Admin', status: 'Inactive', lastLogin: '2026-07-28 09:00 AM' },
+  ]);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const [admName, setAdmName] = useState('');
+  const [admEmail, setAdmEmail] = useState('');
+  const [admRole, setAdmRole] = useState<'Super Admin' | 'Sub-Admin' | 'Accounts Admin' | 'Transport Admin'>('Sub-Admin');
+  const [admStatus, setAdmStatus] = useState<'Active' | 'Inactive'>('Active');
 
-    const [feeRecords, setFeeRecords] = useState<StudentFeeRecord[]>([
-        { id: '1', studentName: 'Aarav Sharma', grade: '10th A', totalFee: 33500, paidAmount: 25000, dueDate: '2026-06-30' },
-        { id: '2', studentName: 'Ananya Patel', grade: '10th A', totalFee: 33500, paidAmount: 33500, dueDate: '2026-06-30' },
-        { id: '3', studentName: 'Rohan Verma', grade: '9th B', totalFee: 30500, paidAmount: 10000, dueDate: '2026-07-15' },
-    ]);
-    const [isFeePaymentModalOpen, setIsFeePaymentModalOpen] = useState(false);
-    const [recordStudentName, setRecordStudentName] = useState('');
-    const [recordGrade, setRecordGrade] = useState('10th A');
-    const [recordTotalFee, setRecordTotalFee] = useState('33500');
-    const [recordPaidAmount, setRecordPaidAmount] = useState('');
-    const [recordDueDate, setRecordDueDate] = useState('');
+  // Settings
+  const [schoolName, setSchoolName] = useState('Rakvih Academy');
+  const [academicYear, setAcademicYear] = useState('2026-2027');
+  const [schoolAddress, setSchoolAddress] = useState('#45, Knowledge Park, Outer Ring Road, Bengaluru - 560103');
+  const [contactEmail, setContactEmail] = useState('info@prashanthischool.edu');
+  const [contactPhone, setContactPhone] = useState('+91 80 2345 6789');
+  const [socialFacebook, setSocialFacebook] = useState('https://facebook.com/prashanthischool');
+  const [socialInstagram, setSocialInstagram] = useState('https://instagram.com/prashanthi_edu');
+  const [socialTwitter, setSocialTwitter] = useState('https://twitter.com/prashanthi_sch');
+  const [socialYoutube, setSocialYoutube] = useState('https://youtube.com/@prashanthischool');
+  const [isSettingsSaved, setIsSettingsSaved] = useState(false);
 
-    // Shared Demo State
-    const [students, setStudents] = useState<Student[]>(initialStudents);
-    const [teachers] = useState<Teacher[]>(initialTeachers);
-    const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements);
+  // Fee Structures
+  const [feeStructures, setFeeStructures] = useState<FeeStructureItem[]>([
+    { id: '1', grade: '10th A', tuitionFee: 25000, libraryFee: 2000, busFee: 5000, otherFee: 1500, total: 33500 },
+    { id: '2', grade: '9th B', tuitionFee: 22000, libraryFee: 2000, busFee: 5000, otherFee: 1500, total: 30500 },
+  ]);
+  const [feeGrade, setFeeGrade] = useState('11th Science');
+  const [tuitionAmount, setTuitionAmount] = useState('30000');
+  const [libraryAmount, setLibraryAmount] = useState('2500');
+  const [busAmount, setBusAmount] = useState('5000');
+  const [otherAmount, setOtherAmount] = useState('2000');
+  const [isFeeModalOpen, setIsFeeModalOpen] = useState(false);
 
-    // 1. Subjects State & Form
-    const [subjects, setSubjects] = useState<SubjectItem[]>([
-        { id: '1', name: 'Mathematics', code: 'MATH101', grade: '10th A' },
-        { id: '2', name: 'Advanced Physics', code: 'PHY202', grade: '10th A' },
-        { id: '3', name: 'Organic Chemistry', code: 'CHEM301', grade: '9th B' },
-    ]);
-    const [newSubName, setNewSubName] = useState('');
-    const [newSubCode, setNewSubCode] = useState('');
-    const [newSubGrade, setNewSubGrade] = useState('10th A');
+  // Marks Ledger
+  const [marksLedger, setMarksLedger] = useState<MarksRecord[]>([
+    { id: '1', studentName: 'Aarav Sharma', grade: '10th A', examName: 'Mid-Term Examination 2026', subject: 'Mathematics', marksObtained: 88, maxMarks: 100 },
+    { id: '2', studentName: 'Ananya Patel', grade: '10th A', examName: 'Mid-Term Examination 2026', subject: 'Advanced Physics', marksObtained: 92, maxMarks: 100 },
+    { id: '3', studentName: 'Rohan Verma', grade: '9th B', examName: 'Unit Test 1', subject: 'Science', marksObtained: 42, maxMarks: 50 },
+  ]);
+  const [isMarksModalOpen, setIsMarksModalOpen] = useState(false);
+  const [mStudentName, setMStudentName] = useState('');
+  const [mGrade, setMGrade] = useState('10th A');
+  const [mExamName, setMExamName] = useState('Mid-Term Examination 2026');
+  const [mSubject, setMSubject] = useState('Mathematics');
+  const [mObtained, setMObtained] = useState('');
+  const [mMax, setMMax] = useState('100');
 
-    // 2. Time Table State & Form (Class-wise)
-    const [timetables, setTimetables] = useState<TimeTableSlot[]>([
-        { id: '1', grade: '10th A', day: 'Monday', period: 'Period 1 (09:00 AM)', subject: 'Mathematics', teacher: 'Mr. Rajesh Kumar' },
-        { id: '2', grade: '10th A', day: 'Monday', period: 'Period 2 (10:00 AM)', subject: 'Advanced Physics', teacher: 'Ms. Priya Singh' },
-        { id: '3', grade: '9th B', day: 'Monday', period: 'Period 1 (09:00 AM)', subject: 'Organic Chemistry', teacher: 'Ms. Priya Singh' },
-    ]);
-    const [ttGrade, setTtGrade] = useState('10th A');
-    const [ttDay, setTtDay] = useState('Monday');
-    const [ttPeriod, setTtPeriod] = useState('Period 1 (09:00 AM)');
-    const [ttSubject, setTtSubject] = useState('Mathematics');
-    const [ttTeacher, setTtTeacher] = useState('Mr. Rajesh Kumar');
-    const [isSubjectModalOpen, setIsSubjectModalOpen] = useState(false);
-    // 3. Attendance Demo State (Class-wise interactive toggle)
-    const [attendanceClass, setAttendanceClass] = useState('10th A');
-    const [studentAttendanceStatus, setStudentAttendanceStatus] = useState<Record<string, string>>({
-        '1': 'Present',
-        '2': 'Present',
-        '3': 'Absent',
-    });
+  // Fee Records
+  const [feeRecords, setFeeRecords] = useState<StudentFeeRecord[]>([
+    { id: '1', studentName: 'Aarav Sharma', grade: '10th A', totalFee: 33500, paidAmount: 25000, dueDate: '2026-06-30' },
+    { id: '2', studentName: 'Ananya Patel', grade: '10th A', totalFee: 33500, paidAmount: 33500, dueDate: '2026-06-30' },
+    { id: '3', studentName: 'Rohan Verma', grade: '9th B', totalFee: 30500, paidAmount: 10000, dueDate: '2026-07-15' },
+  ]);
+  const [isFeePaymentModalOpen, setIsFeePaymentModalOpen] = useState(false);
+  const [recordStudentName, setRecordStudentName] = useState('');
+  const [recordGrade, setRecordGrade] = useState('10th A');
+  const [recordTotalFee, setRecordTotalFee] = useState('33500');
+  const [recordPaidAmount, setRecordPaidAmount] = useState('');
+  const [recordDueDate, setRecordDueDate] = useState('');
 
-    // Sidebar Group Structure
-    const sidebarGroups = [
-        { title: 'Overview', items: [{ id: 'dashboard', label: 'Dashboard' }] },
-        {
-            title: 'Academics',
-            items: [
-                { id: 'teachers', label: 'Teachers' },
-                { id: 'students', label: 'Students' },
-                { id: 'classes', label: 'Classes & Sections' },
-                { id: 'subjects', label: 'Subjects' },
-                { id: 'timetable', label: 'Time Table' },
-            ],
-        },
-        {
-            title: 'Operations',
-            items: [
-                { id: 'attendance', label: 'Attendance' },
-                { id: 'exam-setup', label: 'Exam Setup' },
-                { id: 'exam-timetable', label: 'Exam Time Table' },
-                { id: 'fee-setup', label: 'Fee Setup' },
-            ],
-        },
-        {
-            title: 'Data Center',
-            items: [
-                { id: 'marks-ledger', label: 'Marks Ledger' },
-                { id: 'fee-management', label: 'Fee Management' },
+  // Subjects
+  const [subjects, setSubjects] = useState<SubjectItem[]>([
+    { id: '1', name: 'Mathematics', code: 'MATH101', grade: '10th A' },
+    { id: '2', name: 'Advanced Physics', code: 'PHY202', grade: '10th A' },
+    { id: '3', name: 'Organic Chemistry', code: 'CHEM301', grade: '9th B' },
+  ]);
+  const [newSubName, setNewSubName] = useState('');
+  const [newSubCode, setNewSubCode] = useState('');
+  const [newSubGrade, setNewSubGrade] = useState('10th A');
+  const [isSubjectModalOpen, setIsSubjectModalOpen] = useState(false);
 
-            ],
-        },
-        { title: 'Logistics', items: [{ id: 'transport', label: 'Transport' }] },
-        {
-            title: 'Communication',
-            items: [
-                { id: 'notices', label: 'Notices' },
-                { id: 'calendar', label: 'Calendar' },
-                { id: 'photo-gallery', label: 'Photo Gallery' },
-            ],
-        },
-        {
-            title: 'System',
-            items: [
-                { id: 'admin-management', label: 'Admin Management' },
-                { id: 'settings', label: 'Settings' },
-            ],
-        },
-    ];
+  // Time Table
+  const [timetables, setTimetables] = useState<TimeTableSlot[]>([
+    { id: '1', grade: '10th A', day: 'Monday', period: 'Period 1 (09:00 AM)', subject: 'Mathematics', teacher: 'Mr. Rajesh Kumar' },
+    { id: '2', grade: '10th A', day: 'Monday', period: 'Period 2 (10:00 AM)', subject: 'Advanced Physics', teacher: 'Ms. Priya Singh' },
+    { id: '3', grade: '9th B', day: 'Monday', period: 'Period 1 (09:00 AM)', subject: 'Organic Chemistry', teacher: 'Ms. Priya Singh' },
+  ]);
+  const [ttGrade, setTtGrade] = useState('10th A');
+  const [ttDay, setTtDay] = useState('Monday');
+  const [ttPeriod, setTtPeriod] = useState('Period 1 (09:00 AM)');
+  const [ttSubject, setTtSubject] = useState('Mathematics');
+  const [ttTeacher, setTtTeacher] = useState('Mr. Rajesh Kumar');
 
-    return (
-        <div className="min-h-screen bg-slate-950 text-slate-100 flex">
-            {/* Sidebar */}
-            <aside className="w-72 bg-slate-900 border-r border-slate-800 flex flex-col h-screen sticky top-0">
-                <div className="p-6 border-b border-slate-800">
-                    <h2 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-transparent">
-                        Rakvih School Demo
-                    </h2>
-                    <div className="mt-3 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Role: {role}</span>
-                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+  // Attendance
+  const [attendanceClass, setAttendanceClass] = useState('10th A');
+  const [studentAttendanceStatus, setStudentAttendanceStatus] = useState<Record<string, 'Present' | 'Absent' | 'Late'>>({
+    '1': 'Present',
+    '2': 'Present',
+    '3': 'Absent',
+  });
+
+  // Computed KPIs
+  const totalFeeExpected = feeRecords.reduce((a, r) => a + r.totalFee, 0);
+  const totalFeeCollected = feeRecords.reduce((a, r) => a + r.paidAmount, 0);
+  const feeCollectionRate = totalFeeExpected > 0 ? Math.round((totalFeeCollected / totalFeeExpected) * 100) : 86;
+
+  const attendanceStudents = students.filter((s) => s.grade === attendanceClass);
+  const presentCount = attendanceStudents.filter((s) => (studentAttendanceStatus[s.id] || 'Present') === 'Present').length;
+
+  const navGroups: NavGroup[] = [
+    {
+      title: 'Overview',
+      items: [{ id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }],
+    },
+    {
+      title: 'Academics',
+      items: [
+        { id: 'teachers', label: 'Teachers', icon: 'teachers', badge: teachers.length },
+        { id: 'students', label: 'Students', icon: 'students', badge: students.length },
+        { id: 'classes', label: 'Classes & Sections', icon: 'classes' },
+        { id: 'subjects', label: 'Subjects', icon: 'subjects', badge: subjects.length },
+        { id: 'timetable', label: 'Time Table', icon: 'timetable' },
+      ],
+    },
+    {
+      title: 'Operations',
+      items: [
+        { id: 'attendance', label: 'Attendance', icon: 'attendance' },
+        { id: 'exam-setup', label: 'Exam Setup', icon: 'exam' },
+        { id: 'exam-timetable', label: 'Exam Time Table', icon: 'examTimetable' },
+        { id: 'fee-setup', label: 'Fee Setup', icon: 'feeSetup' },
+      ],
+    },
+    {
+      title: 'Data Center',
+      items: [
+        { id: 'marks-ledger', label: 'Marks Ledger', icon: 'marks' },
+        { id: 'fee-management', label: 'Fee Management', icon: 'feeManagement' },
+      ],
+    },
+    {
+      title: 'Logistics',
+      items: [{ id: 'transport', label: 'Transport', icon: 'transport', badge: transportAllocations.length }],
+    },
+    {
+      title: 'Communication',
+      items: [
+        { id: 'notices', label: 'Notices', icon: 'notices', badge: announcements.length },
+        { id: 'calendar', label: 'Calendar', icon: 'calendar' },
+        { id: 'photo-gallery', label: 'Photo Gallery', icon: 'gallery' },
+      ],
+    },
+    {
+      title: 'System',
+      items: [
+        { id: 'admin-management', label: 'Admin Management', icon: 'admin' },
+        { id: 'settings', label: 'Settings', icon: 'settings' },
+      ],
+    },
+  ];
+
+  const pageTitle = TAB_META[activeTab] || 'Campus Overview';
+  const primaryBtn = primaryButtonClass(accent);
+  const secondaryBtn = secondaryButtonClass(isDark);
+  const linkColor = isDark ? pal.primaryTextDark : pal.primaryTextLight;
+
+  const weeklyAttendanceData = [
+    { day: 'Mon', val: 94 },
+    { day: 'Tue', val: 96 },
+    { day: 'Wed', val: 92 },
+    { day: 'Thu', val: 95 },
+    { day: 'Fri', val: 97 },
+    { day: 'Sat', val: 89 },
+  ];
+
+  return (
+    <SchoolPortalShell
+      portalName="Chancellery Suite"
+      schoolTitle={schoolName}
+      subtitle="Administration"
+      roleBadge={`Role: ${role.toUpperCase()}`}
+      userName="Vyshnavi V Gowda"
+      userMeta="Super Administrator"
+      userInitials="VG"
+      accent={accent}
+      theme={theme}
+      onToggleTheme={toggleTheme}
+      navGroups={navGroups}
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      activeTitle={pageTitle}
+      onLogout={() => router.push('/')}
+      toasts={toasts}
+      onDismissToast={dismissToast}
+      notifications={[
+        { id: 'n1', title: 'Fee ledger synced with finance', time: 'Just now', tag: 'Finance' },
+        { id: 'n2', title: `${announcements.length} campus notices active`, time: 'Today', tag: 'Broadcast' },
+        { id: 'n3', title: 'Mid-Term Exam schedule published', time: '2h ago', tag: 'Exams' },
+      ]}
+      headerRight={
+        <span className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold ${isDark ? pal.pillDark : pal.pillLight}`}>
+          <SchoolIcon name="calendar" className="w-3.5 h-3.5" />
+          Session {academicYear}
+        </span>
+      }
+    >
+      {/* 1. DASHBOARD */}
+      {activeTab === 'dashboard' && (
+        <div className="space-y-6">
+          {/* Executive Hero Spotlight */}
+          <div className={`rounded-[26px] border p-6 sm:p-8 relative overflow-hidden shadow-xs ${isDark ? pal.heroDark : pal.heroLight}`}>
+            <div className={`pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full blur-3xl ${pal.heroOrbA}`} />
+            <div className={`pointer-events-none absolute right-24 -bottom-24 w-64 h-64 rounded-full blur-3xl ${pal.heroOrbB}`} />
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-2.5 max-w-2xl">
+                <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold border ${isDark ? pal.pillDark : pal.pillLight}`}>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Campus Systems Operational • {academicYear}
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Welcome back to {schoolName}</h2>
+                <p className="text-sm opacity-70 leading-relaxed">
+                  Monitor daily student attendance, fee collection progress, faculty schedules, and exam readiness in one place.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className={`flex items-center gap-3 px-4 py-3 rounded-2xl border ${isDark ? 'bg-white/[0.05] border-white/10' : 'bg-white/85 border-black/[0.06]'}`}>
+                  <ProgressRing percentage={feeCollectionRate} size={56} stroke={6} color={pal.ringHex} isDark={isDark} />
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider opacity-55">Fee Recovery</p>
+                    <p className="text-sm font-bold">₹{totalFeeCollected.toLocaleString()}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => setActiveTab('fee-management')} className={primaryBtn}>
+                    <SchoolIcon name="feeManagement" className="w-4 h-4" />
+                    Record Payment
+                  </button>
+                  <button type="button" onClick={() => setActiveTab('notices')} className={secondaryBtn}>
+                    <SchoolIcon name="notices" className="w-4 h-4" />
+                    Broadcast Notice
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bento KPI Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <KpiCard isDark={isDark} label="Active Students" value={students.length} subtext="Enrolled across active grades" trend="+12% term" icon="students" tone="violet" spark={[62, 74, 70, 82, 88, 95, 100]} />
+            <KpiCard isDark={isDark} label="Verified Faculty" value={teachers.length} subtext="100% timetable coverage" trend="Verified" icon="teachers" tone="indigo" spark={[80, 80, 85, 90, 90, 95, 100]} />
+            <KpiCard isDark={isDark} label="Fee Collection" value={`${feeCollectionRate}%`} subtext={`₹${totalFeeCollected.toLocaleString()} of ₹${totalFeeExpected.toLocaleString()}`} trend="On Track" icon="feeManagement" tone="emerald" spark={[45, 58, 63, 71, 79, 84, feeCollectionRate]} />
+            <KpiCard isDark={isDark} label="Live Circulars" value={announcements.length} subtext="Broadcasted to campus" trend="Active" icon="notices" tone="amber" spark={[30, 50, 40, 70, 60, 85, 90]} />
+          </div>
+
+          {/* Analytics Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <SurfaceCard isDark={isDark} accent={accent} className="lg:col-span-2 p-6 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-base font-bold">Campus Performance &amp; Attendance Pulse</h3>
+                  <p className="text-xs opacity-60 mt-0.5">Weekly attendance trend and operational utilization metrics</p>
+                </div>
+                <StatusChip label="94.2% Weekly Avg" tone="success" isDark={isDark} />
+              </div>
+
+              <div className="grid grid-cols-6 gap-3 items-end h-40 pt-4 px-2">
+                {weeklyAttendanceData.map((d) => (
+                  <div key={d.day} className="flex flex-col items-center gap-2 h-full justify-end group">
+                    <span className="text-[11px] font-mono font-bold opacity-60 group-hover:opacity-100">{d.val}%</span>
+                    <div className={`w-full max-w-[42px] h-28 rounded-2xl p-1 flex items-end ${isDark ? 'bg-white/[0.05]' : 'bg-black/[0.04]'}`}>
+                      <div
+                        className="w-full rounded-xl bg-gradient-to-t from-[#5B21B6] via-[#7C3AED] to-[#F59E0B] transition-all duration-500 group-hover:brightness-110"
+                        style={{ height: `${d.val}%` }}
+                      />
                     </div>
-                </div>
+                    <span className="text-xs font-semibold opacity-60">{d.day}</span>
+                  </div>
+                ))}
+              </div>
 
-                <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                    {role === 'admin' ? (
-                        sidebarGroups.map((group, idx) => (
-                            <div key={idx} className="space-y-1">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 px-3 mb-2">{group.title}</p>
-                                {group.items.map((item) => (
-                                    <button
-                                        key={item.id}
-                                        onClick={() => setActiveTab(item.id)}
-                                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-all ${activeTab === item.id
-                                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 font-semibold'
-                                            : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-                                            }`}
-                                    >
-                                        {item.label}
-                                    </button>
-                                ))}
-                            </div>
-                        ))
-                    ) : (
-                        <div className="text-xs text-slate-400 p-2">Standard view active for {role}.</div>
-                    )}
-                </div>
-
-                <div className="p-4 border-t border-slate-800 bg-slate-900/50">
-                    <button
-                        onClick={() => router.push('/')}
-                        className="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-all"
-                    >
-                        Logout / Switch Role
-                    </button>
-                </div>
-            </aside>
-
-            {/* Main Content Area */}
-            <main className="flex-1 p-8 overflow-y-auto max-h-screen">
-                <header className="flex justify-between items-center mb-8 pb-4 border-b border-slate-800">
-                    <div>
-                        <h1 className="text-2xl font-bold capitalize tracking-tight">
-                            {role === 'admin' ? activeTab.replace('-', ' ') : `${role} Dashboard`}
-                        </h1>
-                        <p className="text-sm text-slate-400 mt-0.5">Manage school operations and view analytics seamlessly.</p>
+              <div className={`grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t ${isDark ? 'border-white/[0.08]' : 'border-black/[0.06]'}`}>
+                {[
+                  { label: 'Overall Attendance', pct: 94.2, color: 'bg-emerald-500' },
+                  { label: 'Fee Collection', pct: feeCollectionRate, color: 'bg-[#6D28D9]' },
+                  { label: 'Fleet Utilization', pct: 78.0, color: 'bg-[#D97706]' },
+                ].map((m) => (
+                  <div key={m.label} className="space-y-1.5">
+                    <div className="flex justify-between text-xs font-semibold">
+                      <span className="opacity-65">{m.label}</span>
+                      <span>{m.pct}%</span>
                     </div>
-                    <span className="px-3 py-1 bg-slate-900 border border-slate-800 rounded-lg text-xs font-medium text-slate-400">
-                        Academic Year: 2026-27
+                    <div className={`h-2 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/[0.06]'}`}>
+                      <div className={`h-full rounded-full ${m.color}`} style={{ width: `${m.pct}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </SurfaceCard>
+
+            <div className="space-y-5">
+              <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wider opacity-55">Fee Health</p>
+                  <h3 className="text-lg font-bold">₹{totalFeeCollected.toLocaleString()}</h3>
+                  <p className="text-xs opacity-65">
+                    Pending: <span className={`font-semibold ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>₹{(totalFeeExpected - totalFeeCollected).toLocaleString()}</span>
+                  </p>
+                </div>
+                <ProgressRing percentage={feeCollectionRate} size={88} stroke={8} color="#059669" label="PAID" isDark={isDark} />
+              </SurfaceCard>
+
+              <SurfaceCard isDark={isDark} accent={accent} className="p-6 space-y-3">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider opacity-55">Quick Actions</h3>
+                {[
+                  { tab: 'marks-ledger', label: 'Add Grade Transcript', icon: 'marks' as const },
+                  { tab: 'transport', label: 'Allocate Student Bus', icon: 'transport' as const },
+                  { tab: 'attendance', label: 'Take Section Attendance', icon: 'attendance' as const },
+                  { tab: 'exam-setup', label: 'Configure New Exam', icon: 'exam' as const },
+                ].map((action) => (
+                  <button
+                    key={action.tab}
+                    type="button"
+                    onClick={() => setActiveTab(action.tab)}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-xs font-semibold transition-all cursor-pointer ${
+                      isDark ? 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10' : 'bg-black/[0.025] hover:bg-black/[0.05] border-black/[0.06]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <SchoolIcon name={action.icon} className={`w-4 h-4 ${linkColor}`} />
+                      {action.label}
                     </span>
-                </header>
-
-                {role === 'admin' && (
-                    <div className="space-y-6">
-                        {/* 1. DASHBOARD */}
-                        {/* 1. DASHBOARD OVERVIEW */}
-                        {activeTab === 'dashboard' && (
-                            <div className="space-y-6">
-                                {/* Top Metric Cards */}
-                                <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-                                    <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl flex flex-col justify-between">
-                                        <div>
-                                            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Students</p>
-                                            <p className="text-3xl font-bold mt-2 text-blue-400">{students?.length || 1420}</p>
-                                        </div>
-                                        <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between">
-                                            <span>Active Enrollments</span>
-                                            <span className="text-emerald-400 font-semibold">+12% this term</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl flex flex-col justify-between">
-                                        <div>
-                                            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Teachers</p>
-                                            <p className="text-3xl font-bold mt-2 text-indigo-400">{teachers?.length || 68}</p>
-                                        </div>
-                                        <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between">
-                                            <span>Faculty Staff</span>
-                                            <span className="text-indigo-400 font-semibold">100% Verified</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl flex flex-col justify-between">
-                                        <div>
-                                            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Fee Collection</p>
-                                            <p className="text-3xl font-bold mt-2 text-emerald-400">
-                                                {typeof feeRecords !== 'undefined' && feeRecords.length > 0
-                                                    ? `${Math.round((feeRecords.reduce((acc, r) => acc + r.paidAmount, 0) / feeRecords.reduce((acc, r) => acc + r.totalFee, 0)) * 100)}%`
-                                                    : '86.4%'}
-                                            </p>
-                                        </div>
-                                        <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between">
-                                            <span>Real-time Ledger</span>
-                                            <span className="text-emerald-400 font-semibold">On Track</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl flex flex-col justify-between">
-                                        <div>
-                                            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Active Notices</p>
-                                            <p className="text-3xl font-bold mt-2 text-amber-400">{announcements?.length || 5}</p>
-                                        </div>
-                                        <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex justify-between">
-                                            <span>Broadcasted</span>
-                                            <span className="text-amber-400 font-semibold">Live</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Recent Activity & Quick Shortcuts Grid */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                    <div className="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                        <h3 className="text-lg font-semibold text-slate-100">School Performance Summary</h3>
-                                        <p className="text-xs text-slate-400">Overview of student attendance, average examination scores, and transport utilization for academic year 2026-2027.</p>
-
-                                        <div className="space-y-3 pt-2">
-                                            <div>
-                                                <div className="flex justify-between text-xs font-medium text-slate-300 mb-1">
-                                                    <span>Overall Attendance Rate</span>
-                                                    <span className="text-emerald-400">94.2%</span>
-                                                </div>
-                                                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                                                    <div className="bg-emerald-500 h-full rounded-full" style={{ width: '94.2%' }}></div>
-                                                </div>
-                                            </div>
-
-                                            <div>
-                                                <div className="flex justify-between text-xs font-medium text-slate-300 mb-1">
-                                                    <span>Fee Collection Progress</span>
-                                                    <span className="text-blue-400">86.4%</span>
-                                                </div>
-                                                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                                                    <div className="bg-blue-500 h-full rounded-full" style={{ width: '86.4%' }}></div>
-                                                </div>
-                                            </div>
-
-                                            <div>
-                                                <div className="flex justify-between text-xs font-medium text-slate-300 mb-1">
-                                                    <span>Transport Route Capacity</span>
-                                                    <span className="text-purple-400">78.0%</span>
-                                                </div>
-                                                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                                                    <div className="bg-purple-500 h-full rounded-full" style={{ width: '78.0%' }}></div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 flex flex-col justify-between">
-                                        <div className="space-y-3">
-                                            <h3 className="text-lg font-semibold text-slate-100">Quick Actions</h3>
-                                            <p className="text-xs text-slate-400">Frequently used administrative shortcuts.</p>
-
-                                            <div className="space-y-2 pt-2">
-                                                <button
-                                                    onClick={() => setActiveTab('fee-management')}
-                                                    className="w-full text-left px-4 py-2.5 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 rounded-xl text-xs font-medium text-slate-200 transition-all flex justify-between items-center"
-                                                >
-                                                    <span>Record Fee Payment</span>
-                                                    <span>→</span>
-                                                </button>
-                                                <button
-                                                    onClick={() => setActiveTab('marks-ledger')}
-                                                    className="w-full text-left px-4 py-2.5 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 rounded-xl text-xs font-medium text-slate-200 transition-all flex justify-between items-center"
-                                                >
-                                                    <span>Add Grade Transcript</span>
-                                                    <span>→</span>
-                                                </button>
-                                                <button
-                                                    onClick={() => setActiveTab('transport')}
-                                                    className="w-full text-left px-4 py-2.5 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 rounded-xl text-xs font-medium text-slate-200 transition-all flex justify-between items-center"
-                                                >
-                                                    <span>Allocate Student Bus</span>
-                                                    <span>→</span>
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        <div className="pt-4 border-t border-slate-800 text-[11px] text-slate-500 text-center">
-                                            Rakvih School Demo Portal v2.5
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* 2. TEACHERS */}
-                        {activeTab === 'teachers' && (
-                            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                <h3 className="text-lg font-semibold">Teacher Directory</h3>
-                                <table className="w-full text-left text-sm text-slate-300">
-                                    <thead className="bg-slate-800/50 text-slate-400 uppercase text-[10px]">
-                                        <tr>
-                                            <th className="p-3">Name</th>
-                                            <th className="p-3">Subject</th>
-                                            <th className="p-3">Email</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-800">
-                                        {teachers.map((t) => (
-                                            <tr key={t.id}>
-                                                <td className="p-3 font-medium text-slate-100">{t.name}</td>
-                                                <td className="p-3">{t.subject}</td>
-                                                <td className="p-3 text-slate-400">{t.email}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-
-                        {/* 3. STUDENTS */}
-                        {activeTab === 'students' && (
-                            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                <h3 className="text-lg font-semibold">Student Directory</h3>
-                                <table className="w-full text-left text-sm text-slate-300">
-                                    <thead className="bg-slate-800/50 text-slate-400 uppercase text-[10px]">
-                                        <tr>
-                                            <th className="p-3">Name</th>
-                                            <th className="p-3">Grade</th>
-                                            <th className="p-3">Attendance</th>
-                                            <th className="p-3">Fees</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-800">
-                                        {students.map((s) => (
-                                            <tr key={s.id}>
-                                                <td className="p-3 font-medium">{s.name}</td>
-                                                <td className="p-3">{s.grade}</td>
-                                                <td className="p-3">{s.attendance}</td>
-                                                <td className="p-3 text-emerald-400">{s.feesStatus}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-
-                        {/* 4. CLASSES & SECTIONS */}
-                        {activeTab === 'classes' && (
-                            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                <h3 className="text-lg font-semibold">Classes & Sections Setup</h3>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    {['Grade 9 (A & B)', 'Grade 10 (A & B)', 'Grade 11 (Science & Commerce)'].map((cls, i) => (
-                                        <div key={i} className="p-4 bg-slate-800/40 border border-slate-800 rounded-xl">
-                                            <p className="font-semibold text-slate-200">{cls}</p>
-                                            <p className="text-xs text-slate-400 mt-1">Status: Active</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* 5. SUBJECTS (Interactive Add with Modal & Remove Demo) */}
-                        {activeTab === 'subjects' && (
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Subject Management</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Add, organize, and assign curriculum subjects across grades.</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setIsSubjectModalOpen(true)}
-                                        className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
-                                    >
-                                        <span>+ Add Subject</span>
-                                    </button>
-                                </div>
-
-                                {/* Configured Subjects Grid */}
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <h3 className="text-lg font-semibold mb-4 text-slate-100">Configured Curriculum Subjects</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                        {subjects.map((sub) => (
-                                            <div key={sub.id} className="p-4 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between items-center">
-                                                <div>
-                                                    <p className="font-semibold text-slate-100">{sub.name}</p>
-                                                    <p className="text-xs text-slate-400">Code: {sub.code} | Class: {sub.grade}</p>
-                                                </div>
-                                                <button
-                                                    onClick={() => setSubjects(subjects.filter((s) => s.id !== sub.id))}
-                                                    className="text-xs text-rose-400 hover:underline font-medium"
-                                                >
-                                                    Remove
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Add Subject Popup Modal */}
-                                {isSubjectModalOpen && (
-                                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200">
-                                            <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                <h3 className="text-lg font-bold text-slate-100">Add New Subject</h3>
-                                                <button
-                                                    onClick={() => setIsSubjectModalOpen(false)}
-                                                    className="text-slate-400 hover:text-slate-200 text-sm font-bold"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    if (!newSubName || !newSubCode) return;
-                                                    setSubjects([
-                                                        ...subjects,
-                                                        { id: Date.now().toString(), name: newSubName, code: newSubCode, grade: newSubGrade },
-                                                    ]);
-                                                    setNewSubName('');
-                                                    setNewSubCode('');
-                                                    setIsSubjectModalOpen(false); // Close modal on save
-                                                }}
-                                                className="space-y-4"
-                                            >
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Subject Name</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. Biology"
-                                                        value={newSubName}
-                                                        onChange={(e) => setNewSubName(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Subject Code</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. BIO101"
-                                                        value={newSubCode}
-                                                        onChange={(e) => setNewSubCode(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Assign Class / Grade</label>
-                                                    <select
-                                                        value={newSubGrade}
-                                                        onChange={(e) => setNewSubGrade(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    >
-                                                        <option value="9th B">9th B</option>
-                                                        <option value="10th A">10th A</option>
-                                                        <option value="11th Science">11th Science</option>
-                                                    </select>
-                                                </div>
-
-                                                <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsSubjectModalOpen(false)}
-                                                        className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        type="submit"
-                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                                    >
-                                                        Save Subject
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* 6. TIME TABLE (Interactive Schedule Generator for All Classes) */}
-                        {activeTab === 'timetable' && (
-                            <div className="space-y-6">
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <h3 className="text-lg font-semibold mb-4">Add Time Table Schedule for any Class</h3>
-                                    <form
-                                        onSubmit={(e) => {
-                                            e.preventDefault();
-                                            setTimetables([
-                                                ...timetables,
-                                                { id: Date.now().toString(), grade: ttGrade, day: ttDay, period: ttPeriod, subject: ttSubject, teacher: ttTeacher },
-                                            ]);
-                                        }}
-                                        className="grid grid-cols-1 md:grid-cols-3 gap-4"
-                                    >
-                                        <div>
-                                            <label className="block text-xs text-slate-400 mb-1">Select Class / Grade</label>
-                                            <select value={ttGrade} onChange={(e) => setTtGrade(e.target.value)} className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-sm">
-                                                <option value="9th B">9th B</option>
-                                                <option value="10th A">10th A</option>
-                                                <option value="11th Science">11th Science</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs text-slate-400 mb-1">Day of Week</label>
-                                            <select value={ttDay} onChange={(e) => setTtDay(e.target.value)} className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-sm">
-                                                <option value="Monday">Monday</option>
-                                                <option value="Tuesday">Tuesday</option>
-                                                <option value="Wednesday">Wednesday</option>
-                                                <option value="Thursday">Thursday</option>
-                                                <option value="Friday">Friday</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs text-slate-400 mb-1">Time Slot / Period</label>
-                                            <input type="text" value={ttPeriod} onChange={(e) => setTtPeriod(e.target.value)} className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-sm" placeholder="Period 3 (11:00 AM)" required />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs text-slate-400 mb-1">Subject Name</label>
-                                            <input type="text" value={ttSubject} onChange={(e) => setTtSubject(e.target.value)} className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-sm" required />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs text-slate-400 mb-1">Assigned Teacher</label>
-                                            <input type="text" value={ttTeacher} onChange={(e) => setTtTeacher(e.target.value)} className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-sm" required />
-                                        </div>
-                                        <div className="flex items-end">
-                                            <button type="submit" className="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl transition-all">
-                                                + Add Time Table Slot
-                                            </button>
-                                        </div>
-                                    </form>
-                                </div>
-
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <h3 className="text-lg font-semibold mb-4">Master Time Table Grid</h3>
-                                    <div className="space-y-3">
-                                        {timetables.map((slot) => (
-                                            <div key={slot.id} className="p-4 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between items-center text-sm">
-                                                <div>
-                                                    <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 text-xs rounded font-semibold mr-3">{slot.grade}</span>
-                                                    <span className="font-medium text-slate-100">{slot.day} - {slot.period}: <strong>{slot.subject}</strong></span>
-                                                </div>
-                                                <span className="text-xs text-slate-400">Teacher: {slot.teacher}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* 7. ATTENDANCE (Interactive Demo Check-in & Filter by Class) */}
-                        {activeTab === 'attendance' && (
-                            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-                                <div className="flex justify-between items-center">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Daily Class Attendance Management</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Filter students by class and mark attendance interactively.</p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-xs text-slate-400">Select Class:</span>
-                                        <select
-                                            value={attendanceClass}
-                                            onChange={(e) => setAttendanceClass(e.target.value)}
-                                            className="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-blue-500"
-                                        >
-                                            <option value="10th A">10th A</option>
-                                            <option value="9th B">9th B</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-sm text-slate-300">
-                                        <thead className="bg-slate-800/50 text-slate-400 uppercase text-[10px]">
-                                            <tr>
-                                                <th className="p-3">Student Name</th>
-                                                <th className="p-3">Grade</th>
-                                                <th className="p-3">Mark Status (Click to Toggle)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-800">
-                                            {students.filter((s) => s.grade === attendanceClass).length > 0 ? (
-                                                students
-                                                    .filter((s) => s.grade === attendanceClass)
-                                                    .map((s) => (
-                                                        <tr key={s.id}>
-                                                            <td className="p-3 font-medium text-slate-100">{s.name}</td>
-                                                            <td className="p-3 text-slate-300">{s.grade}</td>
-                                                            <td className="p-3">
-                                                                <button
-                                                                    onClick={() =>
-                                                                        setStudentAttendanceStatus({
-                                                                            ...studentAttendanceStatus,
-                                                                            [s.id]: studentAttendanceStatus[s.id] === 'Absent' ? 'Present' : 'Absent',
-                                                                        })
-                                                                    }
-                                                                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${(studentAttendanceStatus[s.id] || 'Present') === 'Present'
-                                                                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                                                        : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                                                                        }`}
-                                                                >
-                                                                    {studentAttendanceStatus[s.id] || 'Present'}
-                                                                </button>
-                                                            </td>
-                                                        </tr>
-                                                    ))
-                                            ) : (
-                                                <tr>
-                                                    <td colSpan={3} className="p-6 text-center text-xs text-slate-500">
-                                                        No students found registered for class {attendanceClass}.
-                                                    </td>
-                                                </tr>
-                                            )}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* EXAM SETUP (Interactive Add/Remove & Configuration) */}
-                        {activeTab === 'exam-setup' && (
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Exam Configuration Panel</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Create examinations, set maximum marks, passing thresholds, and dates.</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setIsExamModalOpen(true)}
-                                        className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
-                                    >
-                                        <span>+ Add Exam</span>
-                                    </button>
-                                </div>
-
-                                {/* Configured Exams Grid */}
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <h3 className="text-lg font-semibold mb-4 text-slate-100">Configured Examinations</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {exams.map((exam) => (
-                                            <div key={exam.id} className="p-4 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between items-center">
-                                                <div>
-                                                    <p className="font-semibold text-slate-100">{exam.name}</p>
-                                                    <p className="text-xs text-slate-400 mt-1">
-                                                        Max Marks: {exam.maxMarks} | Passing: {exam.passingMarks} | Date: {exam.date}
-                                                    </p>
-                                                </div>
-                                                <button
-                                                    onClick={() => setExams(exams.filter((e) => e.id !== exam.id))}
-                                                    className="text-xs text-rose-400 hover:underline font-medium"
-                                                >
-                                                    Remove
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Add Exam Modal Popup */}
-                                {isExamModalOpen && (
-                                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
-                                            <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                <h3 className="text-lg font-bold text-slate-100">Add New Examination</h3>
-                                                <button
-                                                    onClick={() => setIsExamModalOpen(false)}
-                                                    className="text-slate-400 hover:text-slate-200 text-sm font-bold"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    if (!newExamName) return;
-                                                    setExams([
-                                                        ...exams,
-                                                        {
-                                                            id: Date.now().toString(),
-                                                            name: newExamName,
-                                                            maxMarks: newExamMax,
-                                                            passingMarks: newExamPass,
-                                                            date: newExamDate || '2026-10-01',
-                                                        },
-                                                    ]);
-                                                    setNewExamName('');
-                                                    setIsExamModalOpen(false);
-                                                }}
-                                                className="space-y-4"
-                                            >
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Exam Name</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. Final Term Examination"
-                                                        value={newExamName}
-                                                        onChange={(e) => setNewExamName(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Max Marks</label>
-                                                        <input
-                                                            type="text"
-                                                            value={newExamMax}
-                                                            onChange={(e) => setNewExamMax(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Passing Marks</label>
-                                                        <input
-                                                            type="text"
-                                                            value={newExamPass}
-                                                            onChange={(e) => setNewExamPass(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Exam Date</label>
-                                                    <input
-                                                        type="date"
-                                                        value={newExamDate}
-                                                        onChange={(e) => setNewExamDate(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    />
-                                                </div>
-
-                                                <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsExamModalOpen(false)}
-                                                        className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        type="submit"
-                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                                    >
-                                                        Save Exam
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                        {/* EXAM TIME TABLE (Interactive Add/Remove Schedule & Filter) */}
-                        {activeTab === 'exam-timetable' && (
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Exam Time Table Schedule</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Manage examination datesheets, time slots, and hall allocations.</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setIsExamTtModalOpen(true)}
-                                        className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
-                                    >
-                                        <span>+ Add Exam Schedule</span>
-                                    </button>
-                                </div>
-
-                                {/* Configured Exam Time Table List */}
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <h3 className="text-lg font-semibold mb-4 text-slate-100">Master Examination Datesheet</h3>
-                                    <div className="space-y-3">
-                                        {examTimetables.map((slot) => (
-                                            <div key={slot.id} className="p-4 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between items-center text-sm">
-                                                <div>
-                                                    <div className="flex items-center gap-2 mb-1">
-                                                        <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 text-xs rounded font-semibold">{slot.grade}</span>
-                                                        <span className="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 text-xs rounded font-semibold">{slot.examName}</span>
-                                                    </div>
-                                                    <p className="font-semibold text-slate-100">{slot.subject} <span className="text-xs text-slate-400 font-normal">({slot.date} | {slot.timeSlot})</span></p>
-                                                </div>
-                                                <button
-                                                    onClick={() => setExamTimetables(examTimetables.filter((s) => s.id !== slot.id))}
-                                                    className="text-xs text-rose-400 hover:underline font-medium"
-                                                >
-                                                    Remove
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Add Exam Time Table Modal Popup */}
-                                {isExamTtModalOpen && (
-                                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
-                                            <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                <h3 className="text-lg font-bold text-slate-100">Add Exam Schedule Slot</h3>
-                                                <button
-                                                    onClick={() => setIsExamTtModalOpen(false)}
-                                                    className="text-slate-400 hover:text-slate-200 text-sm font-bold"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    if (!ettSubject) return;
-                                                    setExamTimetables([
-                                                        ...examTimetables,
-                                                        {
-                                                            id: Date.now().toString(),
-                                                            examName: ettExamName,
-                                                            grade: ettGrade,
-                                                            subject: ettSubject,
-                                                            date: ettDate || '2026-09-20',
-                                                            timeSlot: ettTimeSlot,
-                                                        },
-                                                    ]);
-                                                    setIsExamTtModalOpen(false);
-                                                }}
-                                                className="space-y-4"
-                                            >
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Select Examination</label>
-                                                    <select
-                                                        value={ettExamName}
-                                                        onChange={(e) => setEttExamName(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    >
-                                                        {exams.map((ex) => (
-                                                            <option key={ex.id} value={ex.name}>{ex.name}</option>
-                                                        ))}
-                                                        <option value="Mid-Term Examination 2026">Mid-Term Examination 2026</option>
-                                                    </select>
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Assign Class / Grade</label>
-                                                    <select
-                                                        value={ettGrade}
-                                                        onChange={(e) => setEttGrade(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    >
-                                                        <option value="9th B">9th B</option>
-                                                        <option value="10th A">10th A</option>
-                                                        <option value="11th Science">11th Science</option>
-                                                    </select>
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Subject Name</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. Mathematics"
-                                                        value={ettSubject}
-                                                        onChange={(e) => setEttSubject(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Exam Date</label>
-                                                        <input
-                                                            type="date"
-                                                            value={ettDate}
-                                                            onChange={(e) => setEttDate(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Time Slot</label>
-                                                        <input
-                                                            type="text"
-                                                            value={ettTimeSlot}
-                                                            onChange={(e) => setEttTimeSlot(e.target.value)}
-                                                            placeholder="09:00 AM - 12:00 PM"
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsExamTtModalOpen(false)}
-                                                        className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        type="submit"
-                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                                    >
-                                                        Save Schedule Slot
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* FEE SETUP & INSTALLMENTS (Interactive Class-wise Fee Breakdown & Total) */}
-                        {activeTab === 'fee-setup' && (
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Fee Setup & Installments</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Configure class tuition heads, library charges, transport, and total fee distributions.</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setIsFeeModalOpen(true)}
-                                        className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
-                                    >
-                                        <span>+ Add Fee Structure</span>
-                                    </button>
-                                </div>
-
-                                {/* Configured Fee Structures Grid */}
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <h3 className="text-lg font-semibold mb-4 text-slate-100">Class-wise Fee Distribution</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {feeStructures.map((item) => (
-                                            <div key={item.id} className="p-5 bg-slate-800/40 border border-slate-800 rounded-xl space-y-4">
-                                                <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                    <span className="px-3 py-1 bg-blue-500/10 text-blue-400 text-xs font-bold rounded-lg border border-blue-500/20">
-                                                        {item.grade}
-                                                    </span>
-                                                    <button
-                                                        onClick={() => setFeeStructures(feeStructures.filter((f) => f.id !== item.id))}
-                                                        className="text-xs text-rose-400 hover:underline font-medium"
-                                                    >
-                                                        Remove
-                                                    </button>
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
-                                                    <div className="bg-slate-800/60 p-2.5 rounded-lg">
-                                                        <span className="text-slate-400 block mb-0.5">Tuition Fee</span>
-                                                        <span className="font-semibold text-slate-100">₹{item.tuitionFee.toLocaleString()}</span>
-                                                    </div>
-                                                    <div className="bg-slate-800/60 p-2.5 rounded-lg">
-                                                        <span className="text-slate-400 block mb-0.5">Library Fee</span>
-                                                        <span className="font-semibold text-slate-100">₹{item.libraryFee.toLocaleString()}</span>
-                                                    </div>
-                                                    <div className="bg-slate-800/60 p-2.5 rounded-lg">
-                                                        <span className="text-slate-400 block mb-0.5">Bus / Transport</span>
-                                                        <span className="font-semibold text-slate-100">₹{item.busFee.toLocaleString()}</span>
-                                                    </div>
-                                                    <div className="bg-slate-800/60 p-2.5 rounded-lg">
-                                                        <span className="text-slate-400 block mb-0.5">Other / Lab</span>
-                                                        <span className="font-semibold text-slate-100">₹{item.otherFee.toLocaleString()}</span>
-                                                    </div>
-                                                </div>
-
-                                                <div className="pt-2 flex justify-between items-center">
-                                                    <span className="text-xs font-semibold text-slate-400">Total Annual Fee</span>
-                                                    <span className="text-base font-bold text-emerald-400">₹{item.total.toLocaleString()}</span>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Add Fee Structure Modal Popup */}
-                                {isFeeModalOpen && (
-                                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
-                                            <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                <h3 className="text-lg font-bold text-slate-100">Configure Class Fee</h3>
-                                                <button
-                                                    onClick={() => setIsFeeModalOpen(false)}
-                                                    className="text-slate-400 hover:text-slate-200 text-sm font-bold"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    const t = Number(tuitionAmount) || 0;
-                                                    const l = Number(libraryAmount) || 0;
-                                                    const b = Number(busAmount) || 0;
-                                                    const o = Number(otherAmount) || 0;
-                                                    const calculatedTotal = t + l + b + o;
-
-                                                    setFeeStructures([
-                                                        ...feeStructures,
-                                                        {
-                                                            id: Date.now().toString(),
-                                                            grade: feeGrade,
-                                                            tuitionFee: t,
-                                                            libraryFee: l,
-                                                            busFee: b,
-                                                            otherFee: o,
-                                                            total: calculatedTotal,
-                                                        },
-                                                    ]);
-                                                    setIsFeeModalOpen(false);
-                                                }}
-                                                className="space-y-4"
-                                            >
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Select Class / Grade</label>
-                                                    <select
-                                                        value={feeGrade}
-                                                        onChange={(e) => setFeeGrade(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    >
-                                                        <option value="9th B">9th B</option>
-                                                        <option value="10th A">10th A</option>
-                                                        <option value="11th Science">11th Science</option>
-                                                        <option value="12th Commerce">12th Commerce</option>
-                                                    </select>
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Tuition Fee (₹)</label>
-                                                        <input
-                                                            type="number"
-                                                            value={tuitionAmount}
-                                                            onChange={(e) => setTuitionAmount(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Library Fee (₹)</label>
-                                                        <input
-                                                            type="number"
-                                                            value={libraryAmount}
-                                                            onChange={(e) => setLibraryAmount(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Bus / Transport (₹)</label>
-                                                        <input
-                                                            type="number"
-                                                            value={busAmount}
-                                                            onChange={(e) => setBusAmount(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Other / Lab Fee (₹)</label>
-                                                        <input
-                                                            type="number"
-                                                            value={otherAmount}
-                                                            onChange={(e) => setOtherAmount(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div className="p-3 bg-slate-800/80 rounded-xl flex justify-between items-center border border-slate-700">
-                                                    <span className="text-xs text-slate-300 font-medium">Calculated Total:</span>
-                                                    <span className="text-sm font-bold text-emerald-400">
-                                                        ₹{((Number(tuitionAmount) || 0) + (Number(libraryAmount) || 0) + (Number(busAmount) || 0) + (Number(otherAmount) || 0)).toLocaleString()}
-                                                    </span>
-                                                </div>
-
-                                                <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsFeeModalOpen(false)}
-                                                        className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        type="submit"
-                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                                    >
-                                                        Save Fee Structure
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                        {/* MARKS LEDGER (Interactive Consolidated Grade Transcripts) */}
-                        {activeTab === 'marks-ledger' && (
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Marks Ledger & Transcripts</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Consolidated grade transcripts, exam scores, and performance evaluation for all sections.</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setIsMarksModalOpen(true)}
-                                        className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
-                                    >
-                                        <span>+ Add Marks Entry</span>
-                                    </button>
-                                </div>
-
-                                {/* Marks Ledger Table */}
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                    <h3 className="text-lg font-semibold text-slate-100">Student Grade Transcripts</h3>
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left text-sm text-slate-300">
-                                            <thead className="bg-slate-800/50 text-slate-400 uppercase text-[10px]">
-                                                <tr>
-                                                    <th className="p-3">Student Name</th>
-                                                    <th className="p-3">Grade</th>
-                                                    <th className="p-3">Examination</th>
-                                                    <th className="p-3">Subject</th>
-                                                    <th className="p-3">Score</th>
-                                                    <th className="p-3">Percentage</th>
-                                                    <th className="p-3 text-right">Actions</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-800">
-                                                {marksLedger.map((record) => {
-                                                    const percentage = Math.round((record.marksObtained / record.maxMarks) * 100);
-                                                    const gradeLetter = percentage >= 90 ? 'A+' : percentage >= 80 ? 'A' : percentage >= 70 ? 'B' : percentage >= 50 ? 'C' : 'F';
-
-                                                    return (
-                                                        <tr key={record.id} className="hover:bg-slate-800/20 transition-all">
-                                                            <td className="p-3 font-medium text-slate-100">{record.studentName}</td>
-                                                            <td className="p-3">
-                                                                <span className="px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded font-medium">
-                                                                    {record.grade}
-                                                                </span>
-                                                            </td>
-                                                            <td className="p-3 text-slate-300 text-xs">{record.examName}</td>
-                                                            <td className="p-3 font-medium text-slate-200">{record.subject}</td>
-                                                            <td className="p-3 font-semibold text-emerald-400">
-                                                                {record.marksObtained} <span className="text-xs text-slate-500 font-normal">/ {record.maxMarks}</span>
-                                                            </td>
-                                                            <td className="p-3">
-                                                                <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${percentage >= 75
-                                                                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                                                    : percentage >= 50
-                                                                        ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                                                                        : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                                                                    }`}>
-                                                                    {percentage}% ({gradeLetter})
-                                                                </span>
-                                                            </td>
-                                                            <td className="p-3 text-right">
-                                                                <button
-                                                                    onClick={() => setMarksLedger(marksLedger.filter(m => m.id !== record.id))}
-                                                                    className="text-xs text-rose-400 hover:underline font-medium"
-                                                                >
-                                                                    Remove
-                                                                </button>
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                })}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
-                                {/* Add Marks Modal Popup */}
-                                {isMarksModalOpen && (
-                                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
-                                            <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                <h3 className="text-lg font-bold text-slate-100">Add Student Marks Entry</h3>
-                                                <button
-                                                    onClick={() => setIsMarksModalOpen(false)}
-                                                    className="text-slate-400 hover:text-slate-200 text-sm font-bold"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    if (!mStudentName || !mObtained) return;
-
-                                                    setMarksLedger([
-                                                        ...marksLedger,
-                                                        {
-                                                            id: Date.now().toString(),
-                                                            studentName: mStudentName,
-                                                            grade: mGrade,
-                                                            examName: mExamName,
-                                                            subject: mSubject,
-                                                            marksObtained: Number(mObtained) || 0,
-                                                            maxMarks: Number(mMax) || 100,
-                                                        },
-                                                    ]);
-                                                    setMStudentName('');
-                                                    setMObtained('');
-                                                    setIsMarksModalOpen(false);
-                                                }}
-                                                className="space-y-4"
-                                            >
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Student Name</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. Rahul Kumar"
-                                                        value={mStudentName}
-                                                        onChange={(e) => setMStudentName(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Class / Grade</label>
-                                                        <select
-                                                            value={mGrade}
-                                                            onChange={(e) => setMGrade(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                        >
-                                                            <option value="9th B">9th B</option>
-                                                            <option value="10th A">10th A</option>
-                                                            <option value="11th Science">11th Science</option>
-                                                        </select>
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Examination</label>
-                                                        <select
-                                                            value={mExamName}
-                                                            onChange={(e) => setMExamName(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                        >
-                                                            <option value="Mid-Term Examination 2026">Mid-Term Examination 2026</option>
-                                                            <option value="Unit Test 1">Unit Test 1</option>
-                                                            <option value="Final Term Examination">Final Term Examination</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Subject Name</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. Mathematics"
-                                                        value={mSubject}
-                                                        onChange={(e) => setMSubject(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Marks Obtained</label>
-                                                        <input
-                                                            type="number"
-                                                            placeholder="e.g. 85"
-                                                            value={mObtained}
-                                                            onChange={(e) => setMObtained(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Max Marks</label>
-                                                        <input
-                                                            type="number"
-                                                            value={mMax}
-                                                            onChange={(e) => setMMax(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsMarksModalOpen(false)}
-                                                        className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        type="submit"
-                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                                    >
-                                                        Save Transcript Entry
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                        {/* FEE MANAGEMENT CONSOLE (Student-wise Paid vs Balance Tracker) */}
-                        {activeTab === 'fee-management' && (
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Fee Management Console</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Track student-wise payments, collected amounts, remaining balances, and send reminders.</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setIsFeePaymentModalOpen(true)}
-                                        className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
-                                    >
-                                        <span>+ Record Payment</span>
-                                    </button>
-                                </div>
-
-                                {/* Fee Ledger Table */}
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                    <h3 className="text-lg font-semibold text-slate-100">Student Fee Payment Ledger</h3>
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left text-sm text-slate-300">
-                                            <thead className="bg-slate-800/50 text-slate-400 uppercase text-[10px]">
-                                                <tr>
-                                                    <th className="p-3">Student Name</th>
-                                                    <th className="p-3">Grade</th>
-                                                    <th className="p-3">Total Fee</th>
-                                                    <th className="p-3">Paid Amount</th>
-                                                    <th className="p-3">Balance Due</th>
-                                                    <th className="p-3">Status</th>
-                                                    <th className="p-3 text-right">Actions</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-800">
-                                                {feeRecords.map((record) => {
-                                                    const balance = record.totalFee - record.paidAmount;
-                                                    const status = balance <= 0 ? 'Paid' : record.paidAmount > 0 ? 'Partial' : 'Pending';
-
-                                                    return (
-                                                        <tr key={record.id} className="hover:bg-slate-800/20 transition-all">
-                                                            <td className="p-3 font-medium text-slate-100">{record.studentName}</td>
-                                                            <td className="p-3">
-                                                                <span className="px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded font-medium">
-                                                                    {record.grade}
-                                                                </span>
-                                                            </td>
-                                                            <td className="p-3 font-semibold text-slate-200">₹{record.totalFee.toLocaleString()}</td>
-                                                            <td className="p-3 font-semibold text-emerald-400">₹{record.paidAmount.toLocaleString()}</td>
-                                                            <td className="p-3 font-semibold text-rose-400">₹{balance > 0 ? balance.toLocaleString() : '0'}</td>
-                                                            <td className="p-3">
-                                                                <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${status === 'Paid'
-                                                                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                                                    : status === 'Partial'
-                                                                        ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                                                                        : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                                                                    }`}>
-                                                                    {status}
-                                                                </span>
-                                                            </td>
-                                                            <td className="p-3 text-right space-x-2">
-                                                                <button
-                                                                    onClick={() => {
-                                                                        // Quick update: mark full payment
-                                                                        setFeeRecords(feeRecords.map(r => r.id === record.id ? { ...r, paidAmount: r.totalFee } : r));
-                                                                    }}
-                                                                    className="text-xs text-blue-400 hover:underline font-medium"
-                                                                >
-                                                                    Mark Paid
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => setFeeRecords(feeRecords.filter(r => r.id !== record.id))}
-                                                                    className="text-xs text-rose-400 hover:underline font-medium"
-                                                                >
-                                                                    Remove
-                                                                </button>
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                })}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
-                                {/* Record Payment Modal Popup */}
-                                {isFeePaymentModalOpen && (
-                                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
-                                            <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                <h3 className="text-lg font-bold text-slate-100">Record Fee Payment</h3>
-                                                <button
-                                                    onClick={() => setIsFeePaymentModalOpen(false)}
-                                                    className="text-slate-400 hover:text-slate-200 text-sm font-bold"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    if (!recordStudentName || !recordPaidAmount) return;
-
-                                                    setFeeRecords([
-                                                        ...feeRecords,
-                                                        {
-                                                            id: Date.now().toString(),
-                                                            studentName: recordStudentName,
-                                                            grade: recordGrade,
-                                                            totalFee: Number(recordTotalFee) || 33500,
-                                                            paidAmount: Number(recordPaidAmount) || 0,
-                                                            dueDate: recordDueDate || '2026-08-30',
-                                                        },
-                                                    ]);
-                                                    setRecordStudentName('');
-                                                    setRecordPaidAmount('');
-                                                    setIsFeePaymentModalOpen(false);
-                                                }}
-                                                className="space-y-4"
-                                            >
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Student Name</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. Rahul Kumar"
-                                                        value={recordStudentName}
-                                                        onChange={(e) => setRecordStudentName(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Class / Grade</label>
-                                                    <select
-                                                        value={recordGrade}
-                                                        onChange={(e) => setRecordGrade(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    >
-                                                        <option value="9th B">9th B</option>
-                                                        <option value="10th A">10th A</option>
-                                                        <option value="11th Science">11th Science</option>
-                                                    </select>
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Total Fee (₹)</label>
-                                                        <input
-                                                            type="number"
-                                                            value={recordTotalFee}
-                                                            onChange={(e) => setRecordTotalFee(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Amount Paid (₹)</label>
-                                                        <input
-                                                            type="number"
-                                                            placeholder="e.g. 15000"
-                                                            value={recordPaidAmount}
-                                                            onChange={(e) => setRecordPaidAmount(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Due Date</label>
-                                                    <input
-                                                        type="date"
-                                                        value={recordDueDate}
-                                                        onChange={(e) => setRecordDueDate(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    />
-                                                </div>
-
-                                                <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsFeePaymentModalOpen(false)}
-                                                        className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        type="submit"
-                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                                    >
-                                                        Save Payment Record
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-
-                        {/* TRANSPORT FLEET LOGISTICS (Route & Student Allocation Tracker) */}
-                        {activeTab === 'transport' && (
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Transport Fleet Logistics & Routing</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Manage school bus routes, vehicle assignments, and student pickup point allocations.</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setIsTransportModalOpen(true)}
-                                        className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
-                                    >
-                                        <span>+ Allocate Student Route</span>
-                                    </button>
-                                </div>
-
-                                {/* Transport Allocation Table */}
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                    <h3 className="text-lg font-semibold text-slate-100">Active Student Route Allocations</h3>
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left text-sm text-slate-300">
-                                            <thead className="bg-slate-800/50 text-slate-400 uppercase text-[10px]">
-                                                <tr>
-                                                    <th className="p-3">Student Name</th>
-                                                    <th className="p-3">Grade</th>
-                                                    <th className="p-3">Route Assigned</th>
-                                                    <th className="p-3">Bus Vehicle</th>
-                                                    <th className="p-3">Pickup Point</th>
-                                                    <th className="p-3 text-right">Actions</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-800">
-                                                {transportAllocations.map((item) => (
-                                                    <tr key={item.id} className="hover:bg-slate-800/20 transition-all">
-                                                        <td className="p-3 font-medium text-slate-100">{item.studentName}</td>
-                                                        <td className="p-3">
-                                                            <span className="px-2 py-0.5 bg-slate-800 border border-slate-700 text-slate-300 text-xs rounded font-medium">
-                                                                {item.grade}
-                                                            </span>
-                                                        </td>
-                                                        <td className="p-3">
-                                                            <span className="px-2.5 py-1 bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold rounded-lg">
-                                                                {item.routeNumber}
-                                                            </span>
-                                                        </td>
-                                                        <td className="p-3 text-slate-300 text-xs font-mono">{item.busNumber}</td>
-                                                        <td className="p-3 text-slate-300 text-xs">{item.pickupPoint}</td>
-                                                        <td className="p-3 text-right">
-                                                            <button
-                                                                onClick={() => setTransportAllocations(transportAllocations.filter(t => t.id !== item.id))}
-                                                                className="text-xs text-rose-400 hover:underline font-medium"
-                                                            >
-                                                                Unassign
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
-                                {/* Allocate Student Route Modal Popup */}
-                                {isTransportModalOpen && (
-                                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
-                                            <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                <h3 className="text-lg font-bold text-slate-100">Allocate Student to Transport Route</h3>
-                                                <button
-                                                    onClick={() => setIsTransportModalOpen(false)}
-                                                    className="text-slate-400 hover:text-slate-200 text-sm font-bold"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    if (!tStudentName || !tPickupPoint) return;
-
-                                                    setTransportAllocations([
-                                                        ...transportAllocations,
-                                                        {
-                                                            id: Date.now().toString(),
-                                                            studentName: tStudentName,
-                                                            grade: tGrade,
-                                                            routeNumber: tRouteNumber,
-                                                            busNumber: tBusNumber,
-                                                            pickupPoint: tPickupPoint,
-                                                        },
-                                                    ]);
-                                                    setTStudentName('');
-                                                    setTPickupPoint('');
-                                                    setIsTransportModalOpen(false);
-                                                }}
-                                                className="space-y-4"
-                                            >
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Student Name</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. Rahul Kumar"
-                                                        value={tStudentName}
-                                                        onChange={(e) => setTStudentName(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Class / Grade</label>
-                                                    <select
-                                                        value={tGrade}
-                                                        onChange={(e) => setTGrade(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    >
-                                                        <option value="9th B">9th B</option>
-                                                        <option value="10th A">10th A</option>
-                                                        <option value="11th Science">11th Science</option>
-                                                    </select>
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Select Bus Route</label>
-                                                    <select
-                                                        value={tRouteNumber}
-                                                        onChange={(e) => {
-                                                            const val = e.target.value;
-                                                            setTRouteNumber(val);
-                                                            if (val.includes('101')) setTBusNumber('KA-01-F-9821');
-                                                            else if (val.includes('102')) setTBusNumber('KA-01-F-4432');
-                                                            else setTBusNumber('KA-01-F-1109');
-                                                        }}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    >
-                                                        <option value="Route 101">Route 101 (North Zone)</option>
-                                                        <option value="Route 102">Route 102 (East Zone)</option>
-                                                        <option value="Route 103">Route 103 (South Zone)</option>
-                                                    </select>
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Vehicle No.</label>
-                                                        <input
-                                                            type="text"
-                                                            value={tBusNumber}
-                                                            onChange={(e) => setTBusNumber(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500 font-mono text-xs"
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Pickup Stop</label>
-                                                        <input
-                                                            type="text"
-                                                            placeholder="e.g. Central Avenue"
-                                                            value={tPickupPoint}
-                                                            onChange={(e) => setTPickupPoint(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsTransportModalOpen(false)}
-                                                        className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        type="submit"
-                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                                    >
-                                                        Confirm Route Allocation
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {activeTab === 'notices' && (
-                            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                <h3 className="text-lg font-semibold">Notices & Broadcasts</h3>
-                                <div className="space-y-3">
-                                    {announcements.map((ann) => (
-                                        <div key={ann.id} className="p-4 bg-slate-800/40 rounded-xl border border-slate-800">
-                                            <h4 className="font-semibold text-slate-100">{ann.title}</h4>
-                                            <p className="text-sm text-slate-300 mt-1">{ann.content}</p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                        {/* ACADEMIC EVENT CALENDAR (Interactive Event Scheduling & Filtering) */}
-                        {activeTab === 'calendar' && (
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Academic Event Calendar</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Manage school holidays, examination timetables, sports fixtures, and cultural events.</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setIsCalendarModalOpen(true)}
-                                        className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
-                                    >
-                                        <span>+ Add Calendar Event</span>
-                                    </button>
-                                </div>
-
-                                {/* Event Cards Grid */}
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                    <h3 className="text-lg font-semibold text-slate-100">Scheduled Academic Events</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {calendarEvents.map((evt) => (
-                                            <div key={evt.id} className="p-5 bg-slate-800/40 border border-slate-800 rounded-xl space-y-3 flex flex-col justify-between">
-                                                <div className="space-y-2">
-                                                    <div className="flex justify-between items-start">
-                                                        <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${evt.category === 'Holiday'
-                                                            ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                                                            : evt.category === 'Exam'
-                                                                ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                                                                : evt.category === 'Sports'
-                                                                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                                                    : 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
-                                                            }`}>
-                                                            {evt.category}
-                                                        </span>
-                                                        <span className="text-xs font-mono text-slate-400 bg-slate-800/80 px-2 py-1 rounded border border-slate-700">
-                                                            {evt.date}
-                                                        </span>
-                                                    </div>
-                                                    <h4 className="font-semibold text-slate-100 text-base">{evt.title}</h4>
-                                                    <p className="text-xs text-slate-400 leading-relaxed">{evt.description}</p>
-                                                </div>
-
-                                                <div className="pt-3 border-t border-slate-800 flex justify-end">
-                                                    <button
-                                                        onClick={() => setCalendarEvents(calendarEvents.filter(e => e.id !== evt.id))}
-                                                        className="text-xs text-rose-400 hover:underline font-medium"
-                                                    >
-                                                        Delete Event
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Add Event Modal Popup */}
-                                {isCalendarModalOpen && (
-                                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
-                                            <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                <h3 className="text-lg font-bold text-slate-100">Add Academic Event</h3>
-                                                <button
-                                                    onClick={() => setIsCalendarModalOpen(false)}
-                                                    className="text-slate-400 hover:text-slate-200 text-sm font-bold"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    if (!evtTitle || !evtDate) return;
-
-                                                    setCalendarEvents([
-                                                        ...calendarEvents,
-                                                        {
-                                                            id: Date.now().toString(),
-                                                            title: evtTitle,
-                                                            category: evtCategory,
-                                                            date: evtDate,
-                                                            description: evtDesc || 'Scheduled school event.',
-                                                        },
-                                                    ]);
-                                                    setEvtTitle('');
-                                                    setEvtDesc('');
-                                                    setIsCalendarModalOpen(false);
-                                                }}
-                                                className="space-y-4"
-                                            >
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Event Title</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. Annual Sports Day"
-                                                        value={evtTitle}
-                                                        onChange={(e) => setEvtTitle(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Category</label>
-                                                        <select
-                                                            value={evtCategory}
-                                                            onChange={(e) => setEvtCategory(e.target.value as any)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                        >
-                                                            <option value="Holiday">Holiday</option>
-                                                            <option value="Exam">Exam</option>
-                                                            <option value="Sports">Sports</option>
-                                                            <option value="Cultural">Cultural</option>
-                                                        </select>
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Event Date</label>
-                                                        <input
-                                                            type="date"
-                                                            value={evtDate}
-                                                            onChange={(e) => setEvtDate(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Description</label>
-                                                    <textarea
-                                                        placeholder="Enter event details or instructions..."
-                                                        value={evtDesc}
-                                                        onChange={(e) => setEvtDesc(e.target.value)}
-                                                        rows={3}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 resize-none"
-                                                    />
-                                                </div>
-
-                                                <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsCalendarModalOpen(false)}
-                                                        className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        type="submit"
-                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                                    >
-                                                        Save Event
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                        {/* PHOTO GALLERY MANAGER (Interactive Album Grids & Uploads) */}
-                        {activeTab === 'photo-gallery' && (
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Photo Gallery Manager</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Manage school event albums, media memories, and photo collections.</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setIsPhotoModalOpen(true)}
-                                        className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
-                                    >
-                                        <span>+ Create Album</span>
-                                    </button>
-                                </div>
-
-                                {/* Albums Grid */}
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                    <h3 className="text-lg font-semibold text-slate-100">Event Albums & Galleries</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                                        {photoAlbums.map((album) => (
-                                            <div key={album.id} className="group bg-slate-800/40 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-slate-700 transition-all">
-                                                <div className="relative h-40 bg-slate-800 overflow-hidden">
-                                                    <img
-                                                        src={album.coverImage}
-                                                        alt={album.title}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                                    />
-                                                    <div className="absolute top-3 left-3">
-                                                        <span className="px-2.5 py-1 bg-slate-950/70 backdrop-blur-md border border-slate-700/50 text-slate-200 text-xs font-semibold rounded-lg">
-                                                            {album.category}
-                                                        </span>
-                                                    </div>
-                                                    <div className="absolute bottom-3 right-3">
-                                                        <span className="px-2.5 py-1 bg-blue-600/90 text-white text-[10px] font-bold rounded-md">
-                                                            {album.photoCount} Photos
-                                                        </span>
-                                                    </div>
-                                                </div>
-
-                                                <div className="p-4 space-y-3">
-                                                    <div>
-                                                        <h4 className="font-semibold text-slate-100 text-sm group-hover:text-blue-400 transition-colors">{album.title}</h4>
-                                                        <p className="text-[11px] text-slate-500 mt-0.5">Added on {album.dateAdded}</p>
-                                                    </div>
-
-                                                    <div className="pt-3 border-t border-slate-800/80 flex justify-between items-center">
-                                                        <span className="text-xs text-slate-400 hover:text-slate-200 cursor-pointer">View Album →</span>
-                                                        <button
-                                                            onClick={() => setPhotoAlbums(photoAlbums.filter(a => a.id !== album.id))}
-                                                            className="text-xs text-rose-400 hover:underline font-medium"
-                                                        >
-                                                            Delete
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Create Album Modal Popup */}
-                                {isPhotoModalOpen && (
-                                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
-                                            <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                <h3 className="text-lg font-bold text-slate-100">Create Photo Album</h3>
-                                                <button
-                                                    onClick={() => setIsPhotoModalOpen(false)}
-                                                    className="text-slate-400 hover:text-slate-200 text-sm font-bold"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    if (!albumTitle) return;
-
-                                                    setPhotoAlbums([
-                                                        ...photoAlbums,
-                                                        {
-                                                            id: Date.now().toString(),
-                                                            title: albumTitle,
-                                                            category: albumCategory,
-                                                            photoCount: Number(albumCount) || 10,
-                                                            coverImage: albumImage || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=400',
-                                                            dateAdded: new Date().toISOString().split('T')[0],
-                                                        },
-                                                    ]);
-                                                    setAlbumTitle('');
-                                                    setIsPhotoModalOpen(false);
-                                                }}
-                                                className="space-y-4"
-                                            >
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Album Title</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. Annual Day 2026"
-                                                        value={albumTitle}
-                                                        onChange={(e) => setAlbumTitle(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Category</label>
-                                                        <select
-                                                            value={albumCategory}
-                                                            onChange={(e) => setAlbumCategory(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                        >
-                                                            <option value="Cultural">Cultural</option>
-                                                            <option value="Academics">Academics</option>
-                                                            <option value="Sports">Sports</option>
-                                                            <option value="Infrastructure">Infrastructure</option>
-                                                        </select>
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Initial Photo Count</label>
-                                                        <input
-                                                            type="number"
-                                                            value={albumCount}
-                                                            onChange={(e) => setAlbumCount(e.target.value)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                            required
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Cover Image URL</label>
-                                                    <input
-                                                        type="url"
-                                                        value={albumImage}
-                                                        onChange={(e) => setAlbumImage(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500 text-xs font-mono"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsPhotoModalOpen(false)}
-                                                        className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        type="submit"
-                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                                    >
-                                                        Create Album
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* ADMIN MANAGEMENT CONSOLE (Super & Sub-Admin Credentials & Access Control) */}
-                        {activeTab === 'admin-management' && (
-                            <div className="space-y-6">
-                                <div className="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <div>
-                                        <h3 className="text-lg font-semibold text-slate-100">Admin Management & Credentials</h3>
-                                        <p className="text-xs text-slate-400 mt-0.5">Configure Super Admin and Sub-Admin permissions, security roles, and system access.</p>
-                                    </div>
-                                    <button
-                                        onClick={() => setIsAdminModalOpen(true)}
-                                        className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
-                                    >
-                                        <span>+ Add Admin User</span>
-                                    </button>
-                                </div>
-
-                                {/* Admin Users Table */}
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                    <h3 className="text-lg font-semibold text-slate-100">Authorized Administrators</h3>
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left text-sm text-slate-300">
-                                            <thead className="bg-slate-800/50 text-slate-400 uppercase text-[10px]">
-                                                <tr>
-                                                    <th className="p-3">Administrator Name</th>
-                                                    <th className="p-3">Email Address</th>
-                                                    <th className="p-3">Access Role</th>
-                                                    <th className="p-3">Status</th>
-                                                    <th className="p-3">Last Login</th>
-                                                    <th className="p-3 text-right">Actions</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-800">
-                                                {adminUsers.map((admin) => (
-                                                    <tr key={admin.id} className="hover:bg-slate-800/20 transition-all">
-                                                        <td className="p-3 font-medium text-slate-100">{admin.name}</td>
-                                                        <td className="p-3 text-slate-300 text-xs font-mono">{admin.email}</td>
-                                                        <td className="p-3">
-                                                            <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${admin.role === 'Super Admin'
-                                                                    ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20'
-                                                                    : admin.role === 'Accounts Admin'
-                                                                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                                                        : admin.role === 'Transport Admin'
-                                                                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                                                                            : 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
-                                                                }`}>
-                                                                {admin.role}
-                                                            </span>
-                                                        </td>
-                                                        <td className="p-3">
-                                                            <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${admin.status === 'Active'
-                                                                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                                                    : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                                                                }`}>
-                                                                {admin.status}
-                                                            </span>
-                                                        </td>
-                                                        <td className="p-3 text-xs text-slate-400 font-mono">{admin.lastLogin}</td>
-                                                        <td className="p-3 text-right space-x-3">
-                                                            <button
-                                                                onClick={() => {
-                                                                    setAdminUsers(adminUsers.map(a => a.id === admin.id ? { ...a, status: a.status === 'Active' ? 'Inactive' : 'Active' } : a));
-                                                                }}
-                                                                className="text-xs text-blue-400 hover:underline font-medium"
-                                                            >
-                                                                Toggle Status
-                                                            </button>
-                                                            {admin.role !== 'Super Admin' && (
-                                                                <button
-                                                                    onClick={() => setAdminUsers(adminUsers.filter(a => a.id !== admin.id))}
-                                                                    className="text-xs text-rose-400 hover:underline font-medium"
-                                                                >
-                                                                    Revoke
-                                                                </button>
-                                                            )}
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
-                                {/* Add Admin User Modal Popup */}
-                                {isAdminModalOpen && (
-                                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-                                        <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
-                                            <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-                                                <h3 className="text-lg font-bold text-slate-100">Add Administrator Account</h3>
-                                                <button
-                                                    onClick={() => setIsAdminModalOpen(false)}
-                                                    className="text-slate-400 hover:text-slate-200 text-sm font-bold"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </div>
-
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    if (!admName || !admEmail) return;
-
-                                                    setAdminUsers([
-                                                        ...adminUsers,
-                                                        {
-                                                            id: Date.now().toString(),
-                                                            name: admName,
-                                                            email: admEmail,
-                                                            role: admRole,
-                                                            status: admStatus,
-                                                            lastLogin: 'Never',
-                                                        },
-                                                    ]);
-                                                    setAdmName('');
-                                                    setAdmEmail('');
-                                                    setIsAdminModalOpen(false);
-                                                }}
-                                                className="space-y-4"
-                                            >
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Administrator Name</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="e.g. Suresh Kumar"
-                                                        value={admName}
-                                                        onChange={(e) => setAdmName(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div>
-                                                    <label className="block text-xs font-medium text-slate-400 mb-1">Email Address (Username)</label>
-                                                    <input
-                                                        type="email"
-                                                        placeholder="e.g. suresh@school.edu"
-                                                        value={admEmail}
-                                                        onChange={(e) => setAdmEmail(e.target.value)}
-                                                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Access Role</label>
-                                                        <select
-                                                            value={admRole}
-                                                            onChange={(e) => setAdmRole(e.target.value as any)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                        >
-                                                            <option value="Super Admin">Super Admin</option>
-                                                            <option value="Sub-Admin">Sub-Admin</option>
-                                                            <option value="Accounts Admin">Accounts Admin</option>
-                                                            <option value="Transport Admin">Transport Admin</option>
-                                                        </select>
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-medium text-slate-400 mb-1">Account Status</label>
-                                                        <select
-                                                            value={admStatus}
-                                                            onChange={(e) => setAdmStatus(e.target.value as any)}
-                                                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                        >
-                                                            <option value="Active">Active</option>
-                                                            <option value="Inactive">Inactive</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-
-                                                <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsAdminModalOpen(false)}
-                                                        className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition-all"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                    <button
-                                                        type="submit"
-                                                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                                    >
-                                                        Create Admin Account
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* PORTAL SETTINGS (School Branding, Academic Year, Address & Social Media) */}
-                        {activeTab === 'settings' && (
-                            <div className="space-y-6">
-                                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                    <h3 className="text-lg font-semibold text-slate-100">Portal Settings & Configuration</h3>
-                                    <p className="text-xs text-slate-400 mt-0.5">Configure school branding, current academic year, physical address, and official social media handles.</p>
-                                </div>
-
-                                {isSettingsSaved && (
-                                    <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl text-xs font-semibold flex items-center justify-between">
-                                        <span>✓ Portal settings successfully updated and saved!</span>
-                                        <button onClick={() => setIsSettingsSaved(false)} className="text-emerald-300 hover:text-white font-bold">✕</button>
-                                    </div>
-                                )}
-
-                                <form
-                                    onSubmit={(e) => {
-                                        e.preventDefault();
-                                        setIsSettingsSaved(true);
-                                        setTimeout(() => setIsSettingsSaved(false), 4000);
-                                    }}
-                                    className="space-y-6"
-                                >
-                                    {/* General & Academic Year */}
-                                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                        <h4 className="text-md font-semibold text-slate-200 border-b border-slate-800 pb-3">General & Academic Year</h4>
-
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div>
-                                                <label className="block text-xs font-medium text-slate-400 mb-1">School Name</label>
-                                                <input
-                                                    type="text"
-                                                    value={schoolName}
-                                                    onChange={(e) => setSchoolName(e.target.value)}
-                                                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    required
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-xs font-medium text-slate-400 mb-1">Current Academic Year</label>
-                                                <select
-                                                    value={academicYear}
-                                                    onChange={(e) => setAcademicYear(e.target.value)}
-                                                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                >
-                                                    <option value="2025-2026">2025-2026</option>
-                                                    <option value="2026-2027">2026-2027</option>
-                                                    <option value="2027-2028">2027-2028</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Contact & Address Details */}
-                                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                        <h4 className="text-md font-semibold text-slate-200 border-b border-slate-800 pb-3">School Address & Contact Info</h4>
-
-                                        <div>
-                                            <label className="block text-xs font-medium text-slate-400 mb-1">School Full Address</label>
-                                            <textarea
-                                                value={schoolAddress}
-                                                onChange={(e) => setSchoolAddress(e.target.value)}
-                                                rows={2}
-                                                className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500 resize-none"
-                                                required
-                                            />
-                                        </div>
-
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div>
-                                                <label className="block text-xs font-medium text-slate-400 mb-1">Official Email Address</label>
-                                                <input
-                                                    type="email"
-                                                    value={contactEmail}
-                                                    onChange={(e) => setContactEmail(e.target.value)}
-                                                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    required
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-xs font-medium text-slate-400 mb-1">Contact Phone Number</label>
-                                                <input
-                                                    type="text"
-                                                    value={contactPhone}
-                                                    onChange={(e) => setContactPhone(e.target.value)}
-                                                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-                                                    required
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Social Media Links */}
-                                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                                        <h4 className="text-md font-semibold text-slate-200 border-b border-slate-800 pb-3">Social Media Profiles</h4>
-
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div>
-                                                <label className="block text-xs font-medium text-slate-400 mb-1">Facebook Page URL</label>
-                                                <input
-                                                    type="url"
-                                                    value={socialFacebook}
-                                                    onChange={(e) => setSocialFacebook(e.target.value)}
-                                                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono text-slate-100 focus:outline-none focus:border-blue-500"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-xs font-medium text-slate-400 mb-1">Instagram Handle URL</label>
-                                                <input
-                                                    type="url"
-                                                    value={socialInstagram}
-                                                    onChange={(e) => setSocialInstagram(e.target.value)}
-                                                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono text-slate-100 focus:outline-none focus:border-blue-500"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-xs font-medium text-slate-400 mb-1">Twitter / X Profile URL</label>
-                                                <input
-                                                    type="url"
-                                                    value={socialTwitter}
-                                                    onChange={(e) => setSocialTwitter(e.target.value)}
-                                                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono text-slate-100 focus:outline-none focus:border-blue-500"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-xs font-medium text-slate-400 mb-1">YouTube Channel URL</label>
-                                                <input
-                                                    type="url"
-                                                    value={socialYoutube}
-                                                    onChange={(e) => setSocialYoutube(e.target.value)}
-                                                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono text-slate-100 focus:outline-none focus:border-blue-500"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex justify-end pt-2">
-                                        <button
-                                            type="submit"
-                                            className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all"
-                                        >
-                                            Save Portal Settings
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        )}
-
-                    </div>
-                )}
-            </main>
+                    <SchoolIcon name="chevronRight" className="w-3.5 h-3.5 opacity-45" />
+                  </button>
+                ))}
+              </SurfaceCard>
+            </div>
+          </div>
         </div>
-    );
+      )}
+
+      {/* 2. TEACHERS */}
+      {activeTab === 'teachers' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl border w-full sm:w-80 ${isDark ? 'bg-black/25 border-white/10' : 'bg-black/[0.025] border-black/10'}`}>
+              <SchoolIcon name="search" className="w-4 h-4 opacity-50" />
+              <input
+                type="text"
+                value={teacherQuery}
+                onChange={(e) => setTeacherQuery(e.target.value)}
+                placeholder="Search faculty by name or subject..."
+                className="bg-transparent outline-none text-xs w-full"
+              />
+            </div>
+            <button type="button" onClick={() => setIsAddTeacherOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Add Faculty Member
+            </button>
+          </SurfaceCard>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {teachers
+              .filter(
+                (t) =>
+                  t.name.toLowerCase().includes(teacherQuery.toLowerCase()) ||
+                  t.subject.toLowerCase().includes(teacherQuery.toLowerCase())
+              )
+              .map((t) => (
+                <SurfaceCard key={t.id} isDark={isDark} accent={accent} className="p-5 space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-11 h-11 rounded-2xl ${pal.brandEmblem} font-bold text-sm flex items-center justify-center shadow-sm`}>
+                        {initials(t.name)}
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-sm">{t.name}</h3>
+                        <p className={`text-xs font-semibold ${linkColor}`}>{t.subject}</p>
+                      </div>
+                    </div>
+                    <StatusChip label="Active" tone="success" isDark={isDark} />
+                  </div>
+                  <div className={`pt-3 border-t flex items-center justify-between text-xs opacity-65 ${isDark ? 'border-white/[0.08]' : 'border-black/[0.06]'}`}>
+                    <span className="flex items-center gap-1.5 font-mono truncate">
+                      <SchoolIcon name="mail" className="w-3.5 h-3.5" />
+                      {t.email}
+                    </span>
+                  </div>
+                </SurfaceCard>
+              ))}
+          </div>
+
+          <ModalShell open={isAddTeacherOpen} onClose={() => setIsAddTeacherOpen(false)} title="Add Faculty Member" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newTeaName || !newTeaSubject || !newTeaEmail) return;
+                setTeachers([...teachers, { id: Date.now().toString(), name: newTeaName, subject: newTeaSubject, email: newTeaEmail }]);
+                pushToast('Faculty member added', `${newTeaName} assigned to ${newTeaSubject}.`);
+                setNewTeaName('');
+                setNewTeaSubject('');
+                setNewTeaEmail('');
+                setIsAddTeacherOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Full Name</label>
+                <input type="text" value={newTeaName} onChange={(e) => setNewTeaName(e.target.value)} placeholder="e.g. Dr. Meera Nair" className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Subject Specialization</label>
+                <input type="text" value={newTeaSubject} onChange={(e) => setNewTeaSubject(e.target.value)} placeholder="e.g. Physics" className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Official Email</label>
+                <input type="email" value={newTeaEmail} onChange={(e) => setNewTeaEmail(e.target.value)} placeholder="meera@school.edu" className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsAddTeacherOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Save Faculty</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 3. STUDENTS */}
+      {activeTab === 'students' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl border w-full sm:w-72 ${isDark ? 'bg-black/25 border-white/10' : 'bg-black/[0.025] border-black/10'}`}>
+                <SchoolIcon name="search" className="w-4 h-4 opacity-50" />
+                <input
+                  type="text"
+                  value={studentQuery}
+                  onChange={(e) => setStudentQuery(e.target.value)}
+                  placeholder="Search student name..."
+                  className="bg-transparent outline-none text-xs w-full"
+                />
+              </div>
+              <div className="flex items-center gap-1.5">
+                {['All', '10th A', '9th B'].map((g) => (
+                  <button key={g} type="button" onClick={() => setStudentGradeFilter(g)} className={filterPillClass(studentGradeFilter === g, isDark, accent)}>
+                    {g}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button type="button" onClick={() => setIsAddStudentOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Enroll Student
+            </button>
+          </SurfaceCard>
+
+          <SurfaceCard isDark={isDark} accent={accent} className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className={tableHeaderClass(isDark)}>
+                  <tr>
+                    <th className="px-6 py-3.5 font-bold">Student</th>
+                    <th className="px-6 py-3.5 font-bold">Grade</th>
+                    <th className="px-6 py-3.5 font-bold">Attendance</th>
+                    <th className="px-6 py-3.5 font-bold">Performance</th>
+                    <th className="px-6 py-3.5 font-bold">Fee Status</th>
+                  </tr>
+                </thead>
+                <tbody className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
+                  {students
+                    .filter((s) => (studentGradeFilter === 'All' ? true : s.grade === studentGradeFilter))
+                    .filter((s) => s.name.toLowerCase().includes(studentQuery.toLowerCase()))
+                    .map((s) => (
+                      <tr key={s.id} className={tableRowClass(isDark)}>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-8 h-8 rounded-xl ${pal.navIconActive} text-xs font-bold flex items-center justify-center`}>
+                              {initials(s.name)}
+                            </div>
+                            <span className="font-semibold text-sm">{s.name}</span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4"><StatusChip label={s.grade} tone="neutral" isDark={isDark} /></td>
+                        <td className={`px-6 py-4 font-mono text-xs font-bold ${linkColor}`}>{s.attendance}</td>
+                        <td className="px-6 py-4"><StatusChip label={`Grade ${s.performance}`} tone="info" isDark={isDark} /></td>
+                        <td className="px-6 py-4"><StatusChip label={s.feesStatus} tone={s.feesStatus === 'Paid' ? 'success' : 'warning'} isDark={isDark} /></td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </SurfaceCard>
+
+          <ModalShell open={isAddStudentOpen} onClose={() => setIsAddStudentOpen(false)} title="Enroll New Student" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newStuName) return;
+                setStudents([
+                  ...students,
+                  { id: Date.now().toString(), name: newStuName, grade: newStuGrade, attendance: '100%', performance: 'A', feesStatus: newStuFee },
+                ]);
+                pushToast('Student enrolled', `${newStuName} added to ${newStuGrade}.`);
+                setNewStuName('');
+                setIsAddStudentOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Student Full Name</label>
+                <input type="text" value={newStuName} onChange={(e) => setNewStuName(e.target.value)} placeholder="e.g. Kavya Menon" className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Grade</label>
+                  <select value={newStuGrade} onChange={(e) => setNewStuGrade(e.target.value)} className={fieldClass(isDark, accent)}>
+                    <option value="10th A">10th A</option>
+                    <option value="9th B">9th B</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Fee Status</label>
+                  <select value={newStuFee} onChange={(e) => setNewStuFee(e.target.value as 'Paid' | 'Pending')} className={fieldClass(isDark, accent)}>
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsAddStudentOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Confirm Enrollment</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 4. CLASSES & SECTIONS */}
+      {activeTab === 'classes' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {[
+            { name: 'Grade 9 (Sections A & B)', mentor: 'Ms. Priya Singh', capacity: '64 / 70', pct: 91, room: 'Block B • Floor 2' },
+            { name: 'Grade 10 (Sections A & B)', mentor: 'Mr. Rajesh Kumar', capacity: '68 / 70', pct: 97, room: 'Block A • Floor 1' },
+            { name: 'Grade 11 (Science & Commerce)', mentor: 'Dr. Anand Rao', capacity: '54 / 65', pct: 83, room: 'Block C • Wing 3' },
+          ].map((cls) => (
+            <SurfaceCard key={cls.name} isDark={isDark} accent={accent} className="p-6 space-y-5">
+              <div className="flex items-start justify-between">
+                <div>
+                  <StatusChip label="Active Section" tone="success" isDark={isDark} />
+                  <h3 className="text-lg font-bold mt-3">{cls.name}</h3>
+                  <p className="text-xs opacity-60 mt-1">{cls.room}</p>
+                </div>
+                <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${isDark ? pal.navIconIdleDark : pal.navIconIdleLight}`}>
+                  <SchoolIcon name="classes" className="w-5 h-5" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-semibold">
+                  <span className="opacity-60">Seat Occupancy</span>
+                  <span>{cls.capacity}</span>
+                </div>
+                <div className={`h-2 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/[0.06]'}`}>
+                  <div className="h-full rounded-full bg-gradient-to-r from-[#5B21B6] to-[#D97706]" style={{ width: `${cls.pct}%` }} />
+                </div>
+              </div>
+
+              <div className={`pt-4 border-t flex items-center justify-between text-xs ${isDark ? 'border-white/[0.08]' : 'border-black/[0.06]'}`}>
+                <span className="opacity-65">Lead: <strong>{cls.mentor}</strong></span>
+                <button type="button" onClick={() => setActiveTab('timetable')} className={`font-semibold hover:underline cursor-pointer ${linkColor}`}>
+                  Timetable →
+                </button>
+              </div>
+            </SurfaceCard>
+          ))}
+        </div>
+      )}
+
+      {/* 5. SUBJECTS */}
+      {activeTab === 'subjects' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold">Configured Curriculum Subjects</h3>
+              <p className="text-xs opacity-60 mt-0.5">Organize subject codes and grade-level assignments.</p>
+            </div>
+            <button type="button" onClick={() => setIsSubjectModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Add Subject
+            </button>
+          </SurfaceCard>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {subjects.map((sub) => (
+              <SurfaceCard key={sub.id} isDark={isDark} accent={accent} className="p-5 flex flex-col justify-between gap-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <StatusChip label={sub.code} tone="info" isDark={isDark} />
+                    <h4 className="text-base font-bold mt-3">{sub.name}</h4>
+                    <p className="text-xs opacity-60 mt-0.5">Assigned Class: {sub.grade}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubjects(subjects.filter((s) => s.id !== sub.id));
+                      pushToast('Subject removed', `${sub.name} was deleted from curriculum.`, 'info');
+                    }}
+                    className={`p-2 rounded-xl hover:bg-rose-500/10 transition-colors cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                    aria-label={`Remove ${sub.name}`}
+                  >
+                    <SchoolIcon name="trash" className="w-4 h-4" />
+                  </button>
+                </div>
+              </SurfaceCard>
+            ))}
+          </div>
+
+          <ModalShell open={isSubjectModalOpen} onClose={() => setIsSubjectModalOpen(false)} title="Add New Subject" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newSubName || !newSubCode) return;
+                setSubjects([...subjects, { id: Date.now().toString(), name: newSubName, code: newSubCode, grade: newSubGrade }]);
+                pushToast('Subject created', `${newSubName} (${newSubCode}) assigned to ${newSubGrade}.`);
+                setNewSubName('');
+                setNewSubCode('');
+                setIsSubjectModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Subject Name</label>
+                <input type="text" placeholder="e.g. Biology" value={newSubName} onChange={(e) => setNewSubName(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Subject Code</label>
+                <input type="text" placeholder="e.g. BIO101" value={newSubCode} onChange={(e) => setNewSubCode(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Assign Class / Grade</label>
+                <select value={newSubGrade} onChange={(e) => setNewSubGrade(e.target.value)} className={fieldClass(isDark, accent)}>
+                  <option value="9th B">9th B</option>
+                  <option value="10th A">10th A</option>
+                  <option value="11th Science">11th Science</option>
+                </select>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsSubjectModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Save Subject</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 6. TIME TABLE */}
+      {activeTab === 'timetable' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 space-y-5">
+            <h3 className="text-base font-bold">Add Time Table Schedule Slot</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setTimetables([
+                  ...timetables,
+                  { id: Date.now().toString(), grade: ttGrade, day: ttDay, period: ttPeriod, subject: ttSubject, teacher: ttTeacher },
+                ]);
+                pushToast('Schedule slot added', `${ttGrade} • ${ttDay} — ${ttSubject}`);
+              }}
+              className="grid grid-cols-1 md:grid-cols-3 gap-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Class / Grade</label>
+                <select value={ttGrade} onChange={(e) => setTtGrade(e.target.value)} className={fieldClass(isDark, accent)}>
+                  <option value="9th B">9th B</option>
+                  <option value="10th A">10th A</option>
+                  <option value="11th Science">11th Science</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Day of Week</label>
+                <select value={ttDay} onChange={(e) => setTtDay(e.target.value)} className={fieldClass(isDark, accent)}>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Time Slot / Period</label>
+                <input type="text" value={ttPeriod} onChange={(e) => setTtPeriod(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Subject Name</label>
+                <input type="text" value={ttSubject} onChange={(e) => setTtSubject(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Assigned Teacher</label>
+                <input type="text" value={ttTeacher} onChange={(e) => setTtTeacher(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="flex items-end">
+                <button type="submit" className={`${primaryBtn} w-full`}>
+                  <SchoolIcon name="plus" className="w-4 h-4" />
+                  Add Time Table Slot
+                </button>
+              </div>
+            </form>
+          </SurfaceCard>
+
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-base font-bold">Master Time Table Grid</h3>
+              <div className="flex items-center gap-1.5">
+                {['All', '10th A', '9th B', '11th Science'].map((g) => (
+                  <button key={g} type="button" onClick={() => setTtFilterGrade(g)} className={filterPillClass(ttFilterGrade === g, isDark, accent)}>
+                    {g}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {timetables
+                .filter((slot) => (ttFilterGrade === 'All' ? true : slot.grade === ttFilterGrade))
+                .map((slot) => (
+                  <div
+                    key={slot.id}
+                    className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                      isDark ? 'bg-black/20 border-white/10' : 'bg-black/[0.02] border-black/[0.06]'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <StatusChip label={slot.grade} tone="info" isDark={isDark} />
+                      <StatusChip label={slot.day} tone="warning" isDark={isDark} />
+                      <span className="text-xs font-mono opacity-60">{slot.period}</span>
+                      <span className="font-bold text-sm">{slot.subject}</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="text-xs opacity-65">{slot.teacher}</span>
+                      <button
+                        type="button"
+                        onClick={() => setTimetables(timetables.filter((t) => t.id !== slot.id))}
+                        className={`text-xs hover:underline font-semibold cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </SurfaceCard>
+        </div>
+      )}
+
+      {/* 7. ATTENDANCE */}
+      {activeTab === 'attendance' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider opacity-55 mr-1">Class Filter:</span>
+              {['10th A', '9th B'].map((cls) => (
+                <button key={cls} type="button" onClick={() => setAttendanceClass(cls)} className={filterPillClass(attendanceClass === cls, isDark, accent)}>
+                  {cls}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-3">
+              <StatusChip label={`Present: ${presentCount}/${attendanceStudents.length}`} tone="success" isDark={isDark} />
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = { ...studentAttendanceStatus };
+                  attendanceStudents.forEach((s) => {
+                    updated[s.id] = 'Present';
+                  });
+                  setStudentAttendanceStatus(updated);
+                  pushToast('Attendance updated', `Marked all ${attendanceClass} students Present.`);
+                }}
+                className={primaryBtn}
+              >
+                <SchoolIcon name="check" className="w-4 h-4" />
+                Mark All Present
+              </button>
+            </div>
+          </SurfaceCard>
+
+          <SurfaceCard isDark={isDark} accent={accent} className="overflow-hidden">
+            <table className="w-full text-left text-sm">
+              <thead className={tableHeaderClass(isDark)}>
+                <tr>
+                  <th className="px-6 py-3.5 font-bold">Student</th>
+                  <th className="px-6 py-3.5 font-bold">Grade</th>
+                  <th className="px-6 py-3.5 font-bold text-right">Attendance Status</th>
+                </tr>
+              </thead>
+              <tbody className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
+                {attendanceStudents.map((s) => {
+                  const status = studentAttendanceStatus[s.id] || 'Present';
+                  return (
+                    <tr key={s.id} className={tableRowClass(isDark)}>
+                      <td className="px-6 py-4 font-semibold">{s.name}</td>
+                      <td className="px-6 py-4 text-xs opacity-60">{s.grade}</td>
+                      <td className="px-6 py-4 text-right space-x-2">
+                        {(['Present', 'Late', 'Absent'] as const).map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => setStudentAttendanceStatus({ ...studentAttendanceStatus, [s.id]: opt })}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                              status === opt
+                                ? opt === 'Present'
+                                  ? 'bg-emerald-600 text-white border-emerald-600'
+                                  : opt === 'Late'
+                                    ? 'bg-amber-500 text-white border-amber-500'
+                                    : 'bg-rose-600 text-white border-rose-600'
+                                : isDark
+                                  ? 'bg-white/[0.04] border-white/10 text-white/65'
+                                  : 'bg-black/[0.03] border-black/10 text-black/65'
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </SurfaceCard>
+        </div>
+      )}
+
+      {/* 8. EXAM SETUP */}
+      {activeTab === 'exam-setup' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold">Configured Examinations</h3>
+              <p className="text-xs opacity-60 mt-0.5">Define examination series, max marks, and passing criteria.</p>
+            </div>
+            <button type="button" onClick={() => setIsExamModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Add Exam
+            </button>
+          </SurfaceCard>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {exams.map((exam) => (
+              <SurfaceCard key={exam.id} isDark={isDark} accent={accent} className="p-6 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <StatusChip label={exam.date} tone="info" isDark={isDark} />
+                    <h4 className="text-base font-bold mt-3">{exam.name}</h4>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExams(exams.filter((e) => e.id !== exam.id));
+                      pushToast('Exam removed', exam.name, 'info');
+                    }}
+                    className={`text-xs hover:underline font-semibold cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                  >
+                    Remove
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className={`p-3 rounded-xl ${isDark ? 'bg-black/20' : 'bg-black/[0.03]'}`}>
+                    <span className="opacity-60 block">Maximum Marks</span>
+                    <span className="text-base font-bold mt-0.5 block">{exam.maxMarks}</span>
+                  </div>
+                  <div className={`p-3 rounded-xl ${isDark ? 'bg-black/20' : 'bg-black/[0.03]'}`}>
+                    <span className="opacity-60 block">Passing Threshold</span>
+                    <span className={`text-base font-bold mt-0.5 block ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>{exam.passingMarks}</span>
+                  </div>
+                </div>
+              </SurfaceCard>
+            ))}
+          </div>
+
+          <ModalShell open={isExamModalOpen} onClose={() => setIsExamModalOpen(false)} title="Add New Examination" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newExamName) return;
+                setExams([
+                  ...exams,
+                  { id: Date.now().toString(), name: newExamName, maxMarks: newExamMax, passingMarks: newExamPass, date: newExamDate || '2026-10-01' },
+                ]);
+                pushToast('Examination created', newExamName);
+                setNewExamName('');
+                setIsExamModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Exam Name</label>
+                <input type="text" placeholder="e.g. Final Term Examination" value={newExamName} onChange={(e) => setNewExamName(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Max Marks</label>
+                  <input type="text" value={newExamMax} onChange={(e) => setNewExamMax(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Passing Marks</label>
+                  <input type="text" value={newExamPass} onChange={(e) => setNewExamPass(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Exam Date</label>
+                <input type="date" value={newExamDate} onChange={(e) => setNewExamDate(e.target.value)} className={fieldClass(isDark, accent)} />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsExamModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Save Exam</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 9. EXAM TIME TABLE */}
+      {activeTab === 'exam-timetable' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold">Master Examination Datesheet</h3>
+              <p className="text-xs opacity-60 mt-0.5">Coordinate exam dates, subject slots, and timings.</p>
+            </div>
+            <button type="button" onClick={() => setIsExamTtModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Add Exam Schedule
+            </button>
+          </SurfaceCard>
+
+          <div className="space-y-3">
+            {examTimetables.map((slot) => (
+              <SurfaceCard key={slot.id} isDark={isDark} accent={accent} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusChip label={slot.grade} tone="info" isDark={isDark} />
+                    <StatusChip label={slot.examName} tone="warning" isDark={isDark} />
+                  </div>
+                  <p className="text-base font-bold">{slot.subject}</p>
+                  <p className="text-xs opacity-60 font-mono">{slot.date} • {slot.timeSlot}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setExamTimetables(examTimetables.filter((s) => s.id !== slot.id))}
+                  className={`text-xs hover:underline font-semibold self-start sm:self-center cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                >
+                  Remove
+                </button>
+              </SurfaceCard>
+            ))}
+          </div>
+
+          <ModalShell open={isExamTtModalOpen} onClose={() => setIsExamTtModalOpen(false)} title="Add Exam Schedule Slot" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!ettSubject) return;
+                setExamTimetables([
+                  ...examTimetables,
+                  { id: Date.now().toString(), examName: ettExamName, grade: ettGrade, subject: ettSubject, date: ettDate || '2026-09-20', timeSlot: ettTimeSlot },
+                ]);
+                pushToast('Exam slot scheduled', `${ettSubject} (${ettGrade})`);
+                setIsExamTtModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Select Examination</label>
+                <select value={ettExamName} onChange={(e) => setEttExamName(e.target.value)} className={fieldClass(isDark, accent)}>
+                  {exams.map((ex) => (
+                    <option key={ex.id} value={ex.name}>{ex.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Class / Grade</label>
+                <select value={ettGrade} onChange={(e) => setEttGrade(e.target.value)} className={fieldClass(isDark, accent)}>
+                  <option value="9th B">9th B</option>
+                  <option value="10th A">10th A</option>
+                  <option value="11th Science">11th Science</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Subject Name</label>
+                <input type="text" value={ettSubject} onChange={(e) => setEttSubject(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Exam Date</label>
+                  <input type="date" value={ettDate} onChange={(e) => setEttDate(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Time Slot</label>
+                  <input type="text" value={ettTimeSlot} onChange={(e) => setEttTimeSlot(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsExamTtModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Save Schedule Slot</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 10. FEE SETUP */}
+      {activeTab === 'fee-setup' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold">Class-wise Fee Distribution</h3>
+              <p className="text-xs opacity-60 mt-0.5">Configure tuition, library, transport, and laboratory heads.</p>
+            </div>
+            <button type="button" onClick={() => setIsFeeModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Add Fee Structure
+            </button>
+          </SurfaceCard>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {feeStructures.map((item) => (
+              <SurfaceCard key={item.id} isDark={isDark} accent={accent} className="p-6 space-y-4">
+                <div className={`flex justify-between items-center pb-3 border-b ${isDark ? 'border-white/[0.08]' : 'border-black/[0.06]'}`}>
+                  <StatusChip label={item.grade} tone="info" isDark={isDark} />
+                  <button
+                    type="button"
+                    onClick={() => setFeeStructures(feeStructures.filter((f) => f.id !== item.id))}
+                    className={`text-xs hover:underline font-semibold cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                  >
+                    Remove
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  {[
+                    { label: 'Tuition Fee', val: item.tuitionFee },
+                    { label: 'Library Fee', val: item.libraryFee },
+                    { label: 'Bus / Transport', val: item.busFee },
+                    { label: 'Lab & Activities', val: item.otherFee },
+                  ].map((h) => (
+                    <div key={h.label} className={`p-3 rounded-xl ${isDark ? 'bg-black/20' : 'bg-black/[0.025]'}`}>
+                      <span className="opacity-60 block">{h.label}</span>
+                      <span className="text-sm font-bold mt-0.5 block">₹{h.val.toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className={`pt-3 border-t flex items-center justify-between ${isDark ? 'border-white/[0.08]' : 'border-black/[0.06]'}`}>
+                  <span className="text-xs font-bold uppercase tracking-wider opacity-60">Total Annual Fee</span>
+                  <span className={`text-lg font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>₹{item.total.toLocaleString()}</span>
+                </div>
+              </SurfaceCard>
+            ))}
+          </div>
+
+          <ModalShell open={isFeeModalOpen} onClose={() => setIsFeeModalOpen(false)} title="Configure Class Fee" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const t = Number(tuitionAmount) || 0;
+                const l = Number(libraryAmount) || 0;
+                const b = Number(busAmount) || 0;
+                const o = Number(otherAmount) || 0;
+                setFeeStructures([
+                  ...feeStructures,
+                  { id: Date.now().toString(), grade: feeGrade, tuitionFee: t, libraryFee: l, busFee: b, otherFee: o, total: t + l + b + o },
+                ]);
+                pushToast('Fee structure saved', `${feeGrade} • ₹${(t + l + b + o).toLocaleString()}`);
+                setIsFeeModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Class / Grade</label>
+                <select value={feeGrade} onChange={(e) => setFeeGrade(e.target.value)} className={fieldClass(isDark, accent)}>
+                  <option value="9th B">9th B</option>
+                  <option value="10th A">10th A</option>
+                  <option value="11th Science">11th Science</option>
+                  <option value="12th Commerce">12th Commerce</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Tuition (₹)</label>
+                  <input type="number" value={tuitionAmount} onChange={(e) => setTuitionAmount(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Library (₹)</label>
+                  <input type="number" value={libraryAmount} onChange={(e) => setLibraryAmount(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Transport (₹)</label>
+                  <input type="number" value={busAmount} onChange={(e) => setBusAmount(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Other / Lab (₹)</label>
+                  <input type="number" value={otherAmount} onChange={(e) => setOtherAmount(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+              </div>
+              <div className={`p-3.5 rounded-xl flex justify-between items-center ${isDark ? 'bg-black/25' : 'bg-black/[0.03]'}`}>
+                <span className="text-xs font-semibold opacity-60">Calculated Total</span>
+                <span className={`text-base font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
+                  ₹{((Number(tuitionAmount) || 0) + (Number(libraryAmount) || 0) + (Number(busAmount) || 0) + (Number(otherAmount) || 0)).toLocaleString()}
+                </span>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsFeeModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Save Fee Structure</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 11. MARKS LEDGER */}
+      {activeTab === 'marks-ledger' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold">Student Grade Transcripts</h3>
+              <p className="text-xs opacity-60 mt-0.5">Consolidated examination marks and automated percentage grading.</p>
+            </div>
+            <button type="button" onClick={() => setIsMarksModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Add Marks Entry
+            </button>
+          </SurfaceCard>
+
+          <SurfaceCard isDark={isDark} accent={accent} className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className={tableHeaderClass(isDark)}>
+                  <tr>
+                    <th className="px-6 py-3.5 font-bold">Student</th>
+                    <th className="px-6 py-3.5 font-bold">Grade</th>
+                    <th className="px-6 py-3.5 font-bold">Examination</th>
+                    <th className="px-6 py-3.5 font-bold">Subject</th>
+                    <th className="px-6 py-3.5 font-bold">Score</th>
+                    <th className="px-6 py-3.5 font-bold">Result</th>
+                    <th className="px-6 py-3.5 font-bold text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
+                  {marksLedger.map((record) => {
+                    const pct = Math.round((record.marksObtained / record.maxMarks) * 100);
+                    const letter = pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B' : pct >= 50 ? 'C' : 'F';
+                    return (
+                      <tr key={record.id} className={tableRowClass(isDark)}>
+                        <td className="px-6 py-4 font-semibold">{record.studentName}</td>
+                        <td className="px-6 py-4 text-xs opacity-60">{record.grade}</td>
+                        <td className="px-6 py-4 text-xs opacity-60">{record.examName}</td>
+                        <td className="px-6 py-4 font-medium">{record.subject}</td>
+                        <td className={`px-6 py-4 font-mono font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
+                          {record.marksObtained} <span className="opacity-45 font-normal">/ {record.maxMarks}</span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <StatusChip label={`${pct}% (${letter})`} tone={pct >= 75 ? 'success' : pct >= 50 ? 'warning' : 'danger'} isDark={isDark} />
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => setMarksLedger(marksLedger.filter((m) => m.id !== record.id))}
+                            className={`text-xs hover:underline font-semibold cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                          >
+                            Remove
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </SurfaceCard>
+
+          <ModalShell open={isMarksModalOpen} onClose={() => setIsMarksModalOpen(false)} title="Add Student Marks Entry" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!mStudentName || !mObtained) return;
+                setMarksLedger([
+                  ...marksLedger,
+                  {
+                    id: Date.now().toString(),
+                    studentName: mStudentName,
+                    grade: mGrade,
+                    examName: mExamName,
+                    subject: mSubject,
+                    marksObtained: Number(mObtained) || 0,
+                    maxMarks: Number(mMax) || 100,
+                  },
+                ]);
+                pushToast('Marks recorded', `${mStudentName} • ${mSubject}: ${mObtained}/${mMax}`);
+                setMStudentName('');
+                setMObtained('');
+                setIsMarksModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Student Name</label>
+                <input type="text" placeholder="e.g. Rahul Kumar" value={mStudentName} onChange={(e) => setMStudentName(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Class / Grade</label>
+                  <select value={mGrade} onChange={(e) => setMGrade(e.target.value)} className={fieldClass(isDark, accent)}>
+                    <option value="9th B">9th B</option>
+                    <option value="10th A">10th A</option>
+                    <option value="11th Science">11th Science</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Examination</label>
+                  <select value={mExamName} onChange={(e) => setMExamName(e.target.value)} className={fieldClass(isDark, accent)}>
+                    <option value="Mid-Term Examination 2026">Mid-Term Examination 2026</option>
+                    <option value="Unit Test 1">Unit Test 1</option>
+                    <option value="Final Term Examination">Final Term Examination</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Subject Name</label>
+                <input type="text" value={mSubject} onChange={(e) => setMSubject(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Marks Obtained</label>
+                  <input type="number" placeholder="85" value={mObtained} onChange={(e) => setMObtained(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Max Marks</label>
+                  <input type="number" value={mMax} onChange={(e) => setMMax(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsMarksModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Save Transcript Entry</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 12. FEE MANAGEMENT */}
+      {activeTab === 'fee-management' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <KpiCard isDark={isDark} label="Expected Revenue" value={`₹${totalFeeExpected.toLocaleString()}`} subtext="Total billed tuition" icon="feeSetup" tone="violet" />
+            <KpiCard isDark={isDark} label="Collected Amount" value={`₹${totalFeeCollected.toLocaleString()}`} subtext={`${feeCollectionRate}% recovered`} icon="checkCircle" tone="emerald" />
+            <KpiCard isDark={isDark} label="Outstanding Balance" value={`₹${(totalFeeExpected - totalFeeCollected).toLocaleString()}`} subtext="Pending installments" icon="clock" tone="amber" />
+          </div>
+
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5">
+              {(['All', 'Paid', 'Partial', 'Pending'] as const).map((st) => (
+                <button key={st} type="button" onClick={() => setFeeFilterStatus(st)} className={filterPillClass(feeFilterStatus === st, isDark, accent)}>
+                  {st}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setIsFeePaymentModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Record Payment
+            </button>
+          </SurfaceCard>
+
+          <SurfaceCard isDark={isDark} accent={accent} className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className={tableHeaderClass(isDark)}>
+                  <tr>
+                    <th className="px-6 py-3.5 font-bold">Student</th>
+                    <th className="px-6 py-3.5 font-bold">Grade</th>
+                    <th className="px-6 py-3.5 font-bold">Total Fee</th>
+                    <th className="px-6 py-3.5 font-bold">Paid</th>
+                    <th className="px-6 py-3.5 font-bold">Balance</th>
+                    <th className="px-6 py-3.5 font-bold">Status</th>
+                    <th className="px-6 py-3.5 font-bold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
+                  {feeRecords
+                    .filter((record) => {
+                      const bal = record.totalFee - record.paidAmount;
+                      const st = bal <= 0 ? 'Paid' : record.paidAmount > 0 ? 'Partial' : 'Pending';
+                      return feeFilterStatus === 'All' ? true : st === feeFilterStatus;
+                    })
+                    .map((record) => {
+                      const balance = record.totalFee - record.paidAmount;
+                      const status = balance <= 0 ? 'Paid' : record.paidAmount > 0 ? 'Partial' : 'Pending';
+                      return (
+                        <tr key={record.id} className={tableRowClass(isDark)}>
+                          <td className="px-6 py-4 font-semibold">{record.studentName}</td>
+                          <td className="px-6 py-4 text-xs opacity-60">{record.grade}</td>
+                          <td className="px-6 py-4 font-mono text-xs">₹{record.totalFee.toLocaleString()}</td>
+                          <td className={`px-6 py-4 font-mono text-xs font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>₹{record.paidAmount.toLocaleString()}</td>
+                          <td className={`px-6 py-4 font-mono text-xs font-bold ${isDark ? 'text-rose-400' : 'text-rose-600'}`}>₹{balance > 0 ? balance.toLocaleString() : '0'}</td>
+                          <td className="px-6 py-4">
+                            <StatusChip label={status} tone={status === 'Paid' ? 'success' : status === 'Partial' ? 'warning' : 'danger'} isDark={isDark} />
+                          </td>
+                          <td className="px-6 py-4 text-right space-x-3">
+                            {balance > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFeeRecords(feeRecords.map((r) => (r.id === record.id ? { ...r, paidAmount: r.totalFee } : r)));
+                                  pushToast('Payment settled', `${record.studentName} marked fully paid.`);
+                                }}
+                                className={`text-xs hover:underline font-semibold cursor-pointer ${linkColor}`}
+                              >
+                                Mark Paid
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setFeeRecords(feeRecords.filter((r) => r.id !== record.id))}
+                              className={`text-xs hover:underline font-semibold cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                            >
+                              Remove
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
+          </SurfaceCard>
+
+          <ModalShell open={isFeePaymentModalOpen} onClose={() => setIsFeePaymentModalOpen(false)} title="Record Fee Payment" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!recordStudentName || !recordPaidAmount) return;
+                setFeeRecords([
+                  ...feeRecords,
+                  {
+                    id: Date.now().toString(),
+                    studentName: recordStudentName,
+                    grade: recordGrade,
+                    totalFee: Number(recordTotalFee) || 33500,
+                    paidAmount: Number(recordPaidAmount) || 0,
+                    dueDate: recordDueDate || '2026-08-30',
+                  },
+                ]);
+                pushToast('Payment recorded', `₹${Number(recordPaidAmount).toLocaleString()} received from ${recordStudentName}.`);
+                setRecordStudentName('');
+                setRecordPaidAmount('');
+                setIsFeePaymentModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Student Name</label>
+                <input type="text" placeholder="e.g. Rahul Kumar" value={recordStudentName} onChange={(e) => setRecordStudentName(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Class / Grade</label>
+                <select value={recordGrade} onChange={(e) => setRecordGrade(e.target.value)} className={fieldClass(isDark, accent)}>
+                  <option value="9th B">9th B</option>
+                  <option value="10th A">10th A</option>
+                  <option value="11th Science">11th Science</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Total Fee (₹)</label>
+                  <input type="number" value={recordTotalFee} onChange={(e) => setRecordTotalFee(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Amount Paid (₹)</label>
+                  <input type="number" placeholder="15000" value={recordPaidAmount} onChange={(e) => setRecordPaidAmount(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Due Date</label>
+                <input type="date" value={recordDueDate} onChange={(e) => setRecordDueDate(e.target.value)} className={fieldClass(isDark, accent)} />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsFeePaymentModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Save Payment Record</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 13. TRANSPORT */}
+      {activeTab === 'transport' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold">Active Student Route Allocations</h3>
+              <p className="text-xs opacity-60 mt-0.5">Manage school buses, GPS vehicle tags, and pickup points.</p>
+            </div>
+            <button type="button" onClick={() => setIsTransportModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Allocate Student Route
+            </button>
+          </SurfaceCard>
+
+          <SurfaceCard isDark={isDark} accent={accent} className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className={tableHeaderClass(isDark)}>
+                  <tr>
+                    <th className="px-6 py-3.5 font-bold">Student</th>
+                    <th className="px-6 py-3.5 font-bold">Grade</th>
+                    <th className="px-6 py-3.5 font-bold">Route</th>
+                    <th className="px-6 py-3.5 font-bold">Vehicle</th>
+                    <th className="px-6 py-3.5 font-bold">Pickup Point</th>
+                    <th className="px-6 py-3.5 font-bold text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
+                  {transportAllocations.map((item) => (
+                    <tr key={item.id} className={tableRowClass(isDark)}>
+                      <td className="px-6 py-4 font-semibold">{item.studentName}</td>
+                      <td className="px-6 py-4 text-xs opacity-60">{item.grade}</td>
+                      <td className="px-6 py-4"><StatusChip label={item.routeNumber} tone="info" isDark={isDark} /></td>
+                      <td className="px-6 py-4 font-mono text-xs">{item.busNumber}</td>
+                      <td className="px-6 py-4 text-xs opacity-65">{item.pickupPoint}</td>
+                      <td className="px-6 py-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setTransportAllocations(transportAllocations.filter((t) => t.id !== item.id))}
+                          className={`text-xs hover:underline font-semibold cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                        >
+                          Unassign
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </SurfaceCard>
+
+          <ModalShell open={isTransportModalOpen} onClose={() => setIsTransportModalOpen(false)} title="Allocate Student Route" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!tStudentName || !tPickupPoint) return;
+                setTransportAllocations([
+                  ...transportAllocations,
+                  { id: Date.now().toString(), studentName: tStudentName, grade: tGrade, routeNumber: tRouteNumber, busNumber: tBusNumber, pickupPoint: tPickupPoint },
+                ]);
+                pushToast('Route allocated', `${tStudentName} assigned to ${tRouteNumber}.`);
+                setTStudentName('');
+                setTPickupPoint('');
+                setIsTransportModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Student Name</label>
+                <input type="text" placeholder="e.g. Rahul Kumar" value={tStudentName} onChange={(e) => setTStudentName(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Class / Grade</label>
+                  <select value={tGrade} onChange={(e) => setTGrade(e.target.value)} className={fieldClass(isDark, accent)}>
+                    <option value="9th B">9th B</option>
+                    <option value="10th A">10th A</option>
+                    <option value="11th Science">11th Science</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Bus Route</label>
+                  <select
+                    value={tRouteNumber}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setTRouteNumber(val);
+                      if (val.includes('101')) setTBusNumber('KA-01-F-9821');
+                      else if (val.includes('102')) setTBusNumber('KA-01-F-4432');
+                      else setTBusNumber('KA-01-F-1109');
+                    }}
+                    className={fieldClass(isDark, accent)}
+                  >
+                    <option value="Route 101">Route 101 (North Zone)</option>
+                    <option value="Route 102">Route 102 (East Zone)</option>
+                    <option value="Route 103">Route 103 (South Zone)</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Vehicle No.</label>
+                  <input type="text" value={tBusNumber} onChange={(e) => setTBusNumber(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Pickup Stop</label>
+                  <input type="text" placeholder="Central Avenue" value={tPickupPoint} onChange={(e) => setTPickupPoint(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsTransportModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Confirm Allocation</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 14. NOTICES */}
+      {activeTab === 'notices' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold">Campus Notices &amp; Circulars</h3>
+              <p className="text-xs opacity-60 mt-0.5">Publish official announcements visible across parent and teacher portals.</p>
+            </div>
+            <button type="button" onClick={() => setIsNoticeModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Broadcast Notice
+            </button>
+          </SurfaceCard>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {announcements.map((ann) => (
+              <SurfaceCard key={ann.id} isDark={isDark} accent={accent} className="p-6 space-y-3 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <StatusChip label={`Circular • ${ann.date}`} tone="warning" isDark={isDark} />
+                    <button
+                      type="button"
+                      onClick={() => setAnnouncements(announcements.filter((a) => a.id !== ann.id))}
+                      className={`text-xs hover:underline font-semibold cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                  <h4 className="text-base font-bold">{ann.title}</h4>
+                  <p className="text-xs opacity-70 leading-relaxed">{ann.content}</p>
+                </div>
+              </SurfaceCard>
+            ))}
+          </div>
+
+          <ModalShell open={isNoticeModalOpen} onClose={() => setIsNoticeModalOpen(false)} title="Broadcast New Notice" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newNoticeTitle || !newNoticeContent) return;
+                setAnnouncements([
+                  { id: Date.now().toString(), title: newNoticeTitle, date: new Date().toISOString().split('T')[0], content: newNoticeContent },
+                  ...announcements,
+                ]);
+                pushToast('Notice broadcasted', newNoticeTitle);
+                setNewNoticeTitle('');
+                setNewNoticeContent('');
+                setIsNoticeModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Circular Title</label>
+                <input type="text" value={newNoticeTitle} onChange={(e) => setNewNoticeTitle(e.target.value)} placeholder="e.g. Science Exhibition Registration" className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Announcement Body</label>
+                <textarea rows={4} value={newNoticeContent} onChange={(e) => setNewNoticeContent(e.target.value)} placeholder="Write the full circular message..." className={`${fieldClass(isDark, accent)} resize-none`} required />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsNoticeModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Publish Notice</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 15. CALENDAR */}
+      {activeTab === 'calendar' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['All', 'Cultural', 'Exam', 'Holiday', 'Sports'] as const).map((cat) => (
+                <button key={cat} type="button" onClick={() => setCalendarFilter(cat)} className={filterPillClass(calendarFilter === cat, isDark, accent)}>
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setIsCalendarModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Add Calendar Event
+            </button>
+          </SurfaceCard>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {calendarEvents
+              .filter((e) => (calendarFilter === 'All' ? true : e.category === calendarFilter))
+              .map((evt) => (
+                <SurfaceCard key={evt.id} isDark={isDark} accent={accent} className="p-6 flex flex-col justify-between gap-4">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <StatusChip
+                        label={evt.category}
+                        tone={evt.category === 'Holiday' ? 'danger' : evt.category === 'Exam' ? 'warning' : evt.category === 'Sports' ? 'success' : 'info'}
+                        isDark={isDark}
+                      />
+                      <span className="text-xs font-mono opacity-60">{evt.date}</span>
+                    </div>
+                    <h4 className="text-base font-bold">{evt.title}</h4>
+                    <p className="text-xs opacity-70 leading-relaxed">{evt.description}</p>
+                  </div>
+                  <div className={`pt-3 border-t flex justify-end ${isDark ? 'border-white/[0.08]' : 'border-black/[0.06]'}`}>
+                    <button
+                      type="button"
+                      onClick={() => setCalendarEvents(calendarEvents.filter((e) => e.id !== evt.id))}
+                      className={`text-xs hover:underline font-semibold cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                    >
+                      Delete Event
+                    </button>
+                  </div>
+                </SurfaceCard>
+              ))}
+          </div>
+
+          <ModalShell open={isCalendarModalOpen} onClose={() => setIsCalendarModalOpen(false)} title="Add Academic Event" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!evtTitle || !evtDate) return;
+                setCalendarEvents([
+                  ...calendarEvents,
+                  { id: Date.now().toString(), title: evtTitle, category: evtCategory, date: evtDate, description: evtDesc || 'Scheduled school event.' },
+                ]);
+                pushToast('Calendar event added', `${evtTitle} on ${evtDate}`);
+                setEvtTitle('');
+                setEvtDesc('');
+                setIsCalendarModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Event Title</label>
+                <input type="text" placeholder="e.g. Annual Sports Day" value={evtTitle} onChange={(e) => setEvtTitle(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Category</label>
+                  <select value={evtCategory} onChange={(e) => setEvtCategory(e.target.value as CalendarEvent['category'])} className={fieldClass(isDark, accent)}>
+                    <option value="Holiday">Holiday</option>
+                    <option value="Exam">Exam</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Cultural">Cultural</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Event Date</label>
+                  <input type="date" value={evtDate} onChange={(e) => setEvtDate(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Description</label>
+                <textarea rows={3} value={evtDesc} onChange={(e) => setEvtDesc(e.target.value)} placeholder="Event details..." className={`${fieldClass(isDark, accent)} resize-none`} />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsCalendarModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Save Event</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 16. PHOTO GALLERY */}
+      {activeTab === 'photo-gallery' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {['All', 'Cultural', 'Academics', 'Sports', 'Infrastructure'].map((cat) => (
+                <button key={cat} type="button" onClick={() => setGalleryFilter(cat)} className={filterPillClass(galleryFilter === cat, isDark, accent)}>
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setIsPhotoModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Create Album
+            </button>
+          </SurfaceCard>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {photoAlbums
+              .filter((a) => (galleryFilter === 'All' ? true : a.category === galleryFilter))
+              .map((album) => (
+                <SurfaceCard key={album.id} isDark={isDark} accent={accent} className="overflow-hidden group flex flex-col justify-between">
+                  <div className="relative h-48 overflow-hidden bg-black/20">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={album.coverImage} alt={album.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 text-white text-xs font-semibold">
+                      {album.category}
+                    </span>
+                    <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-[#5B21B6] text-white text-[11px] font-bold">
+                      {album.photoCount} Photos
+                    </span>
+                  </div>
+                  <div className="p-5 space-y-3">
+                    <div>
+                      <h4 className="font-bold text-sm">{album.title}</h4>
+                      <p className="text-[11px] opacity-55 mt-0.5">Added {album.dateAdded}</p>
+                    </div>
+                    <div className={`pt-3 border-t flex items-center justify-between ${isDark ? 'border-white/[0.08]' : 'border-black/[0.06]'}`}>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewAlbum(album)}
+                        className={`text-xs font-semibold hover:underline cursor-pointer ${linkColor}`}
+                      >
+                        Preview Album →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPhotoAlbums(photoAlbums.filter((a) => a.id !== album.id))}
+                        className={`text-xs hover:underline font-semibold cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </SurfaceCard>
+              ))}
+          </div>
+
+          <ModalShell
+            open={Boolean(previewAlbum)}
+            onClose={() => setPreviewAlbum(null)}
+            title={previewAlbum?.title || ''}
+            subtitle={`${previewAlbum?.category} • ${previewAlbum?.photoCount} Photos`}
+            isDark={isDark}
+            accent={accent}
+          >
+            {previewAlbum && (
+              <div className="space-y-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={previewAlbum.coverImage} alt={previewAlbum.title} className="w-full h-64 object-cover rounded-2xl" />
+                <p className="text-xs opacity-65">Published on {previewAlbum.dateAdded}. All campus event highlights are visible to verified parents and staff.</p>
+              </div>
+            )}
+          </ModalShell>
+
+          <ModalShell open={isPhotoModalOpen} onClose={() => setIsPhotoModalOpen(false)} title="Create Photo Album" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!albumTitle) return;
+                setPhotoAlbums([
+                  ...photoAlbums,
+                  {
+                    id: Date.now().toString(),
+                    title: albumTitle,
+                    category: albumCategory,
+                    photoCount: Number(albumCount) || 10,
+                    coverImage: albumImage,
+                    dateAdded: new Date().toISOString().split('T')[0],
+                  },
+                ]);
+                pushToast('Album created', albumTitle);
+                setAlbumTitle('');
+                setIsPhotoModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Album Title</label>
+                <input type="text" placeholder="e.g. Annual Day 2026" value={albumTitle} onChange={(e) => setAlbumTitle(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Category</label>
+                  <select value={albumCategory} onChange={(e) => setAlbumCategory(e.target.value)} className={fieldClass(isDark, accent)}>
+                    <option value="Cultural">Cultural</option>
+                    <option value="Academics">Academics</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Infrastructure">Infrastructure</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Photo Count</label>
+                  <input type="number" value={albumCount} onChange={(e) => setAlbumCount(e.target.value)} className={fieldClass(isDark, accent)} required />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Cover Image URL</label>
+                <input type="url" value={albumImage} onChange={(e) => setAlbumImage(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsPhotoModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Create Album</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 17. ADMIN MANAGEMENT */}
+      {activeTab === 'admin-management' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold">Authorized Administrators</h3>
+              <p className="text-xs opacity-60 mt-0.5">Control Super Admin, Accounts, and Transport role permissions.</p>
+            </div>
+            <button type="button" onClick={() => setIsAdminModalOpen(true)} className={primaryBtn}>
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Add Admin User
+            </button>
+          </SurfaceCard>
+
+          <SurfaceCard isDark={isDark} accent={accent} className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className={tableHeaderClass(isDark)}>
+                  <tr>
+                    <th className="px-6 py-3.5 font-bold">Administrator</th>
+                    <th className="px-6 py-3.5 font-bold">Email</th>
+                    <th className="px-6 py-3.5 font-bold">Role</th>
+                    <th className="px-6 py-3.5 font-bold">Status</th>
+                    <th className="px-6 py-3.5 font-bold">Last Login</th>
+                    <th className="px-6 py-3.5 font-bold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
+                  {adminUsers.map((admin) => (
+                    <tr key={admin.id} className={tableRowClass(isDark)}>
+                      <td className="px-6 py-4 font-semibold">{admin.name}</td>
+                      <td className="px-6 py-4 font-mono text-xs opacity-60">{admin.email}</td>
+                      <td className="px-6 py-4"><StatusChip label={admin.role} tone="info" isDark={isDark} /></td>
+                      <td className="px-6 py-4"><StatusChip label={admin.status} tone={admin.status === 'Active' ? 'success' : 'danger'} isDark={isDark} /></td>
+                      <td className="px-6 py-4 font-mono text-xs opacity-60">{admin.lastLogin}</td>
+                      <td className="px-6 py-4 text-right space-x-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAdminUsers(
+                              adminUsers.map((a) => (a.id === admin.id ? { ...a, status: a.status === 'Active' ? 'Inactive' : 'Active' } : a))
+                            )
+                          }
+                          className={`text-xs hover:underline font-semibold cursor-pointer ${linkColor}`}
+                        >
+                          Toggle Status
+                        </button>
+                        {admin.role !== 'Super Admin' && (
+                          <button
+                            type="button"
+                            onClick={() => setAdminUsers(adminUsers.filter((a) => a.id !== admin.id))}
+                            className={`text-xs hover:underline font-semibold cursor-pointer ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                          >
+                            Revoke
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </SurfaceCard>
+
+          <ModalShell open={isAdminModalOpen} onClose={() => setIsAdminModalOpen(false)} title="Add Administrator Account" isDark={isDark} accent={accent}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!admName || !admEmail) return;
+                setAdminUsers([
+                  ...adminUsers,
+                  { id: Date.now().toString(), name: admName, email: admEmail, role: admRole, status: admStatus, lastLogin: 'Never' },
+                ]);
+                pushToast('Admin account created', `${admName} (${admRole})`);
+                setAdmName('');
+                setAdmEmail('');
+                setIsAdminModalOpen(false);
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Administrator Name</label>
+                <input type="text" placeholder="e.g. Suresh Kumar" value={admName} onChange={(e) => setAdmName(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Email Address</label>
+                <input type="email" placeholder="suresh@school.edu" value={admEmail} onChange={(e) => setAdmEmail(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Role</label>
+                  <select value={admRole} onChange={(e) => setAdmRole(e.target.value as AdminUser['role'])} className={fieldClass(isDark, accent)}>
+                    <option value="Super Admin">Super Admin</option>
+                    <option value="Sub-Admin">Sub-Admin</option>
+                    <option value="Accounts Admin">Accounts Admin</option>
+                    <option value="Transport Admin">Transport Admin</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Status</label>
+                  <select value={admStatus} onChange={(e) => setAdmStatus(e.target.value as AdminUser['status'])} className={fieldClass(isDark, accent)}>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setIsAdminModalOpen(false)} className={secondaryBtn}>Cancel</button>
+                <button type="submit" className={primaryBtn}>Create Account</button>
+              </div>
+            </form>
+          </ModalShell>
+        </div>
+      )}
+
+      {/* 18. SETTINGS */}
+      {activeTab === 'settings' && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setIsSettingsSaved(true);
+            pushToast('Portal settings saved', `${schoolName} (${academicYear})`);
+            setTimeout(() => setIsSettingsSaved(false), 3500);
+          }}
+          className="space-y-6 max-w-4xl"
+        >
+          {isSettingsSaved && (
+            <div className={`p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-xs font-bold flex items-center justify-between ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
+              <span>Portal settings successfully updated and persisted!</span>
+              <button type="button" onClick={() => setIsSettingsSaved(false)} className="cursor-pointer">✕</button>
+            </div>
+          )}
+
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 space-y-4">
+            <h3 className="text-base font-bold">General &amp; Academic Session</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">School Name</label>
+                <input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Academic Year</label>
+                <select value={academicYear} onChange={(e) => setAcademicYear(e.target.value)} className={fieldClass(isDark, accent)}>
+                  <option value="2025-2026">2025-2026</option>
+                  <option value="2026-2027">2026-2027</option>
+                  <option value="2027-2028">2027-2028</option>
+                </select>
+              </div>
+            </div>
+          </SurfaceCard>
+
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 space-y-4">
+            <h3 className="text-base font-bold">Campus Address &amp; Contact</h3>
+            <div>
+              <label className="block text-xs font-semibold opacity-65 mb-1.5">Full Address</label>
+              <textarea rows={2} value={schoolAddress} onChange={(e) => setSchoolAddress(e.target.value)} className={`${fieldClass(isDark, accent)} resize-none`} required />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Official Email</label>
+                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Contact Phone</label>
+                <input type="text" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className={fieldClass(isDark, accent)} required />
+              </div>
+            </div>
+          </SurfaceCard>
+
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 space-y-4">
+            <h3 className="text-base font-bold">Official Social Channels</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Facebook</label>
+                <input type="url" value={socialFacebook} onChange={(e) => setSocialFacebook(e.target.value)} className={fieldClass(isDark, accent)} />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Instagram</label>
+                <input type="url" value={socialInstagram} onChange={(e) => setSocialInstagram(e.target.value)} className={fieldClass(isDark, accent)} />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Twitter / X</label>
+                <input type="url" value={socialTwitter} onChange={(e) => setSocialTwitter(e.target.value)} className={fieldClass(isDark, accent)} />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">YouTube</label>
+                <input type="url" value={socialYoutube} onChange={(e) => setSocialYoutube(e.target.value)} className={fieldClass(isDark, accent)} />
+              </div>
+            </div>
+          </SurfaceCard>
+
+          <div className="flex justify-end">
+            <button type="submit" className={primaryBtn}>
+              <SchoolIcon name="check" className="w-4 h-4" />
+              Save Portal Settings
+            </button>
+          </div>
+        </form>
+      )}
+    </SchoolPortalShell>
+  );
 }
 
 export default function Dashboard() {
-    return (
-        <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
-            <DashboardContent />
-        </Suspense>
-    );
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F6F2EA]" />}>
+      <DashboardContent />
+    </Suspense>
+  );
 }

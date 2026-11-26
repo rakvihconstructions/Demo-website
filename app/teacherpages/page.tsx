@@ -2,12 +2,79 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  SchoolPortalShell,
+  SurfaceCard,
+  KpiCard,
+  ProgressRing,
+  ModalShell,
+  NavGroup,
+  StatusChip,
+  useSchoolTheme,
+  useSchoolToasts,
+  fieldClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+  filterPillClass,
+  tableHeaderClass,
+  tableRowClass,
+  resolvePalette,
+} from '@/components/school/SchoolShell';
+import { SchoolIcon } from '@/components/school/SchoolIcons';
+
+interface HomeworkItem {
+  id: string;
+  class: string;
+  subject: string;
+  title: string;
+  dueDate: string;
+  status: 'Active' | 'Closed';
+}
+
+interface MarksItem {
+  id: string;
+  studentName: string;
+  class: string;
+  subject: string;
+  score: number;
+  max: number;
+  grade: string;
+}
+
+const TAB_META: Record<string, string> = {
+  dashboard: 'Faculty Overview',
+  'my-profile': 'My Profile',
+  'contact-school': 'Admin Desk',
+  timetable: 'Teaching Timetable',
+  'academic-calendar': 'Academic Calendar',
+  attendance: 'Class Attendance',
+  notices: 'Faculty Circulars',
+  homework: 'Homework',
+  'student-profiles': 'Student Roster',
+  'exam-syllabus': 'Syllabus Tracker',
+  'exam-timetable': 'Exam Datesheet',
+  'marks-entry': 'Marks Entry',
+};
+
+function computeGrade(score: number, max: number) {
+  const pct = (score / max) * 100;
+  if (pct >= 90) return 'A+';
+  if (pct >= 80) return 'A';
+  if (pct >= 70) return 'B+';
+  if (pct >= 60) return 'B';
+  if (pct >= 50) return 'C';
+  return 'F';
+}
 
 export default function TeacherPortal() {
   const router = useRouter();
+  const { theme, toggleTheme, isDark } = useSchoolTheme('light');
+  const { toasts, pushToast, dismissToast } = useSchoolToasts();
+  const accent = 'atelier' as const;
+  const pal = resolvePalette(accent);
+
   const [activeTab, setActiveTab] = useState('dashboard');
 
-  // Teacher Profile & Workspace State
   const [teacherProfile] = useState({
     name: 'Mr. Ramesh Kumar',
     email: 'teacher@school.com',
@@ -15,6 +82,7 @@ export default function TeacherPortal() {
     gradeAssigned: '10th Grade (Section A & B)',
     phone: '+91 98765 43210',
     experience: '8 Years',
+    teacherId: 'TR-2026-042',
   });
 
   const [timetables] = useState([
@@ -25,520 +93,811 @@ export default function TeacherPortal() {
     { day: 'Friday', period1: '9th A - Math', period2: '10th B - Math', period3: 'Free Period', period4: '10th A - Math' },
   ]);
 
-  const [homeworkList, setHomeworkList] = useState([
+  const [homeworkList, setHomeworkList] = useState<HomeworkItem[]>([
     { id: '1', class: '10th A', subject: 'Mathematics', title: 'Quadratic Equations Exercise 4.2', dueDate: '2026-08-18', status: 'Active' },
     { id: '2', class: '10th B', subject: 'Mathematics', title: 'Polynomials Worksheet Q1-Q15', dueDate: '2026-08-20', status: 'Active' },
   ]);
 
-  const [marksList, setMarksList] = useState([
-    { id: '1', studentName: 'Aarav Sharma', class: '10th A', subject: 'Mathematics', midTermMarks: '45/50', grade: 'A+' },
-    { id: '2', studentName: 'Ananya Patel', class: '10th A', subject: 'Mathematics', midTermMarks: '48/50', grade: 'A+' },
-    { id: '3', studentName: 'Rohan Verma', class: '10th B', subject: 'Mathematics', midTermMarks: '38/50', grade: 'B+' },
+  const [marksList, setMarksList] = useState<MarksItem[]>([
+    { id: '1', studentName: 'Aarav Sharma', class: '10th A', subject: 'Mathematics', score: 45, max: 50, grade: 'A+' },
+    { id: '2', studentName: 'Ananya Patel', class: '10th A', subject: 'Mathematics', score: 48, max: 50, grade: 'A+' },
+    { id: '3', studentName: 'Rohan Verma', class: '10th B', subject: 'Mathematics', score: 38, max: 50, grade: 'B+' },
   ]);
 
+  // Interactive Attendance
+  const [attSection, setAttSection] = useState('10th A');
+  const [attendanceMap, setAttendanceMap] = useState<Record<string, 'Present' | 'Late' | 'Absent'>>({
+    '101': 'Present',
+    '102': 'Present',
+    '103': 'Present',
+    '104': 'Absent',
+  });
+  const sectionStudents = [
+    { roll: '101', name: 'Aarav Sharma', section: '10th A' },
+    { roll: '102', name: 'Ananya Patel', section: '10th A' },
+    { roll: '103', name: 'Rohan Verma', section: '10th B' },
+    { roll: '104', name: 'Diya Reddy', section: '10th A' },
+  ].filter((s) => s.section === attSection);
+
+  // Interactive Homework form
   const [newHwTitle, setNewHwTitle] = useState('');
   const [newHwClass, setNewHwClass] = useState('10th A');
   const [newHwDate, setNewHwDate] = useState('');
 
+  // Interactive Syllabus Checkboxes
+  const [syllabusChapters, setSyllabusChapters] = useState([
+    { id: 'c1', title: 'Chapter 1: Real Numbers', completed: true },
+    { id: 'c2', title: 'Chapter 2: Polynomials', completed: true },
+    { id: 'c3', title: 'Chapter 3: Pair of Linear Equations in Two Variables', completed: true },
+    { id: 'c4', title: 'Chapter 4: Quadratic Equations', completed: false },
+    { id: 'c5', title: 'Chapter 5: Arithmetic Progressions', completed: false },
+  ]);
+
+  // Interactive Marks Edit Modal
+  const [editingMark, setEditingMark] = useState<MarksItem | null>(null);
+  const [editScore, setEditScore] = useState('');
+
+  // Interactive Contact School log
+  const [inquirySubject, setInquirySubject] = useState('');
+  const [inquiryMessage, setInquiryMessage] = useState('');
+  const [sentInquiries, setSentInquiries] = useState<{ id: string; subject: string; date: string; status: string }[]>([
+    { id: 'inq1', subject: 'Smartboard calibration request for Room 204', date: 'Aug 10, 2026', status: 'Resolved' },
+  ]);
+
+  // Student search
+  const [studentFilter, setStudentFilter] = useState('');
+
+  const completedChapters = syllabusChapters.filter((c) => c.completed).length;
+  const syllabusPct = Math.round((completedChapters / syllabusChapters.length) * 100);
+  const presentCount = sectionStudents.filter((s) => (attendanceMap[s.roll] || 'Present') === 'Present').length;
+
+  const navGroups: NavGroup[] = [
+    {
+      title: 'Overview',
+      items: [{ id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }],
+    },
+    {
+      title: 'Personal',
+      items: [
+        { id: 'my-profile', label: 'My Profile', icon: 'profile' },
+        { id: 'contact-school', label: 'Contact School', icon: 'contact' },
+      ],
+    },
+    {
+      title: 'Workspace',
+      items: [
+        { id: 'timetable', label: 'Timetable', icon: 'timetable' },
+        { id: 'academic-calendar', label: 'Academic Calendar', icon: 'calendar' },
+        { id: 'attendance', label: 'Attendance', icon: 'attendance' },
+        { id: 'notices', label: 'Notices', icon: 'notices', badge: 2 },
+      ],
+    },
+    {
+      title: 'Classroom',
+      items: [
+        { id: 'homework', label: 'Homework', icon: 'homework', badge: homeworkList.length },
+        { id: 'student-profiles', label: 'Student Profiles', icon: 'students' },
+      ],
+    },
+    {
+      title: 'Evaluation',
+      items: [
+        { id: 'exam-syllabus', label: 'Exam Syllabus', icon: 'syllabus' },
+        { id: 'exam-timetable', label: 'Exam Timetable', icon: 'examTimetable' },
+        { id: 'marks-entry', label: 'Marks Entry', icon: 'marks' },
+      ],
+    },
+  ];
+
+  const pageTitle = TAB_META[activeTab] || 'Faculty Overview';
+  const primaryBtn = primaryButtonClass(accent);
+  const secondaryBtn = secondaryButtonClass(isDark);
+  const linkColor = isDark ? pal.primaryTextDark : pal.primaryTextLight;
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex">
-      {/* Sidebar Navigation */}
-      <aside className="w-64 bg-slate-900 border-r border-slate-800 p-6 flex flex-col justify-between hidden md:flex">
+    <SchoolPortalShell
+      portalName="Faculty Atelier"
+      schoolTitle="Rakvih Academy"
+      subtitle="Educator"
+      roleBadge={teacherProfile.teacherId}
+      userName={teacherProfile.name}
+      userMeta={`${teacherProfile.subject} • ${teacherProfile.experience}`}
+      userInitials="RK"
+      accent={accent}
+      theme={theme}
+      onToggleTheme={toggleTheme}
+      navGroups={navGroups}
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      activeTitle={pageTitle}
+      onLogout={() => router.push('/')}
+      toasts={toasts}
+      onDismissToast={dismissToast}
+      notifications={[
+        { id: 'tn1', title: 'Mid-Term paper submission due Aug 20', time: 'Circular #402', tag: 'Exams' },
+        { id: 'tn2', title: '10th Grade PTM scheduled Saturday', time: 'Circular #398', tag: 'PTM' },
+      ]}
+      headerRight={
+        <span className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold ${isDark ? pal.pillDark : pal.pillLight}`}>
+          <SchoolIcon name="subjects" className="w-3.5 h-3.5" />
+          {teacherProfile.subject} Dept.
+        </span>
+      }
+    >
+      {/* 1. DASHBOARD */}
+      {activeTab === 'dashboard' && (
         <div className="space-y-6">
-          <div>
-            <h2 className="text-xl font-extrabold bg-gradient-to-r from-indigo-400 to-blue-300 bg-clip-text text-transparent">
-              Teacher Portal
-            </h2>
-            <p className="text-xs text-slate-500 mt-1">Rakvih School Demo</p>
-          </div>
-
-          <nav className="space-y-4 text-xs font-medium">
-            {/* Overview Group */}
-            <div>
-              <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-2">Overview</p>
-              <div className="space-y-1">
-                {[
-                  { id: 'dashboard', label: 'Dashboard' },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveTab(item.id)}
-                    className={`w-full text-left px-3 py-2 rounded-xl transition-all ${
-                      activeTab === item.id ? 'bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+          {/* Sculptural Hero Card */}
+          <div className={`rounded-[26px] border p-6 sm:p-8 relative overflow-hidden shadow-xs ${isDark ? pal.heroDark : pal.heroLight}`}>
+            <div className={`pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full blur-3xl ${pal.heroOrbA}`} />
+            <div className={`pointer-events-none absolute right-24 -bottom-20 w-56 h-56 rounded-full blur-3xl ${pal.heroOrbB}`} />
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-2.5 max-w-2xl">
+                <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold border ${isDark ? pal.pillDark : pal.pillLight}`}>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C] animate-pulse" />
+                  {teacherProfile.gradeAssigned}
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Good afternoon, {teacherProfile.name}</h2>
+                <p className="text-sm opacity-70 leading-relaxed">
+                  You have 3 teaching periods today, {homeworkList.length} active homework tasks, and {syllabusPct}% of your Mid-Term syllabus completed.
+                </p>
               </div>
-            </div>
-
-            {/* Personal Group */}
-            <div>
-              <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-2">Personal</p>
-              <div className="space-y-1">
-                {[
-                  { id: 'my-profile', label: 'My Profile' },
-                  { id: 'contact-school', label: 'Contact School' },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveTab(item.id)}
-                    className={`w-full text-left px-3 py-2 rounded-xl transition-all ${
-                      activeTab === item.id ? 'bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Workspace Group */}
-            <div>
-              <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-2">Workspace</p>
-              <div className="space-y-1">
-                {[
-                  { id: 'timetable', label: 'Timetable' },
-                  { id: 'academic-calendar', label: 'Academic Calendar' },
-                  { id: 'attendance', label: 'Attendance' },
-                  { id: 'notices', label: 'Notices' },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveTab(item.id)}
-                    className={`w-full text-left px-3 py-2 rounded-xl transition-all ${
-                      activeTab === item.id ? 'bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Classroom Group */}
-            <div>
-              <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-2">Classroom</p>
-              <div className="space-y-1">
-                {[
-                  { id: 'homework', label: 'Homework' },
-                  { id: 'student-profiles', label: 'Student Profiles' },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveTab(item.id)}
-                    className={`w-full text-left px-3 py-2 rounded-xl transition-all ${
-                      activeTab === item.id ? 'bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Evaluation Group */}
-            <div>
-              <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-2">Evaluation</p>
-              <div className="space-y-1">
-                {[
-                  { id: 'exam-syllabus', label: 'Exam Syllabus' },
-                  { id: 'exam-timetable', label: 'Exam Timetable' },
-                  { id: 'marks-entry', label: 'Marks Entry' },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveTab(item.id)}
-                    className={`w-full text-left px-3 py-2 rounded-xl transition-all ${
-                      activeTab === item.id ? 'bg-indigo-600 text-white font-semibold shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </nav>
-        </div>
-
-        <div className="pt-4 border-t border-slate-800">
-          <button
-            onClick={() => router.push('/')}
-            className="w-full py-2.5 px-4 bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 font-semibold rounded-xl text-xs transition-all text-center"
-          >
-            Logout Portal
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Content Area */}
-      <main className="flex-1 p-8 overflow-y-auto">
-        <header className="flex justify-between items-center mb-8 pb-4 border-b border-slate-800">
-          <div>
-            <h1 className="text-2xl font-bold uppercase tracking-wide text-slate-100">{activeTab.replace('-', ' ')}</h1>
-            <p className="text-xs text-slate-400">Faculty Workspace — {teacherProfile.name} ({teacherProfile.subject})</p>
-          </div>
-          <span className="px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-lg text-xs font-semibold">
-            Teacher ID: TR-2026-042
-          </span>
-        </header>
-
-        {/* 1. DASHBOARD */}
-        {activeTab === 'dashboard' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl">
-                <p className="text-xs font-medium text-slate-400 uppercase">Classes Assigned</p>
-                <p className="text-3xl font-bold mt-2 text-indigo-400">4 Sections</p>
-              </div>
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl">
-                <p className="text-xs font-medium text-slate-400 uppercase">Active Homework</p>
-                <p className="text-3xl font-bold mt-2 text-blue-400">{homeworkList.length}</p>
-              </div>
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl">
-                <p className="text-xs font-medium text-slate-400 uppercase">Pending Grades</p>
-                <p className="text-3xl font-bold mt-2 text-amber-400">12 Students</p>
-              </div>
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl">
-                <p className="text-xs font-medium text-slate-400 uppercase">Attendance Marked</p>
-                <p className="text-3xl font-bold mt-2 text-emerald-400">100%</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                <h3 className="text-lg font-semibold text-slate-100">Today's Teaching Schedule</h3>
-                <div className="space-y-2 text-xs text-slate-300">
-                  <div className="p-3 bg-slate-800/50 rounded-xl flex justify-between items-center border border-slate-700/40">
-                    <span>Period 1 (09:00 AM - 09:45 AM)</span>
-                    <span className="text-indigo-400 font-semibold">10th A - Mathematics</span>
-                  </div>
-                  <div className="p-3 bg-slate-800/50 rounded-xl flex justify-between items-center border border-slate-700/40">
-                    <span>Period 2 (09:45 AM - 10:30 AM)</span>
-                    <span className="text-indigo-400 font-semibold">10th B - Mathematics</span>
-                  </div>
-                  <div className="p-3 bg-slate-800/50 rounded-xl flex justify-between items-center border border-slate-700/40">
-                    <span>Period 4 (11:30 AM - 12:15 PM)</span>
-                    <span className="text-indigo-400 font-semibold">9th A - Mathematics</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className={`flex items-center gap-3 px-4 py-3 rounded-2xl border ${isDark ? 'bg-white/[0.05] border-white/10' : 'bg-white/85 border-black/[0.06]'}`}>
+                  <ProgressRing percentage={syllabusPct} size={56} stroke={6} color={pal.ringHex} isDark={isDark} />
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider opacity-55">Syllabus Done</p>
+                    <p className="text-sm font-bold">{completedChapters}/{syllabusChapters.length} Units</p>
                   </div>
                 </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <button type="button" onClick={() => setActiveTab('attendance')} className={primaryBtn}>
+                    <SchoolIcon name="attendance" className="w-4 h-4" />
+                    Mark Attendance
+                  </button>
+                  <button type="button" onClick={() => setActiveTab('marks-entry')} className={secondaryBtn}>
+                    <SchoolIcon name="marks" className="w-4 h-4" />
+                    Enter Marks
+                  </button>
+                </div>
               </div>
+            </div>
+          </div>
 
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                <h3 className="text-lg font-semibold text-slate-100">Quick Faculty Actions</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <KpiCard isDark={isDark} label="Classes Assigned" value="4 Sections" subtext="9th A, 10th A & 10th B" trend="Active" icon="classes" tone="rose" spark={[70, 80, 75, 90, 85, 95, 100]} />
+            <KpiCard isDark={isDark} label="Active Homework" value={homeworkList.length} subtext="Assigned to sections" trend="Live" icon="homework" tone="amber" spark={[40, 60, 55, 70, 80, 75, 90]} />
+            <KpiCard isDark={isDark} label="Syllabus Progress" value={`${syllabusPct}%`} subtext={`${completedChapters}/${syllabusChapters.length} chapters`} trend="On Pace" icon="syllabus" tone="blue" spark={[30, 45, 50, 60, 65, 75, syllabusPct]} />
+            <KpiCard isDark={isDark} label="Attendance Marked" value="100%" subtext="Today's register synced" trend="Verified" icon="checkCircle" tone="emerald" spark={[92, 95, 94, 98, 96, 100, 100]} />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <SurfaceCard isDark={isDark} accent={accent} className="lg:col-span-2 overflow-hidden">
+              <div className={`px-6 py-4 border-b flex items-center justify-between ${isDark ? 'border-white/[0.08]' : 'border-black/[0.06]'}`}>
+                <div>
+                  <h3 className="text-sm font-bold">Today&apos;s Teaching Schedule</h3>
+                  <p className="text-xs opacity-55 mt-0.5">Classroom timeline for Monday</p>
+                </div>
+                <button type="button" onClick={() => setActiveTab('timetable')} className={`text-xs font-semibold hover:underline cursor-pointer ${linkColor}`}>
+                  Full Week →
+                </button>
+              </div>
+              <div className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
+                {[
+                  { period: 'Period 1', time: '09:00 AM - 09:45 AM', cls: '10th A — Mathematics', room: 'Room 104', state: 'Completed' },
+                  { period: 'Period 2', time: '09:45 AM - 10:30 AM', cls: '10th B — Mathematics', room: 'Room 106', state: 'Live Now' },
+                  { period: 'Period 3', time: '10:45 AM - 11:30 AM', cls: 'Free Prep Period', room: 'Faculty Lounge', state: 'Upcoming' },
+                  { period: 'Period 4', time: '11:30 AM - 12:15 PM', cls: '9th A — Mathematics', room: 'Room 201', state: 'Upcoming' },
+                ].map((slot) => (
+                  <div key={slot.period} className={`px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${tableRowClass(isDark)}`}>
+                    <div className="flex items-center gap-3.5">
+                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-xs shrink-0 ${isDark ? 'bg-[#FB7144]/15 text-[#FFA88C] border border-[#FB7144]/25' : 'bg-[#FFF0E8] text-[#C2410C]'}`}>
+                        {slot.period.replace('Period ', 'P')}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-sm">{slot.cls}</p>
+                        <p className="text-xs font-mono opacity-55 mt-0.5">{slot.time} • {slot.room}</p>
+                      </div>
+                    </div>
+                    <StatusChip
+                      label={slot.state}
+                      tone={slot.state === 'Completed' ? 'success' : slot.state === 'Live Now' ? 'warning' : 'neutral'}
+                      isDark={isDark}
+                    />
+                  </div>
+                ))}
+              </div>
+            </SurfaceCard>
+
+            <div className="space-y-5">
+              <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider opacity-55">Syllabus Pace</p>
+                  <h3 className="text-lg font-bold">{completedChapters} of {syllabusChapters.length} Units</h3>
+                  <button type="button" onClick={() => setActiveTab('exam-syllabus')} className={`text-xs font-semibold hover:underline cursor-pointer ${linkColor}`}>
+                    Update Chapters →
+                  </button>
+                </div>
+                <ProgressRing percentage={syllabusPct} size={86} stroke={8} color={pal.ringHex} label="DONE" isDark={isDark} />
+              </SurfaceCard>
+
+              <SurfaceCard isDark={isDark} accent={accent} className="p-6 space-y-3">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider opacity-55">Quick Faculty Actions</h3>
                 <div className="space-y-2">
-                  <button onClick={() => setActiveTab('attendance')} className="w-full text-left px-4 py-3 bg-slate-800/60 hover:bg-slate-800 rounded-xl text-xs font-medium text-slate-200 transition-all flex justify-between items-center">
-                    <span>Mark Class Attendance</span>
-                    <span>→</span>
-                  </button>
-                  <button onClick={() => setActiveTab('homework')} className="w-full text-left px-4 py-3 bg-slate-800/60 hover:bg-slate-800 rounded-xl text-xs font-medium text-slate-200 transition-all flex justify-between items-center">
-                    <span>Assign New Homework</span>
-                    <span>→</span>
-                  </button>
-                  <button onClick={() => setActiveTab('marks-entry')} className="w-full text-left px-4 py-3 bg-slate-800/60 hover:bg-slate-800 rounded-xl text-xs font-medium text-slate-200 transition-all flex justify-between items-center">
-                    <span>Enter Exam Marks</span>
-                    <span>→</span>
-                  </button>
+                  {[
+                    { id: 'attendance', label: 'Mark Class Attendance', icon: 'attendance' as const },
+                    { id: 'homework', label: 'Assign New Homework', icon: 'homework' as const },
+                    { id: 'marks-entry', label: 'Update Exam Marks', icon: 'marks' as const },
+                    { id: 'contact-school', label: 'Message Principal / HR', icon: 'contact' as const },
+                  ].map((act) => (
+                    <button
+                      key={act.id}
+                      type="button"
+                      onClick={() => setActiveTab(act.id)}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-xs font-semibold transition-all cursor-pointer ${
+                        isDark ? 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10' : 'bg-black/[0.025] hover:bg-black/[0.05] border-black/[0.06]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <SchoolIcon name={act.icon} className={`w-4 h-4 ${linkColor}`} />
+                        {act.label}
+                      </span>
+                      <SchoolIcon name="chevronRight" className="w-3.5 h-3.5 opacity-45" />
+                    </button>
+                  ))}
                 </div>
-              </div>
+              </SurfaceCard>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* 2. MY PROFILE */}
-        {activeTab === 'my-profile' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 max-w-2xl">
-            <h3 className="text-lg font-semibold text-slate-100">Teacher Professional Profile</h3>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="p-4 bg-slate-800/40 rounded-xl border border-slate-800">
-                <span className="text-xs text-slate-400 block">Full Name</span>
-                <span className="font-semibold text-slate-100 mt-1 block">{teacherProfile.name}</span>
+      {/* 2. MY PROFILE */}
+      {activeTab === 'my-profile' && (
+        <SurfaceCard isDark={isDark} accent={accent} className="p-6 sm:p-8 max-w-3xl space-y-6">
+          <div className={`flex flex-col sm:flex-row sm:items-center gap-4 pb-6 border-b ${isDark ? 'border-white/10' : 'border-black/[0.07]'}`}>
+            <div className={`w-16 h-16 rounded-2xl ${pal.brandEmblem} text-lg font-extrabold flex items-center justify-center shadow-lg shrink-0`}>
+              RK
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h3 className="text-xl font-bold tracking-tight">{teacherProfile.name}</h3>
+                <StatusChip label={teacherProfile.teacherId} tone="warning" isDark={isDark} />
               </div>
-              <div className="p-4 bg-slate-800/40 rounded-xl border border-slate-800">
-                <span className="text-xs text-slate-400 block">Email Address</span>
-                <span className="font-semibold text-slate-100 mt-1 block font-mono text-xs">{teacherProfile.email}</span>
-              </div>
-              <div className="p-4 bg-slate-800/40 rounded-xl border border-slate-800">
-                <span className="text-xs text-slate-400 block">Department / Subject</span>
-                <span className="font-semibold text-slate-100 mt-1 block">{teacherProfile.subject}</span>
-              </div>
-              <div className="p-4 bg-slate-800/40 rounded-xl border border-slate-800">
-                <span className="text-xs text-slate-400 block">Assigned Grade</span>
-                <span className="font-semibold text-slate-100 mt-1 block">{teacherProfile.gradeAssigned}</span>
-              </div>
-              <div className="p-4 bg-slate-800/40 rounded-xl border border-slate-800">
-                <span className="text-xs text-slate-400 block">Phone Number</span>
-                <span className="font-semibold text-slate-100 mt-1 block">{teacherProfile.phone}</span>
-              </div>
-              <div className="p-4 bg-slate-800/40 rounded-xl border border-slate-800">
-                <span className="text-xs text-slate-400 block">Teaching Experience</span>
-                <span className="font-semibold text-slate-100 mt-1 block">{teacherProfile.experience}</span>
-              </div>
+              <p className="text-xs opacity-60 mt-1">{teacherProfile.subject} Faculty • {teacherProfile.gradeAssigned}</p>
             </div>
           </div>
-        )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            {[
+              { label: 'Full Name', value: teacherProfile.name },
+              { label: 'Official Email', value: teacherProfile.email, mono: true },
+              { label: 'Department / Subject', value: teacherProfile.subject },
+              { label: 'Assigned Grades', value: teacherProfile.gradeAssigned },
+              { label: 'Phone Number', value: teacherProfile.phone },
+              { label: 'Teaching Experience', value: teacherProfile.experience },
+            ].map((item) => (
+              <div key={item.label} className={`p-4 rounded-2xl border ${isDark ? 'bg-white/[0.04] border-white/10' : 'bg-black/[0.02] border-black/[0.06]'}`}>
+                <span className="text-[11px] uppercase tracking-wider font-bold opacity-50 block">{item.label}</span>
+                <span className={`font-semibold mt-1 block ${item.mono ? 'font-mono text-xs' : 'text-sm'}`}>{item.value}</span>
+              </div>
+            ))}
+          </div>
+        </SurfaceCard>
+      )}
 
-        {/* 3. CONTACT SCHOOL */}
-        {activeTab === 'contact-school' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 max-w-xl">
-            <h3 className="text-lg font-semibold text-slate-100">Contact School Administration</h3>
-            <p className="text-xs text-slate-400">Reach out to the Principal or HR department regarding leave requests or timetable adjustments.</p>
-            <div className="space-y-3 pt-2">
+      {/* 3. CONTACT SCHOOL */}
+      {activeTab === 'contact-school' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 space-y-5">
+            <div>
+              <h3 className="text-base font-bold">Contact School Administration</h3>
+              <p className="text-xs opacity-60 mt-0.5">Send leave applications or timetable requests directly to Principal & HR.</p>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!inquirySubject || !inquiryMessage) return;
+                setSentInquiries([
+                  { id: Date.now().toString(), subject: inquirySubject, date: 'Just now', status: 'Pending Review' },
+                  ...sentInquiries,
+                ]);
+                pushToast('Inquiry dispatched', 'Your message was sent to School Administration.');
+                setInquirySubject('');
+                setInquiryMessage('');
+              }}
+              className="space-y-4"
+            >
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Subject / Inquiry Type</label>
-                <input type="text" placeholder="e.g. Leave Application for Sep 1st" className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Subject / Inquiry Type</label>
+                <input
+                  type="text"
+                  value={inquirySubject}
+                  onChange={(e) => setInquirySubject(e.target.value)}
+                  placeholder="e.g. Leave application for Sep 1st"
+                  className={fieldClass(isDark, accent)}
+                  required
+                />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1">Message Details</label>
-                <textarea rows={4} placeholder="Type your message to the administration..." className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+                <label className="block text-xs font-semibold opacity-65 mb-1.5">Message Details</label>
+                <textarea
+                  rows={4}
+                  value={inquiryMessage}
+                  onChange={(e) => setInquiryMessage(e.target.value)}
+                  placeholder="Write your request clearly..."
+                  className={`${fieldClass(isDark, accent)} resize-none`}
+                  required
+                />
               </div>
-              <button onClick={() => alert('Message sent to administration successfully!')} className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition-all">
+              <button type="submit" className={primaryBtn}>
+                <SchoolIcon name="send" className="w-4 h-4" />
                 Send to Administration
               </button>
-            </div>
-          </div>
-        )}
+            </form>
+          </SurfaceCard>
 
-        {/* 4. TIMETABLE */}
-        {activeTab === 'timetable' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h3 className="text-lg font-semibold text-slate-100">Weekly Teaching Timetable</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-300">
-                <thead className="bg-slate-800/50 text-slate-400 uppercase text-[10px]">
-                  <tr>
-                    <th className="p-3">Day</th>
-                    <th className="p-3">Period 1 (09:00 AM)</th>
-                    <th className="p-3">Period 2 (09:45 AM)</th>
-                    <th className="p-3">Period 3 (10:45 AM)</th>
-                    <th className="p-3">Period 4 (11:30 AM)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800 text-xs">
-                  {timetables.map((t, i) => (
-                    <tr key={i} className="hover:bg-slate-800/20">
-                      <td className="p-3 font-semibold text-slate-100">{t.day}</td>
-                      <td className="p-3 text-indigo-300 font-medium">{t.period1}</td>
-                      <td className="p-3 text-indigo-300 font-medium">{t.period2}</td>
-                      <td className="p-3 text-slate-400">{t.period3}</td>
-                      <td className="p-3 text-indigo-300 font-medium">{t.period4}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <SurfaceCard isDark={isDark} accent={accent} className="overflow-hidden">
+            <div className={`px-6 py-4 border-b ${isDark ? 'border-white/10' : 'border-black/[0.06]'}`}>
+              <h3 className="text-base font-bold">Submitted Requests Log</h3>
             </div>
-          </div>
-        )}
-
-        {/* 5. ACADEMIC CALENDAR */}
-        {activeTab === 'academic-calendar' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 max-w-2xl">
-            <h3 className="text-lg font-semibold text-slate-100">Academic Year Calendar (2026-2027)</h3>
-            <div className="space-y-3 text-xs">
-              <div className="p-3.5 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between items-center">
-                <span>Mid-Term Examination Week</span>
-                <span className="text-amber-400 font-semibold">Sept 01 - Sept 08, 2026</span>
-              </div>
-              <div className="p-3.5 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between items-center">
-                <span>Dussehra Vacation</span>
-                <span className="text-emerald-400 font-semibold">Oct 12 - Oct 20, 2026</span>
-              </div>
-              <div className="p-3.5 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between items-center">
-                <span>Annual Sports Meet</span>
-                <span className="text-blue-400 font-semibold">Nov 14, 2026</span>
-              </div>
-              <div className="p-3.5 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between items-center">
-                <span>Final Examinations</span>
-                <span className="text-purple-400 font-semibold">March 10 - March 25, 2027</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* 6. ATTENDANCE */}
-        {activeTab === 'attendance' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h3 className="text-lg font-semibold text-slate-100">Mark Section Attendance (10th Grade - Section A)</h3>
-            <div className="space-y-3">
-              {[
-                { roll: '101', name: 'Aarav Sharma' },
-                { roll: '102', name: 'Ananya Patel' },
-                { roll: '103', name: 'Rohan Verma' },
-                { roll: '104', name: 'Diya Reddy' },
-              ].map((student, idx) => (
-                <div key={idx} className="p-3 bg-slate-800/40 rounded-xl border border-slate-800 flex justify-between items-center text-xs">
-                  <div>
-                    <span className="font-semibold text-slate-200">Roll #{student.roll} - {student.name}</span>
+            <div className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
+              {sentInquiries.map((inq) => (
+                <div key={inq.id} className="px-6 py-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">{inq.subject}</p>
+                    <p className="text-xs opacity-55 mt-0.5">{inq.date}</p>
                   </div>
-                  <div className="space-x-2">
-                    <button onClick={() => alert(`${student.name} marked Present`)} className="px-3 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-lg font-semibold hover:bg-emerald-500 hover:text-white transition-all">Present</button>
-                    <button onClick={() => alert(`${student.name} marked Absent`)} className="px-3 py-1 bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-lg font-semibold hover:bg-rose-500 hover:text-white transition-all">Absent</button>
-                  </div>
+                  <StatusChip label={inq.status} tone={inq.status === 'Resolved' ? 'success' : 'warning'} isDark={isDark} />
                 </div>
               ))}
             </div>
+          </SurfaceCard>
+        </div>
+      )}
+
+      {/* 4. TIMETABLE */}
+      {activeTab === 'timetable' && (
+        <SurfaceCard isDark={isDark} accent={accent} className="overflow-hidden">
+          <div className={`px-6 py-4 border-b ${isDark ? 'border-white/10' : 'border-black/[0.06]'}`}>
+            <h3 className="text-base font-bold">Weekly Teaching Matrix</h3>
+            <p className="text-xs opacity-60 mt-0.5">Assigned teaching periods across Monday to Friday.</p>
           </div>
-        )}
-
-        {/* 7. NOTICES */}
-        {activeTab === 'notices' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 max-w-2xl">
-            <h3 className="text-lg font-semibold text-slate-100">Faculty Notices & Circulars</h3>
-            <div className="space-y-3 text-xs">
-              <div className="p-4 bg-slate-800/40 border border-slate-800 rounded-xl space-y-1">
-                <span className="text-[10px] text-indigo-400 font-semibold uppercase">Circular #402 • August 10, 2026</span>
-                <h4 className="font-bold text-slate-200 text-sm">Submission of Mid-Term Question Papers</h4>
-                <p className="text-slate-400">All subject teachers are requested to submit hard copies of their mid-term exam question papers to the examination cell by August 20.</p>
-              </div>
-              <div className="p-4 bg-slate-800/40 border border-slate-800 rounded-xl space-y-1">
-                <span className="text-[10px] text-indigo-400 font-semibold uppercase">Circular #398 • August 02, 2026</span>
-                <h4 className="font-bold text-slate-200 text-sm">Parent-Teacher Meeting (PTM) Schedule</h4>
-                <p className="text-slate-400">PTM for 10th Grade will be held on Saturday following the conclusion of evaluation tests.</p>
-              </div>
-            </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className={tableHeaderClass(isDark)}>
+                <tr>
+                  <th className="px-6 py-3.5 font-bold">Day</th>
+                  <th className="px-6 py-3.5 font-bold">Period 1 (09:00)</th>
+                  <th className="px-6 py-3.5 font-bold">Period 2 (09:45)</th>
+                  <th className="px-6 py-3.5 font-bold">Period 3 (10:45)</th>
+                  <th className="px-6 py-3.5 font-bold">Period 4 (11:30)</th>
+                </tr>
+              </thead>
+              <tbody className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
+                {timetables.map((t) => (
+                  <tr key={t.day} className={tableRowClass(isDark)}>
+                    <td className="px-6 py-4 font-bold">{t.day}</td>
+                    {[t.period1, t.period2, t.period3, t.period4].map((cell, idx) => {
+                      const isFree = cell.includes('Free');
+                      const isMeeting = cell.includes('Meeting') || cell.includes('Remedial');
+                      return (
+                        <td key={idx} className="px-6 py-4">
+                          <StatusChip label={cell} tone={isFree ? 'neutral' : isMeeting ? 'info' : 'warning'} isDark={isDark} />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
+        </SurfaceCard>
+      )}
 
-        {/* 8. HOMEWORK */}
-        {activeTab === 'homework' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-            <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold text-slate-100">Homework Management</h3>
+      {/* 5. ACADEMIC CALENDAR */}
+      {activeTab === 'academic-calendar' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl">
+          {[
+            { title: 'Mid-Term Examination Week', date: 'Sept 01 - Sept 08, 2026', tag: 'Exam', tone: 'warning' as const },
+            { title: 'Dussehra Vacation', date: 'Oct 12 - Oct 20, 2026', tag: 'Holiday', tone: 'success' as const },
+            { title: 'Annual Sports Meet', date: 'Nov 14, 2026', tag: 'Sports', tone: 'info' as const },
+            { title: 'Final Examinations', date: 'March 10 - March 25, 2027', tag: 'Exam', tone: 'danger' as const },
+          ].map((ev) => (
+            <SurfaceCard key={ev.title} isDark={isDark} accent={accent} className="p-6 space-y-2.5">
+              <StatusChip label={ev.tag} tone={ev.tone} isDark={isDark} />
+              <h4 className="text-base font-bold pt-1">{ev.title}</h4>
+              <p className="text-xs font-mono opacity-60">{ev.date}</p>
+            </SurfaceCard>
+          ))}
+        </div>
+      )}
+
+      {/* 6. ATTENDANCE */}
+      {activeTab === 'attendance' && (
+        <div className="space-y-5">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider opacity-55 mr-1">Section:</span>
+              {['10th A', '10th B'].map((sec) => (
+                <button key={sec} type="button" onClick={() => setAttSection(sec)} className={filterPillClass(attSection === sec, isDark, accent)}>
+                  {sec}
+                </button>
+              ))}
             </div>
-
-            <div className="p-4 bg-slate-800/50 border border-slate-700/60 rounded-xl space-y-3">
-              <h4 className="text-xs font-semibold text-indigo-400 uppercase">Assign New Homework Task</h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <input type="text" placeholder="Task Title / Description" value={newHwTitle} onChange={(e) => setNewHwTitle(e.target.value)} className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-indigo-500" />
-                <select value={newHwClass} onChange={(e) => setNewHwClass(e.target.value)} className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
-                  <option value="10th A">10th A</option>
-                  <option value="10th B">10th B</option>
-                  <option value="9th A">9th A</option>
-                </select>
-                <input type="date" value={newHwDate} onChange={(e) => setNewHwDate(e.target.value)} className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-indigo-500" />
-              </div>
-              <button onClick={() => {
-                if (!newHwTitle) return;
-                setHomeworkList([...homeworkList, { id: Date.now().toString(), class: newHwClass, subject: 'Mathematics', title: newHwTitle, dueDate: newHwDate || '2026-08-30', status: 'Active' }]);
-                setNewHwTitle('');
-              }} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-xl transition-all">
-                Publish Homework
+            <div className="flex items-center gap-3">
+              <StatusChip label={`Present: ${presentCount}/${sectionStudents.length}`} tone="success" isDark={isDark} />
+              <button
+                type="button"
+                onClick={() => {
+                  const next = { ...attendanceMap };
+                  sectionStudents.forEach((s) => {
+                    next[s.roll] = 'Present';
+                  });
+                  setAttendanceMap(next);
+                  pushToast('Register updated', `All students in ${attSection} marked Present.`);
+                }}
+                className={primaryBtn}
+              >
+                <SchoolIcon name="check" className="w-4 h-4" />
+                Save Section Register
               </button>
             </div>
+          </SurfaceCard>
 
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold text-slate-400 uppercase">Active Homework Tasks</h4>
-              {homeworkList.map((hw) => (
-                <div key={hw.id} className="p-4 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between items-center text-xs">
-                  <div>
-                    <span className="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 rounded text-[10px] font-semibold">{hw.class}</span>
-                    <h5 className="font-semibold text-slate-100 mt-1">{hw.title}</h5>
-                    <span className="text-slate-400 text-[11px]">Due Date: {hw.dueDate}</span>
+          <SurfaceCard isDark={isDark} accent={accent} className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
+            {sectionStudents.map((student) => {
+              const st = attendanceMap[student.roll] || 'Present';
+              return (
+                <div key={student.roll} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className={`px-2.5 py-1 rounded-xl font-mono text-xs font-bold border ${isDark ? pal.pillDark : pal.pillLight}`}>
+                      #{student.roll}
+                    </span>
+                    <span className="font-semibold text-sm">{student.name}</span>
                   </div>
-                  <button onClick={() => setHomeworkList(homeworkList.filter(h => h.id !== hw.id))} className="text-rose-400 hover:underline font-semibold">Delete</button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 9. STUDENT PROFILES */}
-        {activeTab === 'student-profiles' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h3 className="text-lg font-semibold text-slate-100">Student Directory (Assigned Sections)</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              {[
-                { name: 'Aarav Sharma', grade: '10th A', attendance: '96%', parent: 'Mr. Rajesh Sharma' },
-                { name: 'Ananya Patel', grade: '10th A', attendance: '98%', parent: 'Mrs. Sunita Patel' },
-                { name: 'Rohan Verma', grade: '10th B', attendance: '91%', parent: 'Mr. Anil Verma' },
-              ].map((s, idx) => (
-                <div key={idx} className="p-4 bg-slate-800/40 border border-slate-800 rounded-xl space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-slate-100 text-sm">{s.name}</span>
-                    <span className="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 rounded text-[10px] font-semibold">{s.grade}</span>
+                  <div className="flex items-center gap-2">
+                    {(['Present', 'Late', 'Absent'] as const).map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => {
+                          setAttendanceMap({ ...attendanceMap, [student.roll]: opt });
+                          pushToast(`${student.name} marked ${opt}`, `Roll #${student.roll} (${attSection})`, opt === 'Absent' ? 'warning' : 'success');
+                        }}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          st === opt
+                            ? opt === 'Present'
+                              ? 'bg-emerald-600 text-white border-emerald-600'
+                              : opt === 'Late'
+                                ? 'bg-amber-500 text-white border-amber-500'
+                                : 'bg-rose-600 text-white border-rose-600'
+                            : isDark
+                              ? 'bg-white/[0.04] border-white/10 text-white/65 hover:text-white'
+                              : 'bg-black/[0.03] border-black/10 text-black/65 hover:bg-black/[0.06]'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
                   </div>
-                  <p className="text-slate-400">Parent: {s.parent}</p>
-                  <p className="text-emerald-400 font-semibold">Attendance: {s.attendance}</p>
                 </div>
+              );
+            })}
+          </SurfaceCard>
+        </div>
+      )}
+
+      {/* 7. NOTICES */}
+      {activeTab === 'notices' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl">
+          {[
+            {
+              code: 'Circular #402',
+              date: 'August 10, 2026',
+              title: 'Submission of Mid-Term Question Papers',
+              desc: 'All subject teachers are requested to submit hard copies of their mid-term exam question papers to the examination cell by August 20.',
+            },
+            {
+              code: 'Circular #398',
+              date: 'August 02, 2026',
+              title: 'Parent-Teacher Meeting (PTM) Schedule',
+              desc: 'PTM for 10th Grade will be held on Saturday following the conclusion of evaluation tests.',
+            },
+          ].map((c) => (
+            <SurfaceCard key={c.code} isDark={isDark} accent={accent} className="p-6 space-y-3">
+              <StatusChip label={`${c.code} • ${c.date}`} tone="warning" isDark={isDark} />
+              <h4 className="text-base font-bold">{c.title}</h4>
+              <p className="text-xs opacity-70 leading-relaxed">{c.desc}</p>
+            </SurfaceCard>
+          ))}
+        </div>
+      )}
+
+      {/* 8. HOMEWORK */}
+      {activeTab === 'homework' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-6 space-y-4">
+            <h3 className="text-base font-bold">Assign New Homework Task</h3>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <input
+                type="text"
+                placeholder="Task Title / Exercise"
+                value={newHwTitle}
+                onChange={(e) => setNewHwTitle(e.target.value)}
+                className={`${fieldClass(isDark, accent)} md:col-span-2`}
+              />
+              <select value={newHwClass} onChange={(e) => setNewHwClass(e.target.value)} className={fieldClass(isDark, accent)}>
+                <option value="10th A">10th A</option>
+                <option value="10th B">10th B</option>
+                <option value="9th A">9th A</option>
+              </select>
+              <input type="date" value={newHwDate} onChange={(e) => setNewHwDate(e.target.value)} className={fieldClass(isDark, accent)} />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (!newHwTitle) return;
+                setHomeworkList([
+                  { id: Date.now().toString(), class: newHwClass, subject: 'Mathematics', title: newHwTitle, dueDate: newHwDate || '2026-08-30', status: 'Active' },
+                  ...homeworkList,
+                ]);
+                pushToast('Homework published', `${newHwTitle} assigned to ${newHwClass}.`);
+                setNewHwTitle('');
+              }}
+              className={primaryBtn}
+            >
+              <SchoolIcon name="plus" className="w-4 h-4" />
+              Publish Homework
+            </button>
+          </SurfaceCard>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {homeworkList.map((hw) => (
+              <SurfaceCard key={hw.id} isDark={isDark} accent={accent} className="p-5 flex items-start justify-between gap-4">
+                <div className="space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusChip label={hw.class} tone="warning" isDark={isDark} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextStatus: 'Active' | 'Closed' = hw.status === 'Active' ? 'Closed' : 'Active';
+                        setHomeworkList(homeworkList.map((item) => (item.id === hw.id ? { ...item, status: nextStatus } : item)));
+                        pushToast('Status updated', `${hw.title} marked ${nextStatus}.`, 'info');
+                      }}
+                      className="cursor-pointer"
+                    >
+                      <StatusChip label={hw.status} tone={hw.status === 'Active' ? 'success' : 'neutral'} isDark={isDark} />
+                    </button>
+                    <span className="text-xs font-mono opacity-55">Due {hw.dueDate}</span>
+                  </div>
+                  <h4 className="font-bold text-sm">{hw.title}</h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHomeworkList(homeworkList.filter((h) => h.id !== hw.id));
+                    pushToast('Homework removed', hw.title, 'info');
+                  }}
+                  className={`text-xs hover:underline font-semibold cursor-pointer shrink-0 ${isDark ? 'text-rose-400' : 'text-rose-600'}`}
+                >
+                  Delete
+                </button>
+              </SurfaceCard>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 9. STUDENT PROFILES */}
+      {activeTab === 'student-profiles' && (
+        <div className="space-y-5">
+          <SurfaceCard isDark={isDark} accent={accent} className="p-5">
+            <div className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border w-full sm:w-80 ${isDark ? 'bg-white/[0.045] border-white/10' : 'bg-black/[0.025] border-black/10'}`}>
+              <SchoolIcon name="search" className="w-4 h-4 opacity-50 shrink-0" />
+              <input
+                type="text"
+                value={studentFilter}
+                onChange={(e) => setStudentFilter(e.target.value)}
+                placeholder="Filter assigned students..."
+                className="bg-transparent outline-none text-sm w-full placeholder:opacity-50"
+              />
+            </div>
+          </SurfaceCard>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              { name: 'Aarav Sharma', grade: '10th A', attendance: 96, parent: 'Mr. Rajesh Sharma' },
+              { name: 'Ananya Patel', grade: '10th A', attendance: 98, parent: 'Mrs. Sunita Patel' },
+              { name: 'Rohan Verma', grade: '10th B', attendance: 91, parent: 'Mr. Anil Verma' },
+            ]
+              .filter((s) => s.name.toLowerCase().includes(studentFilter.toLowerCase()))
+              .map((s) => (
+                <SurfaceCard key={s.name} isDark={isDark} accent={accent} className="p-6 flex items-center justify-between gap-4">
+                  <div className="space-y-1.5 min-w-0">
+                    <StatusChip label={s.grade} tone="warning" isDark={isDark} />
+                    <h4 className="text-base font-bold pt-1">{s.name}</h4>
+                    <p className="text-xs opacity-60">Parent: {s.parent}</p>
+                  </div>
+                  <ProgressRing percentage={s.attendance} size={74} stroke={6} color="#059669" label="ATT" isDark={isDark} />
+                </SurfaceCard>
               ))}
-            </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* 10. EXAM SYLLABUS */}
-        {activeTab === 'exam-syllabus' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 max-w-2xl">
-            <h3 className="text-lg font-semibold text-slate-100">Mid-Term Examination Syllabus</h3>
-            <div className="p-4 bg-slate-800/40 border border-slate-800 rounded-xl space-y-2 text-xs">
-              <span className="text-indigo-400 font-semibold">Mathematics — 10th Grade</span>
-              <ul className="list-disc list-inside text-slate-300 space-y-1">
-                <li>Chapter 1: Real Numbers</li>
-                <li>Chapter 2: Polynomials</li>
-                <li>Chapter 3: Pair of Linear Equations in Two Variables</li>
-                <li>Chapter 4: Quadratic Equations</li>
-                <li>Chapter 5: Arithmetic Progressions</li>
-              </ul>
+      {/* 10. EXAM SYLLABUS */}
+      {activeTab === 'exam-syllabus' && (
+        <SurfaceCard isDark={isDark} accent={accent} className="p-6 sm:p-8 max-w-3xl space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold">Mathematics — 10th Grade Mid-Term Syllabus</h3>
+              <p className="text-xs opacity-60 mt-0.5">Click chapters to update teaching completion status.</p>
             </div>
+            <StatusChip label={`${syllabusPct}% Completed`} tone="warning" isDark={isDark} />
           </div>
-        )}
 
-        {/* 11. EXAM TIMETABLE */}
-        {activeTab === 'exam-timetable' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 max-w-2xl">
-            <h3 className="text-lg font-semibold text-slate-100">Exam Timetable (September 2026)</h3>
-            <div className="space-y-2 text-xs">
-              <div className="p-3 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between">
-                <span className="font-semibold text-slate-200">Sept 01, 2026 (09:00 AM)</span>
-                <span className="text-indigo-400">Mathematics</span>
+          <div className={`h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/[0.06]'}`}>
+            <div className="h-full rounded-full bg-[#EA580C] transition-all duration-300" style={{ width: `${syllabusPct}%` }} />
+          </div>
+
+          <div className="space-y-2.5">
+            {syllabusChapters.map((ch) => (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() =>
+                  setSyllabusChapters(syllabusChapters.map((c) => (c.id === ch.id ? { ...c, completed: !c.completed } : c)))
+                }
+                className={`w-full px-4 py-3.5 rounded-2xl border flex items-center justify-between text-left transition-all cursor-pointer ${
+                  ch.completed
+                    ? isDark
+                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'
+                      : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : isDark
+                      ? 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
+                      : 'bg-black/[0.02] border-black/[0.07] hover:bg-black/[0.04]'
+                }`}
+              >
+                <span className="text-sm font-semibold">{ch.title}</span>
+                <span
+                  className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-colors ${
+                    ch.completed
+                      ? 'bg-emerald-600 border-emerald-600 text-white'
+                      : isDark
+                        ? 'border-white/25 text-transparent'
+                        : 'border-black/20 text-transparent'
+                  }`}
+                >
+                  <SchoolIcon name="check" className="w-3.5 h-3.5" />
+                </span>
+              </button>
+            ))}
+          </div>
+        </SurfaceCard>
+      )}
+
+      {/* 11. EXAM TIMETABLE */}
+      {activeTab === 'exam-timetable' && (
+        <div className="space-y-4 max-w-3xl">
+          {[
+            { date: 'Sept 01, 2026', time: '09:00 AM - 12:00 PM', subject: 'Mathematics', hall: 'Hall A' },
+            { date: 'Sept 03, 2026', time: '09:00 AM - 12:00 PM', subject: 'Science (Physics, Chemistry, Biology)', hall: 'Hall B' },
+            { date: 'Sept 05, 2026', time: '09:00 AM - 12:00 PM', subject: 'Social Science', hall: 'Hall A' },
+          ].map((ex) => (
+            <SurfaceCard key={ex.subject} isDark={isDark} accent={accent} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className={`text-xs font-mono font-bold ${linkColor}`}>{ex.date} • {ex.time}</span>
+                <h4 className="text-base font-bold mt-1">{ex.subject}</h4>
               </div>
-              <div className="p-3 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between">
-                <span className="font-semibold text-slate-200">Sept 03, 2026 (09:00 AM)</span>
-                <span className="text-indigo-400">Science (Physics, Chemistry, Biology)</span>
-              </div>
-              <div className="p-3 bg-slate-800/40 border border-slate-800 rounded-xl flex justify-between">
-                <span className="font-semibold text-slate-200">Sept 05, 2026 (09:00 AM)</span>
-                <span className="text-indigo-400">Social Science</span>
+              <StatusChip label={ex.hall} tone="neutral" isDark={isDark} />
+            </SurfaceCard>
+          ))}
+        </div>
+      )}
+
+      {/* 12. MARKS ENTRY */}
+      {activeTab === 'marks-entry' && (
+        <div className="space-y-6">
+          <SurfaceCard isDark={isDark} accent={accent} className="overflow-hidden">
+            <div className={`px-6 py-4 border-b flex items-center justify-between ${isDark ? 'border-white/10' : 'border-black/[0.06]'}`}>
+              <div>
+                <h3 className="text-base font-bold">Student Marks Entry Ledger</h3>
+                <p className="text-xs opacity-60 mt-0.5">Click Edit on any row to update mid-term scores with live grade calculation.</p>
               </div>
             </div>
-          </div>
-        )}
-
-        {/* 12. MARKS ENTRY */}
-        {activeTab === 'marks-entry' && (
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h3 className="text-lg font-semibold text-slate-100">Student Marks Entry Ledger</h3>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-300">
-                <thead className="bg-slate-800/50 text-slate-400 uppercase text-[10px]">
+              <table className="w-full text-left text-sm">
+                <thead className={tableHeaderClass(isDark)}>
                   <tr>
-                    <th className="p-3">Student Name</th>
-                    <th className="p-3">Class</th>
-                    <th className="p-3">Subject</th>
-                    <th className="p-3">Mid-Term Marks</th>
-                    <th className="p-3">Grade</th>
-                    <th className="p-3 text-right">Action</th>
+                    <th className="px-6 py-3.5 font-bold">Student</th>
+                    <th className="px-6 py-3.5 font-bold">Class</th>
+                    <th className="px-6 py-3.5 font-bold">Subject</th>
+                    <th className="px-6 py-3.5 font-bold">Mid-Term Score</th>
+                    <th className="px-6 py-3.5 font-bold">Grade</th>
+                    <th className="px-6 py-3.5 font-bold text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800 text-xs">
+                <tbody className={`divide-y ${isDark ? 'divide-white/[0.06]' : 'divide-black/[0.05]'}`}>
                   {marksList.map((m) => (
-                    <tr key={m.id} className="hover:bg-slate-800/20">
-                      <td className="p-3 font-medium text-slate-100">{m.studentName}</td>
-                      <td className="p-3 text-slate-300">{m.class}</td>
-                      <td className="p-3 text-indigo-300">{m.subject}</td>
-                      <td className="p-3 font-mono font-semibold text-slate-200">{m.midTermMarks}</td>
-                      <td className="p-3"><span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 rounded font-semibold">{m.grade}</span></td>
-                      <td className="p-3 text-right">
-                        <button onClick={() => alert(`Editing marks for ${m.studentName}`)} className="text-indigo-400 hover:underline font-medium">Edit</button>
+                    <tr key={m.id} className={tableRowClass(isDark)}>
+                      <td className="px-6 py-4 font-semibold">{m.studentName}</td>
+                      <td className="px-6 py-4 text-xs opacity-60">{m.class}</td>
+                      <td className={`px-6 py-4 font-semibold ${linkColor}`}>{m.subject}</td>
+                      <td className="px-6 py-4 font-mono font-bold">
+                        {m.score} <span className="opacity-45 font-normal">/ {m.max}</span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <StatusChip label={m.grade} tone="success" isDark={isDark} />
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingMark(m);
+                            setEditScore(String(m.score));
+                          }}
+                          className={`inline-flex items-center gap-1.5 text-xs font-semibold hover:underline cursor-pointer ${linkColor}`}
+                        >
+                          <SchoolIcon name="edit" className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
-        )}
-      </main>
-    </div>
+          </SurfaceCard>
+
+          <ModalShell
+            open={Boolean(editingMark)}
+            onClose={() => setEditingMark(null)}
+            title={`Update Score — ${editingMark?.studentName || ''}`}
+            subtitle={`${editingMark?.class || ''} • ${editingMark?.subject || ''}`}
+            isDark={isDark}
+            accent={accent}
+          >
+            {editingMark && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const num = Math.max(0, Math.min(editingMark.max, Number(editScore) || 0));
+                  const nextGrade = computeGrade(num, editingMark.max);
+                  setMarksList(
+                    marksList.map((item) => (item.id === editingMark.id ? { ...item, score: num, grade: nextGrade } : item))
+                  );
+                  pushToast('Score updated', `${editingMark.studentName}: ${num}/${editingMark.max} (${nextGrade})`);
+                  setEditingMark(null);
+                }}
+                className="space-y-4"
+              >
+                <div>
+                  <label className="block text-xs font-semibold opacity-65 mb-1.5">Marks Obtained (out of {editingMark.max})</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={editingMark.max}
+                    value={editScore}
+                    onChange={(e) => setEditScore(e.target.value)}
+                    className={fieldClass(isDark, accent)}
+                    required
+                  />
+                </div>
+                <div className={`p-3.5 rounded-xl border flex justify-between items-center ${isDark ? 'bg-white/[0.045] border-white/10' : 'bg-black/[0.025] border-black/[0.07]'}`}>
+                  <span className="text-xs font-semibold opacity-60">Auto-Calculated Grade</span>
+                  <span className={`text-base font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
+                    {computeGrade(Math.max(0, Math.min(editingMark.max, Number(editScore) || 0)), editingMark.max)}
+                  </span>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button type="button" onClick={() => setEditingMark(null)} className={secondaryBtn}>Cancel</button>
+                  <button type="submit" className={primaryBtn}>Save Marks</button>
+                </div>
+              </form>
+            )}
+          </ModalShell>
+        </div>
+      )}
+    </SchoolPortalShell>
   );
 }
