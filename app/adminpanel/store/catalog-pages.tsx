@@ -13,6 +13,7 @@ import {
   T, Icon, Photo, Stars, Button, TextLink, SectionHeading, PageTitle, Price, ProductCard, ProductGrid, EmptyState, QtyStepper, Reveal,
   useStore, useCatalog, wishlistStore, bagStore, addToBag, toggleWishlist, firstAvailable, navigate, shopHref, inr, STANDARD,
 } from './store-kit';
+import { ProductReviews, useHomeReviews } from './reviews';
 
 // =============================================================================
 // Home Page
@@ -171,7 +172,7 @@ function Hero({ slides }: { slides: HeroSlide[] }) {
           <span className="w-9 h-9 rounded-full bg-[var(--st-accent)]/10 text-[var(--st-accent)] flex items-center justify-center"><Icon name="shield" size={18} /></span>
           <span className="leading-tight">
             <span className="block text-[13px] font-extrabold">Thoughtful jewellery care</span>
-            <span className="block text-[11.5px] text-[#6F7E92]">with every piece</span>
+            <span className="block text-[11.5px] text-[#71717A]">with every piece</span>
           </span>
         </div>
       </div>
@@ -208,7 +209,7 @@ function PerksTicker() {
     </div>
   );
   return (
-    <div className="bg-white border-b border-[#E3E8EF] py-4 overflow-hidden group [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
+    <div className="bg-white border-b border-[#E7E5E4] py-4 overflow-hidden group [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
       <div className="marquee flex group-hover:[animation-play-state:paused]">
         {run(false)}
         {run(true)}
@@ -243,18 +244,18 @@ function DealOfTheDay({ product }: { product: Product }) {
   const claimed = 52 + (product.reviews % 37);
   return (
     <section className="pt-12 sm:pt-16">
-      <div className="relative overflow-hidden rounded-[32px] bg-white border border-[#E3E8EF] shadow-[0_40px_80px_-60px_rgba(14,26,43,0.6)] grid lg:grid-cols-2">
-        <Reveal from="left" className="relative min-h-[320px] lg:min-h-[480px] bg-gradient-to-br from-[#EEF3FA] to-[#DCE5F2]">
+      <div className="relative overflow-hidden rounded-[32px] bg-white border border-[#E7E5E4] shadow-[0_40px_80px_-60px_rgba(24,24,27,0.6)] grid lg:grid-cols-2">
+        <Reveal from="left" className="relative min-h-[320px] lg:min-h-[480px] bg-gradient-to-br from-[#EEF3FA] to-[#E7E5E4]">
           <Photo src={productPhotos(product)[0]} alt={product.name} width={1100} className="absolute inset-0 h-full w-full object-cover" />
           <span className="absolute top-5 left-5 px-4 py-2 rounded-full bg-[#D23B3B] text-white text-[12.5px] font-bold shadow-[0_10px_24px_-10px_rgba(210,59,59,0.8)]">−{percentOff(product)}% today only</span>
         </Reveal>
         <Reveal from="right" delay={120} className="p-7 sm:p-12 flex flex-col justify-center">
           <p className={`${T.eyebrow} mb-3 flex items-center gap-2`}><Icon name="bolt" size={15} /> Deal of the day</p>
           <h2 className={`${T.display} text-[34px] sm:text-[46px] leading-[1.04]`}>{product.name}</h2>
-          <p className="mt-4 text-[16px] text-[#5B6B80] leading-relaxed">{product.description}</p>
+          <p className="mt-4 text-[16px] text-[#52525B] leading-relaxed">{product.description}</p>
           <div className="mt-6"><Price product={product} large /></div>
           <div className="mt-7">
-            <p className="text-[13px] font-bold text-[#3A4A5F] mb-3">Offer ends in</p>
+            <p className="text-[13px] font-bold text-[#3F3F46] mb-3">Offer ends in</p>
             <div className="flex gap-3" aria-live="off">
               {['Hours', 'Mins', 'Secs'].map((label, i) => (
                 <div key={label} className="w-[78px] py-3 rounded-[16px] bg-[var(--st-ink)] text-white text-center">
@@ -265,8 +266,8 @@ function DealOfTheDay({ product }: { product: Product }) {
             </div>
           </div>
           <div className="mt-7">
-            <div className="flex justify-between text-[13px] font-semibold mb-2"><span className="text-[#D23B3B]">{claimed}% claimed</span><span className="text-[#6F7E92]">Hurry, limited stock</span></div>
-            <div className="h-2 rounded-full bg-[#EDF1F6] overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-[var(--st-accent)] to-[#D23B3B]" style={{ width: `${claimed}%` }} /></div>
+            <div className="flex justify-between text-[13px] font-semibold mb-2"><span className="text-[#D23B3B]">{claimed}% claimed</span><span className="text-[#71717A]">Hurry, limited stock</span></div>
+            <div className="h-2 rounded-full bg-[#F0EFED] overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-[var(--st-accent)] to-[#D23B3B]" style={{ width: `${claimed}%` }} /></div>
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href={`#/product/${product.id}`} variant="accent">Grab the deal <Icon name="arrow" size={16} /></Button>
@@ -305,8 +306,8 @@ export function Carousel({ products, colorHex, categoryOf }: { products: Product
         ))}
       </div>
       <div className="hidden sm:flex justify-end gap-2 mt-5">
-        <button onClick={() => scroll(-1)} aria-label="Scroll back" className="w-12 h-12 rounded-full bg-white border border-[#E3E8EF] hover:bg-[var(--st-ink)] hover:text-white hover:border-[var(--st-ink)] flex items-center justify-center transition-colors"><Icon name="back" size={17} /></button>
-        <button onClick={() => scroll(1)} aria-label="Scroll forward" className="w-12 h-12 rounded-full bg-white border border-[#E3E8EF] hover:bg-[var(--st-ink)] hover:text-white hover:border-[var(--st-ink)] flex items-center justify-center transition-colors"><Icon name="arrow" size={17} /></button>
+        <button onClick={() => scroll(-1)} aria-label="Scroll back" className="w-12 h-12 rounded-full bg-white border border-[#E7E5E4] hover:bg-[var(--st-ink)] hover:text-white hover:border-[var(--st-ink)] flex items-center justify-center transition-colors"><Icon name="back" size={17} /></button>
+        <button onClick={() => scroll(1)} aria-label="Scroll forward" className="w-12 h-12 rounded-full bg-white border border-[#E7E5E4] hover:bg-[var(--st-ink)] hover:text-white hover:border-[var(--st-ink)] flex items-center justify-center transition-colors"><Icon name="arrow" size={17} /></button>
       </div>
     </div>
   );
@@ -329,7 +330,7 @@ function VideoShelf({ videos, heading }: { videos: EcommerceVideo[]; heading: Re
           const product = productOf(video);
           return (
             <Reveal key={video.id} delay={i * 110} className="h-full">
-              <article className="group h-full flex flex-col rounded-[26px] bg-white border border-[#E3E8EF] overflow-hidden hover:-translate-y-1 hover:shadow-[0_30px_60px_-40px_rgba(14,26,43,0.5)] transition-all duration-500">
+              <article className="group h-full flex flex-col rounded-[26px] bg-white border border-[#E7E5E4] overflow-hidden hover:-translate-y-1 hover:shadow-[0_30px_60px_-40px_rgba(24,24,27,0.5)] transition-all duration-500">
                 <button
                   type="button"
                   onClick={() => {
@@ -349,9 +350,9 @@ function VideoShelf({ videos, heading }: { videos: EcommerceVideo[]; heading: Re
                   {video.duration && <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[12px] font-bold tabular-nums">{video.duration}</span>}
                 </button>
                 <div className="flex-1 flex flex-col p-5 sm:p-6">
-                  <p className="text-[11px] uppercase tracking-[0.16em] font-bold text-[#6F7E92] truncate">{product?.name ?? video.productName}</p>
+                  <p className="text-[11px] uppercase tracking-[0.16em] font-bold text-[#71717A] truncate">{product?.name ?? video.productName}</p>
                   <h3 className="mt-2 text-[17px] font-bold tracking-[-0.02em] leading-snug">{video.title}</h3>
-                  <div className="mt-auto pt-4 flex items-center justify-between gap-3 text-[13px] text-[#6F7E92]">
+                  <div className="mt-auto pt-4 flex items-center justify-between gap-3 text-[13px] text-[#71717A]">
                     <span className="inline-flex items-center gap-1.5"><Icon name="eye" size={15} />{video.views.toLocaleString('en-IN')} views</span>
                     {product && <a href={`#/product/${product.id}`} className="font-semibold text-[var(--st-accent)] hover:underline">Shop now →</a>}
                   </div>
@@ -387,15 +388,11 @@ function lastTileSpan(index: number, count: number) {
   return `${phone} ${desktop}`;
 }
 
-export const REVIEWS = [
-  { name: 'Aarav M.', city: 'Mumbai', productId: 'wireless-nc-headphones-pro', text: 'The pearl strand feels beautifully made, and the packaging felt like opening a gift. Worth every rupee.' },
-  { name: 'Priya S.', city: 'Chennai', productId: 'ergonomic-mechanical-keyboard-rgb', text: 'The pink stone ring is beautifully made and feels like a piece I can pass down.' },
-  { name: 'Ananya R.', city: 'Kolkata', productId: 'ultra-slim-smartwatch-7', text: 'The sapphire drops are beautifully finished, and the service was thoughtful from start to finish.' },
-];
 
 export function HomePage() {
   const storeInfo = useStoreDetails();
   const { products, categories, colorHex, categoryOf, productById } = useCatalog();
+  const REVIEWS = useHomeReviews();
   const banners = useStore(bannersStore).filter((b) => b.isActive && b.imageUrl);
   const posts = useStore(instagramStore);
   const videos = useStore(videosStore);
@@ -431,16 +428,16 @@ export function HomePage() {
             We choose <em className="text-[var(--st-accent)]">fewer pieces</em>, and choose them well — timeless designs made to be <em>worn for years</em>, treasured and passed along.
           </p>
         </Reveal>
-        <Reveal delay={150} className="mt-8 sm:mt-10 grid grid-cols-2 lg:grid-cols-4 border-y border-[#E3E8EF]">
+        <Reveal delay={150} className="mt-8 sm:mt-10 grid grid-cols-2 lg:grid-cols-4 border-y border-[#E7E5E4]">
           {[
             [String(products.length), 'Pieces, each one chosen'],
             [`${avgRating.toFixed(1)}★`, `From ${reviewCount.toLocaleString('en-IN')} reviews`],
             ['7 days', 'To change your mind'],
             ['Always', 'Care guidance included'],
           ].map(([value, label], i) => (
-            <div key={label} className={`py-6 sm:py-7 px-4 text-center ${i % 2 ? 'border-l border-[#E3E8EF]' : ''} ${i === 2 ? 'lg:border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0 border-[#E3E8EF]' : ''}`}>
+            <div key={label} className={`py-6 sm:py-7 px-4 text-center ${i % 2 ? 'border-l border-[#E7E5E4]' : ''} ${i === 2 ? 'lg:border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0 border-[#E7E5E4]' : ''}`}>
               <p className={`${T.display} text-[44px] sm:text-[60px] leading-none bg-gradient-to-b from-[var(--st-ink)] to-[var(--st-ink-3)] bg-clip-text text-transparent`}>{value}</p>
-              <p className="mt-3 text-[12px] uppercase tracking-[0.16em] font-semibold text-[#6F7E92]">{label}</p>
+              <p className="mt-3 text-[12px] uppercase tracking-[0.16em] font-semibold text-[#71717A]">{label}</p>
             </div>
           ))}
         </Reveal>
@@ -478,7 +475,7 @@ export function HomePage() {
             </div>
             <div className="flex flex-wrap gap-2" role="tablist" aria-label="Collections">
               {(Object.keys(tabs) as (keyof typeof tabs)[]).map((key) => (
-                <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`px-5 h-11 rounded-full text-[14px] font-semibold transition-all ${tab === key ? 'bg-[var(--st-ink)] text-white shadow-[0_10px_24px_-12px_rgba(14,26,43,0.7)]' : 'bg-white border border-[#E3E8EF] text-[#5B6B80] hover:border-[var(--st-ink)] hover:text-[var(--st-ink)]'}`}>
+                <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`px-5 h-11 rounded-full text-[14px] font-semibold transition-all ${tab === key ? 'bg-[var(--st-ink)] text-white shadow-[0_10px_24px_-12px_rgba(24,24,27,0.7)]' : 'bg-white border border-[#E7E5E4] text-[#52525B] hover:border-[var(--st-ink)] hover:text-[var(--st-ink)]'}`}>
                   {tabs[key].label}
                 </button>
               ))}
@@ -497,10 +494,10 @@ export function HomePage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {WHY_US.map(([icon, title, text], i) => (
               <Reveal key={title} from={i % 2 ? 'right' : 'left'} delay={i * 110} className="h-full">
-                <div className="group h-full p-7 rounded-[26px] bg-white border border-[#E3E8EF] hover:border-[var(--st-accent)]/30 hover:-translate-y-1 hover:shadow-[0_30px_60px_-40px_rgba(14,26,43,0.5)] transition-all duration-500">
+                <div className="group h-full p-7 rounded-[26px] bg-white border border-[#E7E5E4] hover:border-[var(--st-accent)]/30 hover:-translate-y-1 hover:shadow-[0_30px_60px_-40px_rgba(24,24,27,0.5)] transition-all duration-500">
                   <span className="w-12 h-12 rounded-[16px] bg-gradient-to-br from-[var(--st-accent)] to-[var(--st-ink)] text-white flex items-center justify-center shadow-[0_12px_24px_-10px_color-mix(in_srgb,var(--st-accent)_70%,transparent)] group-hover:scale-110 transition-transform duration-500"><Icon name={icon} size={21} /></span>
                   <h3 className="mt-6 text-[18px] font-bold tracking-[-0.02em]">{title}</h3>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-[#5B6B80]">{text}</p>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-[#52525B]">{text}</p>
                 </div>
               </Reveal>
             ))}
@@ -516,7 +513,7 @@ export function HomePage() {
             <Reveal className="text-center max-w-3xl mx-auto">
               <p className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--st-accent)]/15 border border-[var(--st-accent)]/30 text-[12.5px] font-bold text-[var(--st-accent-light)] mb-7">In focus · {percentOff(spotlight)}% off this week</p>
               <h2 className={`${T.display} text-[48px] sm:text-[84px] leading-[0.98]`}><em>{spotlight.name}</em></h2>
-              <p className="mt-6 text-[17px] leading-relaxed text-[#9AA7B8] max-w-xl mx-auto">{spotlight.description}</p>
+              <p className="mt-6 text-[17px] leading-relaxed text-[#A1A1AA] max-w-xl mx-auto">{spotlight.description}</p>
             </Reveal>
             <Reveal from="scale" delay={120} className="relative mt-8 max-w-4xl mx-auto">
               <div className="relative aspect-[16/10] rounded-[32px] overflow-hidden bg-[var(--st-ink-2)] shadow-[0_60px_120px_-40px_rgba(0,0,0,0.8)]">
@@ -533,7 +530,7 @@ export function HomePage() {
             <Reveal delay={200} className="mt-8 flex flex-col items-center gap-5">
               <p className="flex items-baseline gap-4">
                 <span className={`${T.display} text-[44px] leading-none text-white`}>{inr(spotlight.price)}</span>
-                {spotlight.mrp && <s className="text-[17px] text-[#6F7E92]">{inr(spotlight.mrp)}</s>}
+                {spotlight.mrp && <s className="text-[17px] text-[#71717A]">{inr(spotlight.mrp)}</s>}
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Button href={`#/product/${spotlight.id}`} variant="accent">Discover <Icon name="arrow" size={16} /></Button>
@@ -585,7 +582,7 @@ export function HomePage() {
         <section className="mt-12 sm:mt-16 on-dark relative overflow-hidden rounded-[32px] bg-[var(--st-deep)] text-white px-6 py-12 sm:px-12 sm:py-16">
           {/* Same deep navy and blue glow as the footer */}
           <span aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[400px] rounded-full bg-[var(--st-accent)]/25 blur-[120px]" />
-          <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 w-[420px] h-[320px] rounded-full bg-[#9AA7B8]/10 blur-[100px]" />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 w-[420px] h-[320px] rounded-full bg-[#A1A1AA]/10 blur-[100px]" />
           <Reveal className="relative text-center max-w-2xl mx-auto mb-10 sm:mb-12">
             <p className="text-[12px] uppercase tracking-[0.2em] font-bold text-[var(--st-accent-light)] mb-4">How it works</p>
             <h2 className={`${T.display} text-[38px] sm:text-[54px] leading-[1.02]`}>From click to <em>doorstep</em></h2>
@@ -607,22 +604,22 @@ export function HomePage() {
 
         {/* Reviews */}
         <section className="pt-12 sm:pt-16">
-          <Reveal><SectionHeading center eyebrow="Kind words" title={<>Loved by <em>our customers</em></>} text={`${avgRating.toFixed(1)} out of 5 across ${reviewCount.toLocaleString('en-IN')} reviews.`} /></Reveal>
+          <Reveal><SectionHeading center eyebrow="Kind words" title={<>Loved by <em>our customers</em></>} text={`${avgRating.toFixed(1)} out of 5 across ${reviewCount.toLocaleString('en-IN')} reviews.`} action={{ label: 'Read all & write a review', href: '#/reviews' }} /></Reveal>
           <div className="grid md:grid-cols-3 gap-4 sm:gap-5">
             {REVIEWS.map((review, i) => {
               const product = productById(review.productId);
               return (
-                <Reveal key={review.name} from={i === 0 ? 'left' : i === 2 ? 'right' : 'up'} delay={i * 120}>
-                  <figure className="h-full flex flex-col justify-between p-6 sm:p-8 rounded-[28px] bg-white border border-[#E3E8EF] shadow-[0_30px_60px_-45px_rgba(14,26,43,0.45)] hover:-translate-y-1 transition-transform duration-500">
+                <Reveal key={review.id} from={i === 0 ? 'left' : i === 2 ? 'right' : 'up'} delay={i * 120}>
+                  <figure className="h-full flex flex-col justify-between p-6 sm:p-8 rounded-[28px] bg-white border border-[#E7E5E4] shadow-[0_30px_60px_-45px_rgba(24,24,27,0.45)] hover:-translate-y-1 transition-transform duration-500">
                     <div>
-                      <p aria-label="5 out of 5 stars" className="text-[#F5B000] tracking-[0.2em] text-[15px]">★★★★★</p>
+                      <p aria-label={`${review.rating} out of 5 stars`} className="text-[#F5B000] tracking-[0.2em] text-[15px]">{'★'.repeat(review.rating)}</p>
                       <blockquote className="mt-6 text-[18px] sm:text-[20px] font-medium leading-[1.55] tracking-[-0.015em] text-[var(--st-ink)]">“{review.text}”</blockquote>
                     </div>
-                    <figcaption className="mt-6 pt-5 border-t border-[#E3E8EF] flex items-center gap-4">
+                    <figcaption className="mt-6 pt-5 border-t border-[#E7E5E4] flex items-center gap-4">
                       {product && <Photo src={product.image} alt="" width={120} className="w-12 h-12 rounded-full object-cover" />}
                       <span>
-                        <span className="block text-[14px]">{review.name} <span className="text-[#8A97A8]">· {review.city}</span></span>
-                        {product && <a href={`#/product/${product.id}`} className="block text-[12.5px] text-[#6F7E92] hover:text-[var(--st-accent)]">Bought {product.name}</a>}
+                        <span className="block text-[14px]">{review.name} <span className="text-[#8B8B94]">· {review.city}</span></span>
+                        {product && <a href={`#/product/${product.id}`} className="block text-[12.5px] text-[#71717A] hover:text-[var(--st-accent)]">Bought {product.name}</a>}
                       </span>
                     </figcaption>
                   </figure>
@@ -644,7 +641,7 @@ export function HomePage() {
             </Reveal>
             <Reveal delay={100} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
               {posts.slice(0, 6).map((post, i) => (
-                <a key={post.id} href={post.postUrl} target="_blank" rel="noopener noreferrer" className={`group relative overflow-hidden rounded-[22px] bg-[#EDF1F6] ${i % 2 ? 'lg:translate-y-8' : ''} aspect-square`} aria-label={post.caption || 'Instagram post'}>
+                <a key={post.id} href={post.postUrl} target="_blank" rel="noopener noreferrer" className={`group relative overflow-hidden rounded-[22px] bg-[#F0EFED] ${i % 2 ? 'lg:translate-y-8' : ''} aspect-square`} aria-label={post.caption || 'Instagram post'}>
                   <Photo src={post.imageUrl} alt="" width={500} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.08]" />
                   <span className="absolute inset-0 bg-[var(--st-deep)]/75 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2 p-4 text-center text-white">
                     <Icon name="instagram" size={22} />
@@ -660,7 +657,7 @@ export function HomePage() {
         <Reveal className="mt-12 sm:mt-16">
           <section className="on-dark relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[var(--st-ink)] via-[var(--st-ink-2)] to-[var(--st-deep)] text-white px-6 py-12 sm:py-14 text-center">
             <span aria-hidden="true" className="pointer-events-none absolute -top-24 right-0 w-[520px] h-[420px] rounded-full bg-[var(--st-accent)]/30 blur-[110px]" />
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-0 w-[420px] h-[320px] rounded-full bg-[#9AA7B8]/20 blur-[100px]" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-0 w-[420px] h-[320px] rounded-full bg-[#A1A1AA]/20 blur-[100px]" />
             <p className="relative text-[12px] uppercase tracking-[0.2em] font-bold text-[var(--st-accent-light)] mb-6">The newsletter</p>
             <h2 className={`relative ${T.display} text-[38px] sm:text-[58px] leading-[1.02] max-w-3xl mx-auto`}>New arrivals and private offers, <em>once a week.</em></h2>
             {joined ? (
@@ -755,19 +752,19 @@ export function ShopPage({ params }: { params: URLSearchParams }) {
   const hasFilters = Boolean(category || sub || style || query || band || color || size || inStockOnly);
 
   const filterHeading = 'text-[13px] font-bold text-[var(--st-ink)] mb-4';
-  const option = (active: boolean) => `flex w-full items-center justify-between py-1.5 text-[14px] text-left transition-colors ${active ? 'text-[var(--st-ink)] font-medium' : 'text-[#5B6B80] hover:text-[var(--st-ink)]'}`;
+  const option = (active: boolean) => `flex w-full items-center justify-between py-1.5 text-[14px] text-left transition-colors ${active ? 'text-[var(--st-ink)] font-medium' : 'text-[#52525B] hover:text-[var(--st-ink)]'}`;
 
   const filters = (
     <div className="space-y-10">
       <div>
         <p className={filterHeading}>Category</p>
         <button onClick={() => update({ cat: '', sub: '', style: '', color: '', size: '' })} aria-pressed={!category} className={option(!category)}>
-          <span>All pieces</span><span className="text-[12px] text-[#8A97A8]">{products.length}</span>
+          <span>All pieces</span><span className="text-[12px] text-[#8B8B94]">{products.length}</span>
         </button>
         {categories.map((c) => (
           <button key={c.id} onClick={() => update({ cat: c.slug, sub: '', style: '', color: '', size: '' })} aria-pressed={category?.id === c.id} className={option(category?.id === c.id)}>
             <span className="flex items-center gap-2">{category?.id === c.id && <span className="w-1 h-1 rounded-full bg-[var(--st-accent)]" />}{c.name}</span>
-            <span className="text-[12px] text-[#8A97A8]">{products.filter((p) => p.category === c.name).length}</span>
+            <span className="text-[12px] text-[#8B8B94]">{products.filter((p) => p.category === c.name).length}</span>
           </button>
         ))}
       </div>
@@ -776,7 +773,7 @@ export function ShopPage({ params }: { params: URLSearchParams }) {
           <p className={filterHeading}>Type</p>
           <div className="flex flex-wrap gap-2">
             {subsHere.map((sc) => (
-              <button key={sc.id} onClick={() => update({ sub: sub === sc.name ? '' : sc.name, style: '' })} aria-pressed={sub === sc.name} className={`px-4 h-9 rounded-full border text-[12.5px] transition-colors ${sub === sc.name ? 'border-[var(--st-ink)] bg-[var(--st-ink)] text-[var(--st-page)]' : 'border-[#CFD8E3] hover:border-[var(--st-ink)]'}`}>
+              <button key={sc.id} onClick={() => update({ sub: sub === sc.name ? '' : sc.name, style: '' })} aria-pressed={sub === sc.name} className={`px-4 h-9 rounded-full border text-[12.5px] transition-colors ${sub === sc.name ? 'border-[var(--st-ink)] bg-[var(--st-ink)] text-[var(--st-page)]' : 'border-[#D6D3D1] hover:border-[var(--st-ink)]'}`}>
                 {sc.name}
               </button>
             ))}
@@ -788,7 +785,7 @@ export function ShopPage({ params }: { params: URLSearchParams }) {
           <p className={filterHeading}>Style</p>
           <div className="flex flex-wrap gap-2">
             {stylesHere.map((ssc) => (
-              <button key={ssc.id} onClick={() => update({ style: style === ssc.name ? '' : ssc.name })} aria-pressed={style === ssc.name} className={`px-4 h-9 rounded-full border text-[12.5px] transition-colors ${style === ssc.name ? 'border-[var(--st-ink)] bg-[var(--st-ink)] text-[var(--st-page)]' : 'border-[#CFD8E3] hover:border-[var(--st-ink)]'}`}>
+              <button key={ssc.id} onClick={() => update({ style: style === ssc.name ? '' : ssc.name })} aria-pressed={style === ssc.name} className={`px-4 h-9 rounded-full border text-[12.5px] transition-colors ${style === ssc.name ? 'border-[var(--st-ink)] bg-[var(--st-ink)] text-[var(--st-page)]' : 'border-[#D6D3D1] hover:border-[var(--st-ink)]'}`}>
                 {ssc.name}
               </button>
             ))}
@@ -809,7 +806,7 @@ export function ShopPage({ params }: { params: URLSearchParams }) {
           <p className={filterHeading}>Colour</p>
           <div className="flex flex-wrap gap-3">
             {colorsHere.map((c) => (
-              <button key={c} onClick={() => update({ color: color === c ? '' : c })} aria-pressed={color === c} title={c} aria-label={c} className={`w-8 h-8 rounded-full ring-1 ring-offset-[3px] ring-offset-[var(--st-page)] transition-all ${color === c ? 'ring-[var(--st-ink)] ring-2' : 'ring-black/15 hover:ring-[var(--st-ink)]'}`} style={{ backgroundColor: colorHex[c] ?? '#C9D2DD' }} />
+              <button key={c} onClick={() => update({ color: color === c ? '' : c })} aria-pressed={color === c} title={c} aria-label={c} className={`w-8 h-8 rounded-full ring-1 ring-offset-[3px] ring-offset-[var(--st-page)] transition-all ${color === c ? 'ring-[var(--st-ink)] ring-2' : 'ring-black/15 hover:ring-[var(--st-ink)]'}`} style={{ backgroundColor: colorHex[c] ?? '#D4D4D8' }} />
             ))}
           </div>
         </div>
@@ -819,7 +816,7 @@ export function ShopPage({ params }: { params: URLSearchParams }) {
           <p className={filterHeading}>Size</p>
           <div className="flex flex-wrap gap-2">
             {sizesHere.map((s) => (
-              <button key={s} onClick={() => update({ size: size === s ? '' : s })} aria-pressed={size === s} className={`px-4 h-9 rounded-full border text-[12.5px] transition-colors ${size === s ? 'border-[var(--st-ink)] bg-[var(--st-ink)] text-[var(--st-page)]' : 'border-[#CFD8E3] hover:border-[var(--st-ink)]'}`}>
+              <button key={s} onClick={() => update({ size: size === s ? '' : s })} aria-pressed={size === s} className={`px-4 h-9 rounded-full border text-[12.5px] transition-colors ${size === s ? 'border-[var(--st-ink)] bg-[var(--st-ink)] text-[var(--st-page)]' : 'border-[#D6D3D1] hover:border-[var(--st-ink)]'}`}>
                 {s}
               </button>
             ))}
@@ -851,14 +848,14 @@ export function ShopPage({ params }: { params: URLSearchParams }) {
         <aside className="hidden lg:block sticky top-32 self-start max-h-[calc(100vh-9rem)] overflow-y-auto pr-2 [scrollbar-width:thin]" aria-label="Filters">{filters}</aside>
 
         <div>
-          <div className="flex items-center justify-between gap-4 pb-6 mb-8 border-b border-[#E3E8EF]">
-            <button onClick={() => setFiltersOpen(true)} className="lg:hidden inline-flex items-center gap-2 px-4 h-10 rounded-full border border-[#E3E8EF] bg-white text-[14px] font-semibold">
+          <div className="flex items-center justify-between gap-4 pb-6 mb-8 border-b border-[#E7E5E4]">
+            <button onClick={() => setFiltersOpen(true)} className="lg:hidden inline-flex items-center gap-2 px-4 h-10 rounded-full border border-[#E7E5E4] bg-white text-[14px] font-semibold">
               <Icon name="filter" size={17} /> Filters{hasFilters ? ' ·' : ''}
             </button>
-            <p aria-live="polite" className="hidden lg:block text-[13px] text-[#6F7E92] tabular-nums">{results.length} {results.length === 1 ? 'piece' : 'pieces'}</p>
-            <label className="flex items-center gap-3 text-[13px] text-[#6F7E92]">
+            <p aria-live="polite" className="hidden lg:block text-[13px] text-[#71717A] tabular-nums">{results.length} {results.length === 1 ? 'piece' : 'pieces'}</p>
+            <label className="flex items-center gap-3 text-[13px] text-[#71717A]">
               <span className="hidden sm:inline">Sort by</span>
-              <select aria-label="Sort by" value={sortKey} onChange={(e) => update({ sort: e.target.value === 'featured' ? '' : e.target.value })} className="bg-transparent text-[var(--st-ink)] text-[13.5px] outline-none cursor-pointer border-b border-[#CFD8E3] py-1 pr-1">
+              <select aria-label="Sort by" value={sortKey} onChange={(e) => update({ sort: e.target.value === 'featured' ? '' : e.target.value })} className="bg-transparent text-[var(--st-ink)] text-[13.5px] outline-none cursor-pointer border-b border-[#D6D3D1] py-1 pr-1">
                 {Object.entries(SORTS).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
               </select>
             </label>
@@ -869,7 +866,7 @@ export function ShopPage({ params }: { params: URLSearchParams }) {
           ) : (
             <div className="text-center py-12">
               <h2 className={`${T.display} text-[30px] mb-3`}>Nothing matches that</h2>
-              <p className="text-[15px] text-[#5B6B80] mb-8">{query ? `We couldn't find “${params.get('q')}” with these filters.` : 'Try removing a filter to see more.'}</p>
+              <p className="text-[15px] text-[#52525B] mb-8">{query ? `We couldn't find “${params.get('q')}” with these filters.` : 'Try removing a filter to see more.'}</p>
               {hasFilters && <Button onClick={() => navigate(shopHref(), { replace: true })}>Clear all filters</Button>}
             </div>
           )}
@@ -931,7 +928,7 @@ export function ProductPage({ product }: { product: Product }) {
   };
 
   const accordion = (title: string, children: React.ReactNode, open = false) => (
-    <details open={open} className="group border-b border-[#E3E8EF]">
+    <details open={open} className="group border-b border-[#E7E5E4]">
       <summary className="flex items-center justify-between gap-4 py-5 cursor-pointer list-none text-[15px] font-bold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
         {title}
         <span className="transition-transform duration-300 group-open:rotate-45"><Icon name="plus" size={16} /></span>
@@ -942,7 +939,7 @@ export function ProductPage({ product }: { product: Product }) {
 
   return (
     <div className={T.shell}>
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[11.5px] uppercase tracking-[0.18em] text-[#6F7E92] pt-4 pb-5">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[11.5px] uppercase tracking-[0.18em] text-[#71717A] pt-4 pb-5">
         <a href="#/shop" className="hover:text-[var(--st-ink)]">Shop</a>
         <span aria-hidden="true">/</span>
         {category && <><a href={shopHref({ cat: category.slug })} className="hover:text-[var(--st-ink)]">{category.name}</a><span aria-hidden="true">/</span></>}
@@ -955,13 +952,13 @@ export function ProductPage({ product }: { product: Product }) {
           {photos.length > 1 && (
             <div className="flex sm:flex-col gap-3 overflow-x-auto sm:overflow-visible">
               {photos.map((src, i) => (
-                <button key={`${src}-${i}`} onClick={() => setPhotoIndex(i)} aria-label={`Show photo ${i + 1}`} aria-pressed={i === photoIndex} className={`shrink-0 w-16 sm:w-20 aspect-[4/5] rounded-[14px] overflow-hidden bg-[#EDF1F6] transition-opacity ${i === photoIndex ? 'ring-1 ring-[var(--st-ink)] ring-offset-2 ring-offset-[var(--st-page)]' : 'opacity-60 hover:opacity-100'}`}>
+                <button key={`${src}-${i}`} onClick={() => setPhotoIndex(i)} aria-label={`Show photo ${i + 1}`} aria-pressed={i === photoIndex} className={`shrink-0 w-16 sm:w-20 aspect-[4/5] rounded-[14px] overflow-hidden bg-[#F0EFED] transition-opacity ${i === photoIndex ? 'ring-1 ring-[var(--st-ink)] ring-offset-2 ring-offset-[var(--st-page)]' : 'opacity-60 hover:opacity-100'}`}>
                   <Photo src={src} alt="" width={200} className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
           )}
-          <div className="relative flex-1 aspect-[4/5] overflow-hidden rounded-[28px] bg-[#EDF1F6] ring-1 ring-black/[0.04]">
+          <div className="relative flex-1 aspect-[4/5] overflow-hidden rounded-[28px] bg-[#F0EFED] ring-1 ring-black/[0.04]">
             <Photo key={shownPhoto} src={shownPhoto} alt={`${product.name}${color !== STANDARD ? ` in ${color}` : ''}`} width={1400} eager className={`fade h-full w-full object-cover ${product.stock <= 0 ? 'opacity-60 grayscale' : ''}`} />
             {product.isNewArrival && product.stock > 0 && <span className="absolute top-5 left-5 px-3.5 py-1.5 rounded-full bg-[#FFFFFF]/90 backdrop-blur-md text-[10.5px] uppercase tracking-[0.2em]">New arrival</span>}
           </div>
@@ -973,16 +970,16 @@ export function ProductPage({ product }: { product: Product }) {
           <h1 className={`${T.display} text-[36px] sm:text-[48px] leading-[1.05]`}>{product.name}</h1>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
             <Stars rating={product.rating} reviews={product.reviews} />
-            <span className="text-[12px] text-[#8A97A8] font-mono">{product.sku}</span>
+            <span className="text-[12px] text-[#8B8B94] font-mono">{product.sku}</span>
           </div>
           <div className="mt-7"><Price product={product} large /></div>
-          <p className="mt-1.5 text-[12.5px] text-[#6F7E92]">Inclusive of all taxes</p>
-          {product.description && <p className="mt-7 text-[16px] leading-[1.7] text-[#3A4A5F]">{product.description}</p>}
+          <p className="mt-1.5 text-[12.5px] text-[#71717A]">Inclusive of all taxes</p>
+          {product.description && <p className="mt-7 text-[16px] leading-[1.7] text-[#3F3F46]">{product.description}</p>}
 
           {/* Colour */}
           {product.colors.length > 0 && (
             <fieldset className="mt-9">
-              <legend className="text-[14px] font-bold mb-4">Colour <span className="font-medium text-[#5B6B80]">· {color}</span></legend>
+              <legend className="text-[14px] font-bold mb-4">Colour <span className="font-medium text-[#52525B]">· {color}</span></legend>
               <div className="flex flex-wrap gap-3">
                 {product.colors.map((c) => {
                   const soldOut = colorTotal(product.variantStock, c) <= 0;
@@ -994,7 +991,7 @@ export function ProductPage({ product }: { product: Product }) {
                       aria-label={`${c}${soldOut ? ', sold out' : ''}`}
                       title={`${c}${soldOut ? ' — sold out' : ''}`}
                       className={`relative w-10 h-10 rounded-full ring-offset-[3px] ring-offset-[var(--st-page)] transition-all ${color === c ? 'ring-2 ring-[var(--st-ink)]' : 'ring-1 ring-black/15 hover:ring-[var(--st-ink)]'}`}
-                      style={{ backgroundColor: colorHex[c] ?? '#C9D2DD' }}
+                      style={{ backgroundColor: colorHex[c] ?? '#D4D4D8' }}
                     >
                       {soldOut && <span className="absolute inset-0 flex items-center justify-center"><span className="block w-[130%] h-px bg-[var(--st-ink)]/70 rotate-45" /></span>}
                     </button>
@@ -1007,7 +1004,7 @@ export function ProductPage({ product }: { product: Product }) {
           {/* Size */}
           {product.sizes.length > 0 && (
             <fieldset className="mt-8">
-              <legend className="text-[14px] font-bold mb-4">Size <span className="font-medium text-[#5B6B80]">· {sizeName(size)}</span></legend>
+              <legend className="text-[14px] font-bold mb-4">Size <span className="font-medium text-[#52525B]">· {sizeName(size)}</span></legend>
               <div className="flex flex-wrap gap-2.5">
                 {product.sizes.map((s) => {
                   const left = stockForVariant(product, s, color);
@@ -1017,7 +1014,7 @@ export function ProductPage({ product }: { product: Product }) {
                       onClick={() => { setSize(s); setQty(1); }}
                       aria-pressed={size === s}
                       title={sizeName(s)}
-                      className={`min-w-[68px] h-11 px-5 rounded-full border text-[14px] font-semibold transition-colors ${size === s ? 'border-[var(--st-ink)] bg-[var(--st-ink)] text-white' : left > 0 ? 'border-[#CFD8E3] hover:border-[var(--st-ink)]' : 'border-[#E3E8EF] text-[#A9B4C2] line-through'}`}
+                      className={`min-w-[68px] h-11 px-5 rounded-full border text-[14px] font-semibold transition-colors ${size === s ? 'border-[var(--st-ink)] bg-[var(--st-ink)] text-white' : left > 0 ? 'border-[#D6D3D1] hover:border-[var(--st-ink)]' : 'border-[#E7E5E4] text-[#A1A1AA] line-through'}`}
                     >
                       {s}
                     </button>
@@ -1049,20 +1046,20 @@ export function ProductPage({ product }: { product: Product }) {
               onClick={() => toggleWishlist(product)}
               aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
               aria-pressed={saved}
-              className={`w-[52px] h-[52px] shrink-0 rounded-full border flex items-center justify-center transition-colors ${saved ? 'border-[var(--st-accent)] text-[var(--st-accent)]' : 'border-[#CFD8E3] hover:border-[var(--st-ink)]'}`}
+              className={`w-[52px] h-[52px] shrink-0 rounded-full border flex items-center justify-center transition-colors ${saved ? 'border-[var(--st-accent)] text-[var(--st-accent)]' : 'border-[#D6D3D1] hover:border-[var(--st-ink)]'}`}
             >
               <Icon name="heart" filled={saved} />
             </button>
           </div>
           {inBag > 0 && (
-            <p className="mt-4 text-[13.5px] text-[#5B6B80]">{inBag} in your bag. <a href="#/bag" className="text-[var(--st-ink)] border-b border-[var(--st-ink)]/40">View bag</a></p>
+            <p className="mt-4 text-[13.5px] text-[#52525B]">{inBag} in your bag. <a href="#/bag" className="text-[var(--st-ink)] border-b border-[var(--st-ink)]/40">View bag</a></p>
           )}
 
-          <div className="mt-7 border-t border-[#E3E8EF]">
+          <div className="mt-7 border-t border-[#E7E5E4]">
             {product.highlights.length > 0 && accordion('Why you’ll love it', (
               <ul className="space-y-3">
                 {product.highlights.map((highlight) => (
-                  <li key={highlight} className="flex gap-3 text-[15px] leading-snug text-[#3A4A5F]">
+                  <li key={highlight} className="flex gap-3 text-[15px] leading-snug text-[#3F3F46]">
                     <span className="text-[var(--st-accent)] mt-0.5"><Icon name="check" size={16} /></span>
                     {highlight}
                   </li>
@@ -1070,17 +1067,17 @@ export function ProductPage({ product }: { product: Product }) {
               </ul>
             ), true)}
             {product.specs.length > 0 && accordion('Specifications', (
-              <dl className="divide-y divide-[#E3E8EF]">
+              <dl className="divide-y divide-[#E7E5E4]">
                 {product.specs.map(([label, value]) => (
                   <div key={label} className="flex justify-between gap-6 py-3 text-[14px]">
-                    <dt className="text-[#6F7E92]">{label}</dt>
+                    <dt className="text-[#71717A]">{label}</dt>
                     <dd className="text-right">{value}</dd>
                   </div>
                 ))}
               </dl>
             ))}
             {accordion('Delivery & returns', (
-              <div className="space-y-3 text-[14.5px] leading-relaxed text-[#3A4A5F]">
+              <div className="space-y-3 text-[14.5px] leading-relaxed text-[#3F3F46]">
                 <p className="flex gap-3"><Icon name="truck" size={18} stroke={1.3} /> {product.price >= FREE_DELIVERY_FROM ? 'Complimentary delivery' : `Complimentary delivery on orders over ${inr(FREE_DELIVERY_FROM)}`}, in 3–5 working days.</p>
                 <p className="flex gap-3"><Icon name="refresh" size={18} stroke={1.3} /> Return unused jewellery in its original packaging within 7 days.</p>
                 <p className="flex gap-3"><Icon name="shield" size={18} stroke={1.3} /> Care guidance to help keep your jewellery looking its best.</p>
@@ -1090,11 +1087,11 @@ export function ProductPage({ product }: { product: Product }) {
 
           {/* Barcode from SKU */}
           {(product.sku || product.barcode) && (
-            <div className="mt-6 pt-5 border-t border-[#E3E8EF]">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A97A8] mb-2 font-bold">Product Barcode</p>
-              <div className="bg-white border border-[#E3E8EF] rounded-2xl px-4 py-3 inline-block shadow-2xs">
+            <div className="mt-6 pt-5 border-t border-[#E7E5E4]">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#8B8B94] mb-2 font-bold">Product Barcode</p>
+              <div className="bg-white border border-[#E7E5E4] rounded-2xl px-4 py-3 inline-block shadow-2xs">
                 <ProductBarcode value={product.sku || product.barcode} className="w-48 h-14" />
-                <p className="text-center text-[11px] font-mono text-[#6F7E92] mt-1 tracking-widest font-bold">{product.sku || product.barcode}</p>
+                <p className="text-center text-[11px] font-mono text-[#71717A] mt-1 tracking-widest font-bold">{product.sku || product.barcode}</p>
               </div>
             </div>
           )}
@@ -1106,6 +1103,8 @@ export function ProductPage({ product }: { product: Product }) {
           <VideoShelf videos={productVideos} heading={<SectionHeading eyebrow="Product videos" title={<>See it <em>in action</em></>} />} />
         </section>
       )}
+
+      <ProductReviews product={product} />
 
       {related.length > 0 && (
         <section className="pt-12 sm:pt-16">
@@ -1146,21 +1145,21 @@ function WishlistCard({ product, colorHex }: { product: Product; colorHex: Recor
   const colors = variantColors(product.colors);
   const inStock = stockForVariant(product, choice.size, choice.color) > 0;
   const soldOut = product.stock <= 0;
-  const select = 'w-full h-10 pl-3 pr-8 rounded-full border border-[#CFD8E3] bg-white text-[13px] font-semibold text-[var(--st-ink)] outline-none focus:border-[var(--st-accent)] appearance-none bg-no-repeat bg-[right_12px_center] bg-[length:12px] bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%235B6B80%27 stroke-width=%272.5%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E")]';
+  const select = 'w-full h-10 pl-3 pr-8 rounded-full border border-[#D6D3D1] bg-white text-[13px] font-semibold text-[var(--st-ink)] outline-none focus:border-[var(--st-accent)] appearance-none bg-no-repeat bg-[right_12px_center] bg-[length:12px] bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%235B6B80%27 stroke-width=%272.5%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E")]';
 
   return (
-    <li className="group flex flex-col bg-white border border-[#E3E8EF] rounded-[24px] overflow-hidden hover:shadow-[0_24px_50px_-30px_rgba(14,26,43,0.35)] transition-shadow">
+    <li className="group flex flex-col bg-white border border-[#E7E5E4] rounded-[24px] overflow-hidden hover:shadow-[0_24px_50px_-30px_rgba(24,24,27,0.35)] transition-shadow">
       <div className="relative">
-        <a href={`#/product/${product.id}`} className="block aspect-[4/5] bg-[#EDF1F6] overflow-hidden">
+        <a href={`#/product/${product.id}`} className="block aspect-[4/5] bg-[#F0EFED] overflow-hidden">
           <Photo src={productPhotos(product, choice.color)[0]} alt={product.name} width={600} className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] ${soldOut ? 'opacity-60' : ''}`} />
         </a>
-        <button onClick={() => toggleWishlist(product)} aria-label={`Remove ${product.name} from wishlist`} className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/90 backdrop-blur text-[#5B6B80] hover:text-[#D23B3B] flex items-center justify-center shadow-sm">
+        <button onClick={() => toggleWishlist(product)} aria-label={`Remove ${product.name} from wishlist`} className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/90 backdrop-blur text-[#52525B] hover:text-[#D23B3B] flex items-center justify-center shadow-sm">
           <Icon name="close" size={16} />
         </button>
         {soldOut && <span className="absolute left-3 top-3 px-3 py-1 rounded-full bg-[var(--st-ink)] text-white text-[11px] font-bold uppercase tracking-wider">Sold out</span>}
       </div>
       <div className="flex-1 flex flex-col p-5">
-        <p className="text-[10.5px] uppercase tracking-[0.2em] text-[#8A97A8]">{product.category}</p>
+        <p className="text-[10.5px] uppercase tracking-[0.2em] text-[#8B8B94]">{product.category}</p>
         <a href={`#/product/${product.id}`} className="mt-1 text-[15.5px] font-bold leading-snug text-[var(--st-ink)] hover:text-[var(--st-accent)] line-clamp-2">{product.name}</a>
         <div className="mt-2"><Price product={product} /></div>
         {!soldOut && (sizes.length > 1 || colors.length > 1) && (
@@ -1190,7 +1189,7 @@ function WishlistCard({ product, colorHex }: { product: Product; colorHex: Recor
           <button
             onClick={() => moveToBag(product, choice.size, choice.color)}
             disabled={!inStock}
-            className="w-full h-11 rounded-full bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white text-[13.5px] font-bold shadow-[0_12px_28px_-14px_color-mix(in_srgb,var(--st-accent)_80%,transparent)] hover:brightness-110 transition disabled:from-[#CFD8E3] disabled:to-[#CFD8E3] disabled:shadow-none disabled:text-[#5B6B80] flex items-center justify-center gap-2"
+            className="w-full h-11 rounded-full bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white text-[13.5px] font-bold shadow-[0_12px_28px_-14px_color-mix(in_srgb,var(--st-accent)_80%,transparent)] hover:brightness-110 transition disabled:from-[#D6D3D1] disabled:to-[#D6D3D1] disabled:shadow-none disabled:text-[#52525B] flex items-center justify-center gap-2"
           >
             <Icon name="bag" size={16} /> {soldOut ? 'Sold out' : inStock ? 'Move to bag' : 'Not in stock in this option'}
           </button>
@@ -1221,7 +1220,7 @@ export function WishlistPage() {
       <PageTitle eyebrow="Saved for later" title={<>Your <em>wishlist</em></>} text={`${saved.length} ${saved.length === 1 ? 'piece' : 'pieces'} you have your eye on.`} />
       {movable.length > 1 && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 rounded-[20px] bg-[var(--st-accent-soft)] border border-[var(--st-accent-line)]">
-          <p className="text-[14px] text-[#3A4A5F]"><span className="font-bold text-[var(--st-ink)]">Ready to buy?</span> Move everything that’s in stock to your bag in one go.</p>
+          <p className="text-[14px] text-[#3F3F46]"><span className="font-bold text-[var(--st-ink)]">Ready to buy?</span> Move everything that’s in stock to your bag in one go.</p>
           <button onClick={moveAll} className="h-11 px-5 rounded-full bg-[var(--st-ink)] text-white text-[13.5px] font-bold hover:bg-[var(--st-ink-3)] flex items-center gap-2"><Icon name="bag" size={16} /> Move all to bag ({movable.length})</button>
         </div>
       )}

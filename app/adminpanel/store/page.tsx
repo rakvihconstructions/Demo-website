@@ -1,8 +1,10 @@
 'use client';
 
+import { SiteReviewsPage } from './reviews';
+import { PolicyPage } from './policies';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { couponsStore, ordersStore, subCategoriesStore, couponState, productPhotos, FREE_DELIVERY_FROM, themeVars, useStoreDetails } from '../demo-data';
+import { couponsStore, ordersStore, subCategoriesStore, couponState, productPhotos, FREE_DELIVERY_FROM, themeVars, useStoreDetails, POLICY_PAGES } from '../demo-data';
 import {
   T, Icon, Photo, useStore, useCatalog, useBag, useRoute, useScrolledPast, useAccount, toastStore, wishlistStore, myOrdersStore, sessionStore, showToast,
   navigate, rememberScroll, scrollMemory, navigation, shopHref, inr, useStoreTheme, layoutVars, STORE_CSS,
@@ -39,7 +41,7 @@ function AnnouncementBar() {
     </div>
   );
   return (
-    <div className="bg-[var(--st-deep)] text-[#C9D2DD] text-[12px] font-semibold tracking-[0.04em] h-10 overflow-hidden flex items-center group border-b border-white/5">
+    <div className="bg-[var(--st-deep)] text-[#D4D4D8] text-[12px] font-semibold tracking-[0.04em] h-10 overflow-hidden flex items-center group border-b border-white/5">
       <div className="marquee flex group-hover:[animation-play-state:paused]">
         {run(false)}
         {run(true)}
@@ -67,7 +69,7 @@ function LogoImage({ src, alt, light }: { src: string; alt: string; light: boole
   return (
     <span className="inline-flex items-center">
       <img
-        src={src}
+        src={light && src === '/rakvih-store-logo.svg' ? '/rakvih-store-logo-light.svg' : src}
         alt={alt}
         className={`h-9 sm:h-10 w-auto max-w-[190px] object-contain ${light ? 'drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]' : ''}`}
       />
@@ -95,7 +97,7 @@ function Logo({ light = false }: { light?: boolean }) {
     return (
       <span className={`flex flex-col items-center leading-none ${ink}`}>
         <span className="font-display text-[26px] sm:text-[30px] tracking-[0.08em] uppercase">{first}</span>
-        <span className={`mt-1 text-[9.5px] uppercase tracking-[0.5em] ${light ? 'text-white/60' : 'text-[#8A97A8]'}`}>{rest.join(' ')}</span>
+        <span className={`mt-1 text-[9.5px] uppercase tracking-[0.5em] ${light ? 'text-white/60' : 'text-[#8B8B94]'}`}>{rest.join(' ')}</span>
       </span>
     );
   }
@@ -146,13 +148,13 @@ function Logo({ light = false }: { light?: boolean }) {
         <span className={`relative w-10 h-10 flex items-center justify-center ${tile}`}>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
             <path d="M6 4h6a8 8 0 0 1 0 16H6z" fill="none" stroke="white" strokeWidth="2.6" strokeLinejoin="round" />
-            <circle cx="12" cy="12" r="2.4" fill="#C9D2DD" />
+            <circle cx="12" cy="12" r="2.4" fill="#D4D4D8" />
           </svg>
         </span>
       )}
       <span className={`flex flex-col leading-none transition-colors duration-500 ${ink}`}>
         <span className="text-[20px] font-extrabold tracking-[-0.04em]">{first}</span>
-        <span className={`text-[10px] font-semibold uppercase tracking-[0.34em] mt-1 ${light ? 'text-white/60' : 'text-[#8A97A8]'}`}>{rest.join(' ')}</span>
+        <span className={`text-[10px] font-semibold uppercase tracking-[0.34em] mt-1 ${light ? 'text-white/60' : 'text-[#8B8B94]'}`}>{rest.join(' ')}</span>
       </span>
     </span>
   );
@@ -190,7 +192,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="absolute inset-x-0 top-full bg-white border-b border-[#E3E8EF] shadow-[0_30px_60px_-30px_rgba(14,26,43,0.25)] drop">
+    <div className="absolute inset-x-0 top-full bg-white border-b border-[#E7E5E4] shadow-[0_30px_60px_-30px_rgba(24,24,27,0.25)] drop">
       <div className={`${T.shell} py-10`}>
         <form role="search" onSubmit={submit} className="flex items-center gap-4 border-b border-[var(--st-ink)] pb-3">
           <Icon name="search" size={22} stroke={1.3} />
@@ -201,7 +203,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search necklaces, earrings, rings…"
             aria-label="Search products"
-            className={`flex-1 bg-transparent outline-none ${T.display} text-[30px] sm:text-[40px] placeholder:text-[#A9B4C2]`}
+            className={`flex-1 bg-transparent outline-none ${T.display} text-[30px] sm:text-[40px] placeholder:text-[#A1A1AA]`}
           />
           <button type="button" onClick={onClose} aria-label="Close search" className="w-10 h-10 flex items-center justify-center"><Icon name="close" /></button>
         </form>
@@ -212,18 +214,18 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
                   {matches.map((p) => (
                     <a key={p.id} href={`#/product/${p.id}`} onClick={onClose} className="group">
-                      <div className="aspect-[4/5] overflow-hidden bg-[#EDF1F6]">
+                      <div className="aspect-[4/5] overflow-hidden bg-[#F0EFED]">
                         <Photo src={productPhotos(p)[0]} alt="" width={300} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
                       </div>
                       <p className="mt-3 text-[13.5px] leading-snug group-hover:text-[var(--st-accent)]">{p.name}</p>
-                      <p className="text-[13px] text-[#5B6B80] flex items-center gap-2">{inr(p.price)}{p.colors.slice(0, 3).map((c) => <span key={c} className="w-2.5 h-2.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: colorHex[c] }} />)}</p>
+                      <p className="text-[13px] text-[#52525B] flex items-center gap-2">{inr(p.price)}{p.colors.slice(0, 3).map((c) => <span key={c} className="w-2.5 h-2.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: colorHex[c] }} />)}</p>
                     </a>
                   ))}
                 </div>
                 <button onClick={submit} className="mt-8 text-[11.5px] uppercase tracking-[0.2em] border-b border-[var(--st-ink)]/40 hover:border-[var(--st-ink)] pb-1">See all results for “{query.trim()}”</button>
               </>
             ) : (
-              <p className="text-[15px] text-[#5B6B80]">No pieces match “{query.trim()}”. Try a category, like <button onClick={() => setQuery('necklaces')} className="border-b border-current">necklaces</button>.</p>
+              <p className="text-[15px] text-[#52525B]">No pieces match “{query.trim()}”. Try a category, like <button onClick={() => setQuery('necklaces')} className="border-b border-current">necklaces</button>.</p>
             )}
           </div>
         )}
@@ -262,12 +264,12 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
   const overlay = variant === 'overlay' && page === 'home' && !scrolled && !megaOpen && !searchOpen;
   // Atelier's header is always midnight, so it uses the light-on-dark controls.
   const onDark = overlay || variant === 'slim';
-  const iconLink = `relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors ${onDark ? 'hover:bg-white/10' : 'hover:bg-[#EDF1F6] hover:text-[var(--st-accent)]'}`;
+  const iconLink = `relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors ${onDark ? 'hover:bg-white/10' : 'hover:bg-[#F0EFED] hover:text-[var(--st-accent)]'}`;
   const navItem = variant === 'centered'
     ? 'px-1 py-2 text-[11.5px] font-medium uppercase tracking-[0.24em] border-b border-transparent hover:border-[var(--st-ink)] transition-colors'
     : theme.layout === 'volt'
       ? 'px-3 py-2 text-[14px] font-bold uppercase tracking-[-0.01em] border-2 border-transparent hover:border-[var(--st-ink)] transition-colors'
-      : `px-4 py-2 rounded-full text-[14.5px] ${theme.layout === 'aster' ? 'font-normal' : 'font-semibold'} tracking-[-0.01em] transition-colors ${overlay ? 'hover:bg-white/10' : 'hover:bg-[#EDF1F6]'}`;
+      : `px-4 py-2 rounded-full text-[14.5px] ${theme.layout === 'aster' ? 'font-normal' : 'font-semibold'} tracking-[-0.01em] transition-colors ${overlay ? 'hover:bg-white/10' : 'hover:bg-[#F0EFED]'}`;
   const navActive = variant === 'centered'
     ? 'border-[var(--st-ink)]'
     : theme.layout === 'volt'
@@ -291,7 +293,7 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
         ? 'px-3 sm:px-6 pt-3 text-[var(--st-ink)]'
         : variant === 'slim'
           ? 'text-white'
-          : theme.layout === 'volt' ? 'border-b-[3px] border-[var(--st-ink)] text-[var(--st-ink)]' : `border-b ${overlay ? 'border-white/10 text-white' : 'border-[#E3E8EF] text-[var(--st-ink)] shadow-[0_10px_30px_-25px_rgba(14,26,43,0.5)]'}`}`}
+          : theme.layout === 'volt' ? 'border-b-[3px] border-[var(--st-ink)] text-[var(--st-ink)]' : `border-b ${overlay ? 'border-white/10 text-white' : 'border-[#E7E5E4] text-[var(--st-ink)] shadow-[0_10px_30px_-25px_rgba(24,24,27,0.5)]'}`}`}
       onMouseLeave={() => setMegaOpen(false)}
     >
       {/* Frosted background on its own layer: a backdrop-filter on <header> would trap the fixed side menu inside it. */}
@@ -340,7 +342,7 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
       ) : variant === 'market' ? (
         <>
           {/* Marketplace: a utility strip, a wide search bar and a coloured category bar */}
-          <div className="hidden md:block border-b border-[#E3E8EF] bg-[var(--st-page)] text-[12.5px] text-[#5B6B80]">
+          <div className="hidden md:block border-b border-[#E7E5E4] bg-[var(--st-page)] text-[12.5px] text-[#52525B]">
             <div className={`${T.shell} h-9 flex items-center justify-between`}>
               <span className="flex items-center gap-2"><Icon name="phone" size={14} /> {storeInfo.phone} · {storeInfo.hours}</span>
               <span className="flex items-center gap-5">
@@ -396,7 +398,7 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
               <a href="#/bag" aria-label={`Bag, ${bagCount} items`} className={iconLink}><Icon name="bag" /><CountBadge count={bagCount} /></a>
             </div>
           </div>
-          <nav aria-label="Main" className="hidden lg:flex justify-center gap-10 h-12 items-center border-t border-[#E3E8EF]">
+          <nav aria-label="Main" className="hidden lg:flex justify-center gap-10 h-12 items-center border-t border-[#E7E5E4]">
             <a href="#/" onMouseEnter={() => setMegaOpen(false)} aria-current={activeNav === 'home' ? 'page' : undefined} className={`${navItem} ${activeNav === 'home' ? navActive : ''}`}>Home</a>
             <button onMouseEnter={() => setMegaOpen(true)} onFocus={() => setMegaOpen(true)} onClick={() => { closeAll(); navigate('#/shop'); }} aria-expanded={megaOpen} className={`${navItem} ${page === 'shop' && activeNav !== 'new' ? navActive : ''}`}>Shop</button>
             {NAV_LINKS.filter((link) => link.page !== 'home').map((link) => (
@@ -429,7 +431,7 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
             ))}
           </nav>
 
-          <div className={`flex items-center gap-0.5 sm:gap-1 ${variant === 'overlay' ? `lg:pl-8 lg:border-l ${overlay ? 'lg:border-white/20' : 'lg:border-[#E3E8EF]'}` : ''}`}>
+          <div className={`flex items-center gap-0.5 sm:gap-1 ${variant === 'overlay' ? `lg:pl-8 lg:border-l ${overlay ? 'lg:border-white/20' : 'lg:border-[#E7E5E4]'}` : ''}`}>
             <button onClick={() => { setSearchOpen(!searchOpen); setMegaOpen(false); }} aria-label="Search" aria-expanded={searchOpen} className={iconLink}><Icon name="search" /></button>
             <AccountMenu overlay={overlay} />
             <a href="#/wishlist" aria-label={`Wishlist, ${wishlist.length} items`} className={iconLink}>
@@ -448,7 +450,7 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
 
       {/* Mega menu */}
       {megaOpen && !searchOpen && (
-        <div className="hidden lg:block absolute inset-x-0 top-full bg-white border-b border-[#E3E8EF] shadow-[0_30px_60px_-30px_rgba(14,26,43,0.25)] drop">
+        <div className="hidden lg:block absolute inset-x-0 top-full bg-white border-b border-[#E7E5E4] shadow-[0_30px_60px_-30px_rgba(24,24,27,0.25)] drop">
           <div className={`${T.shell} py-12 grid grid-cols-[1fr_340px] gap-16`}>
             <div className="grid grid-cols-4 gap-x-10 gap-y-9">
               {categories.map((c) => (
@@ -456,7 +458,7 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
                   <a href={shopHref({ cat: c.slug })} onClick={closeAll} className={`${T.display} text-[19px] leading-none hover:text-[var(--st-accent)] transition-colors`}>{c.name}</a>
                   <ul className="mt-3.5 space-y-2">
                     {subCategories.filter((sc) => sc.status === 'Active' && sc.parentCategory === c.name && products.some((p) => p.subCategory === sc.name)).map((sc) => (
-                      <li key={sc.id}><a href={shopHref({ cat: c.slug, sub: sc.name })} onClick={closeAll} className="text-[13.5px] text-[#5B6B80] hover:text-[var(--st-ink)]">{sc.name}</a></li>
+                      <li key={sc.id}><a href={shopHref({ cat: c.slug, sub: sc.name })} onClick={closeAll} className="text-[13.5px] text-[#52525B] hover:text-[var(--st-ink)]">{sc.name}</a></li>
                     ))}
                   </ul>
                 </div>
@@ -483,7 +485,7 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
         <div className="lg:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menu">
           <button className="absolute inset-0 bg-[var(--st-deep)]/50 backdrop-blur-sm fade" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
           <nav className="drawer-right absolute right-0 top-0 h-[100dvh] w-[86%] max-w-[360px] bg-white text-[var(--st-ink)] flex flex-col shadow-[0_0_60px_rgba(0,0,0,0.25)]" aria-label="Mobile">
-            <div className="shrink-0 flex items-center justify-between px-5 h-[72px] border-b border-[#E3E8EF]">
+            <div className="shrink-0 flex items-center justify-between px-5 h-[72px] border-b border-[#E7E5E4]">
               <Logo />
               <button onClick={() => setMenuOpen(false)} aria-label="Close menu" className="w-10 h-10 rounded-full bg-[var(--st-page)] flex items-center justify-center"><Icon name="close" size={18} /></button>
             </div>
@@ -496,7 +498,7 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
                   return (
                     <a key={link.page} href={link.href} onClick={closeAll} aria-current={active ? 'page' : undefined} style={{ animationDelay: `${80 + i * 45}ms` }} className={row}>
                       {link.label}
-                      <span className={active ? 'text-white/70' : 'text-[#A9B4C2]'}><Icon name="arrow" size={16} /></span>
+                      <span className={active ? 'text-white/70' : 'text-[#A1A1AA]'}><Icon name="arrow" size={16} /></span>
                     </a>
                   );
                 }
@@ -505,21 +507,21 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
                   <div key="shop" className="rise" style={{ animationDelay: `${80 + i * 45}ms` }}>
                     <button onClick={() => setShopOpen(!shopOpen)} aria-expanded={shopOpen} className={row.replace('rise ', '')}>
                       Shop
-                      <span className={`transition-transform duration-300 ${shopOpen ? 'rotate-180' : ''} ${active ? 'text-white/70' : 'text-[#6F7E92]'}`}><Icon name="chevron" size={18} stroke={2} /></span>
+                      <span className={`transition-transform duration-300 ${shopOpen ? 'rotate-180' : ''} ${active ? 'text-white/70' : 'text-[#71717A]'}`}><Icon name="chevron" size={18} stroke={2} /></span>
                     </button>
                     <div className={`grid transition-[grid-template-rows] duration-400 ease-out ${shopOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                       <div className="overflow-hidden">
-                        <div className="mt-1.5 mb-2 ml-3 pl-3 border-l-2 border-[#E3E8EF] space-y-0.5">
+                        <div className="mt-1.5 mb-2 ml-3 pl-3 border-l-2 border-[#E7E5E4] space-y-0.5">
                           <a href="#/shop" onClick={closeAll} className="flex items-center gap-3 px-2 py-2 rounded-[14px] hover:bg-[var(--st-page)]">
                             <span className="w-10 h-10 rounded-[12px] bg-gradient-to-br from-[var(--st-accent)] to-[var(--st-ink)] text-white flex items-center justify-center"><Icon name="bag" size={17} /></span>
                             <span className="flex-1 text-[14.5px] font-semibold">All products</span>
-                            <span className="text-[12px] font-semibold text-[#8A97A8]">{products.length}</span>
+                            <span className="text-[12px] font-semibold text-[#8B8B94]">{products.length}</span>
                           </a>
                           {categories.map((c) => (
                             <a key={c.id} href={shopHref({ cat: c.slug })} onClick={closeAll} className="flex items-center gap-3 px-2 py-2 rounded-[14px] hover:bg-[var(--st-page)]">
-                              <Photo src={c.image} alt="" width={120} className="w-10 h-10 rounded-[12px] object-cover bg-[#EDF1F6]" />
+                              <Photo src={c.image} alt="" width={120} className="w-10 h-10 rounded-[12px] object-cover bg-[#F0EFED]" />
                               <span className="flex-1 text-[14.5px] font-semibold">{c.name}</span>
-                              <span className="text-[12px] font-semibold text-[#8A97A8]">{products.filter((p) => p.category === c.name).length}</span>
+                              <span className="text-[12px] font-semibold text-[#8B8B94]">{products.filter((p) => p.category === c.name).length}</span>
                             </a>
                           ))}
                         </div>
@@ -531,22 +533,22 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
             </div>
 
             {/* Account: sign in / create account, or who you are */}
-            <div className="shrink-0 border-t border-[#E3E8EF] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[var(--st-page)]">
+            <div className="shrink-0 border-t border-[#E7E5E4] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[var(--st-page)]">
               {account ? (
                 <>
-                  <a href="#/account" onClick={closeAll} className="flex items-center gap-3 p-2.5 rounded-[18px] bg-white border border-[#E3E8EF]">
+                  <a href="#/account" onClick={closeAll} className="flex items-center gap-3 p-2.5 rounded-[18px] bg-white border border-[#E7E5E4]">
                     <span className="relative w-11 h-11 rounded-full bg-gradient-to-br from-[var(--st-accent)] to-[var(--st-accent-2)] text-white text-[14px] font-extrabold flex items-center justify-center">
                       {account.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
                       <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#22C55E] ring-2 ring-white" />
                     </span>
                     <span className="flex-1 min-w-0">
                       <span className="block text-[15px] font-bold truncate">{account.name}</span>
-                      <span className="block text-[12.5px] text-[#6F7E92] truncate">{account.email}</span>
+                      <span className="block text-[12.5px] text-[#71717A] truncate">{account.email}</span>
                     </span>
-                    <span className="text-[#A9B4C2]"><Icon name="arrow" size={16} /></span>
+                    <span className="text-[#A1A1AA]"><Icon name="arrow" size={16} /></span>
                   </a>
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <a href="#/orders" onClick={closeAll} className="h-11 rounded-full bg-white border border-[#E3E8EF] flex items-center justify-center gap-2 text-[14px] font-semibold"><Icon name="box" size={16} /> My orders</a>
+                    <a href="#/orders" onClick={closeAll} className="h-11 rounded-full bg-white border border-[#E7E5E4] flex items-center justify-center gap-2 text-[14px] font-semibold"><Icon name="box" size={16} /> My orders</a>
                     <button
                       onClick={() => { closeAll(); sessionStore.set(''); showToast('You’ve been signed out', null); navigate('#/', { replace: true }); }}
                       className="h-11 rounded-full bg-[#FDECEC] text-[#D23B3B] flex items-center justify-center gap-2 text-[14px] font-semibold"
@@ -557,9 +559,9 @@ function SiteHeader({ page, params }: { page: string; params: URLSearchParams })
                 </>
               ) : (
                 <>
-                  <p className="px-1 mb-3 text-[13px] text-[#5B6B80]">Track orders and check out faster.</p>
+                  <p className="px-1 mb-3 text-[13px] text-[#52525B]">Track orders and check out faster.</p>
                   <div className="grid grid-cols-2 gap-2">
-                    <button onClick={() => { closeAll(); openAuth('signin'); }} className="h-12 rounded-full bg-white border border-[#CFD8E3] text-[14.5px] font-bold hover:border-[var(--st-ink)] transition-colors">Sign in</button>
+                    <button onClick={() => { closeAll(); openAuth('signin'); }} className="h-12 rounded-full bg-white border border-[#D6D3D1] text-[14.5px] font-bold hover:border-[var(--st-ink)] transition-colors">Sign in</button>
                     <button onClick={() => { closeAll(); openAuth('signup'); }} className="h-12 rounded-full bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white text-[14.5px] font-bold shadow-[0_12px_26px_-12px_color-mix(in_srgb,var(--st-accent)_80%,transparent)]">Sign up</button>
                   </div>
                 </>
@@ -608,7 +610,7 @@ function AccountMenu({ overlay }: { overlay: boolean }) {
         onClick={() => openAuth('signin')}
         aria-label="Sign in or create an account"
         title="Sign in or create an account"
-        className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors ${overlay ? 'hover:bg-white/10' : 'hover:bg-[#EDF1F6] hover:text-[var(--st-accent)]'}`}
+        className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors ${overlay ? 'hover:bg-white/10' : 'hover:bg-[#F0EFED] hover:text-[var(--st-accent)]'}`}
       >
         <Icon name="user" />
       </button>
@@ -636,21 +638,21 @@ function AccountMenu({ overlay }: { overlay: boolean }) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Account menu for ${account.name}`}
-        className={`flex items-center gap-2.5 h-9 sm:h-10 pl-0.5 sm:pl-1 pr-0.5 sm:pr-3.5 rounded-full border transition-all ${overlay ? 'border-white/20 bg-white/10 hover:bg-white/15' : 'border-[#E3E8EF] bg-white hover:border-[var(--st-accent)]/40 hover:shadow-[0_8px_20px_-12px_color-mix(in_srgb,var(--st-accent)_60%,transparent)]'}`}
+        className={`flex items-center gap-2.5 h-9 sm:h-10 pl-0.5 sm:pl-1 pr-0.5 sm:pr-3.5 rounded-full border transition-all ${overlay ? 'border-white/20 bg-white/10 hover:bg-white/15' : 'border-[#E7E5E4] bg-white hover:border-[var(--st-accent)]/40 hover:shadow-[0_8px_20px_-12px_color-mix(in_srgb,var(--st-accent)_60%,transparent)]'}`}
       >
         <span className="relative w-8 h-8 rounded-full bg-gradient-to-br from-[var(--st-accent)] to-[var(--st-accent-2)] text-white text-[12px] font-extrabold flex items-center justify-center">
           {initials}
           <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#22C55E] ring-2 ring-white" />
         </span>
         <span className="hidden sm:block text-left leading-none">
-          <span className={`block text-[10.5px] font-semibold ${overlay ? 'text-white/60' : 'text-[#8A97A8]'}`}>Hello,</span>
+          <span className={`block text-[10.5px] font-semibold ${overlay ? 'text-white/60' : 'text-[#8B8B94]'}`}>Hello,</span>
           <span className="block text-[13.5px] font-bold mt-0.5 max-w-[90px] truncate">{first}</span>
         </span>
         <span className={`hidden sm:block transition-transform duration-300 ${open ? 'rotate-180' : ''}`}><Icon name="chevron" size={14} stroke={2} /></span>
       </button>
 
       {open && (
-        <div role="menu" className="drop absolute left-3 right-3 top-full mt-2 sm:left-auto sm:right-0 sm:mt-3 sm:w-[360px] max-h-[calc(100vh-130px)] overflow-y-auto rounded-[26px] bg-white text-[var(--st-ink)] ring-1 ring-[var(--st-ink)]/[0.08] shadow-[0_40px_80px_-30px_rgba(14,26,43,0.55)] overflow-hidden">
+        <div role="menu" className="drop absolute left-3 right-3 top-full mt-2 sm:left-auto sm:right-0 sm:mt-3 sm:w-[360px] max-h-[calc(100vh-130px)] overflow-y-auto rounded-[26px] bg-white text-[var(--st-ink)] ring-1 ring-[var(--st-ink)]/[0.08] shadow-[0_40px_80px_-30px_rgba(24,24,27,0.55)] overflow-hidden">
           {/* Identity */}
           <div className="on-dark relative overflow-hidden bg-gradient-to-br from-[var(--st-ink)] via-[var(--st-ink-2)] to-[var(--st-deep)] text-white p-5">
             <span aria-hidden="true" className="pointer-events-none absolute -top-16 -right-10 w-48 h-48 rounded-full bg-[var(--st-accent)]/40 blur-[60px]" />
@@ -672,15 +674,15 @@ function AccountMenu({ overlay }: { overlay: boolean }) {
           </div>
 
           {/* Live tracking */}
-          <div className="p-4 border-b border-[#E3E8EF]">
-            <p className="px-1 text-[11.5px] uppercase tracking-[0.14em] font-bold text-[#8A97A8] mb-3">Track your order</p>
+          <div className="p-4 border-b border-[#E7E5E4]">
+            <p className="px-1 text-[11.5px] uppercase tracking-[0.14em] font-bold text-[#8B8B94] mb-3">Track your order</p>
             {tracking ? (
-              <a href={`#/order/${tracking.id}`} onClick={go} className="block p-3.5 rounded-[18px] bg-[var(--st-page)] hover:bg-[#EDF1F6] transition-colors">
+              <a href={`#/order/${tracking.id}`} onClick={go} className="block p-3.5 rounded-[18px] bg-[var(--st-page)] hover:bg-[#F0EFED] transition-colors">
                 <div className="flex items-center gap-3">
                   <Photo src={tracking.items[0]?.image ?? ''} alt="" width={120} className="w-11 h-11 rounded-[12px] object-cover" />
                   <div className="flex-1 min-w-0">
                     <p className="text-[13.5px] font-bold">{tracking.orderNumber}</p>
-                    <p className="text-[12px] text-[#6F7E92] truncate">{tracking.items[0]?.name}{tracking.items.length > 1 ? ` +${tracking.items.length - 1} more` : ''}</p>
+                    <p className="text-[12px] text-[#71717A] truncate">{tracking.items[0]?.name}{tracking.items.length > 1 ? ` +${tracking.items.length - 1} more` : ''}</p>
                   </div>
                   <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--st-accent)]/10 text-[var(--st-accent)] whitespace-nowrap">{TRACK_LABELS[Math.max(0, reached)]}</span>
                 </div>
@@ -688,15 +690,15 @@ function AccountMenu({ overlay }: { overlay: boolean }) {
                   {TRACK_LABELS.map((label, i) => (
                     <div key={label}>
                       <div className={`h-1.5 rounded-full ${i <= reached ? 'bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)]' : 'bg-[#DCE3EC]'}`} />
-                      <p className={`mt-1.5 text-[10.5px] font-semibold ${i <= reached ? 'text-[var(--st-ink)]' : 'text-[#A9B4C2]'}`}>{label}</p>
+                      <p className={`mt-1.5 text-[10.5px] font-semibold ${i <= reached ? 'text-[var(--st-ink)]' : 'text-[#A1A1AA]'}`}>{label}</p>
                     </div>
                   ))}
                 </div>
-                {tracking.shipment?.awb && tracking.shipment.status !== 'Cancelled' && <p className="mt-2 text-[11.5px] text-[#6F7E92]">{tracking.shipment.courier} · AWB {tracking.shipment.awb}</p>}
+                {tracking.shipment?.awb && tracking.shipment.status !== 'Cancelled' && <p className="mt-2 text-[11.5px] text-[#71717A]">{tracking.shipment.courier} · AWB {tracking.shipment.awb}</p>}
               </a>
             ) : (
               <div className="p-4 rounded-[18px] bg-[var(--st-page)] text-center">
-                <p className="text-[13px] text-[#5B6B80]">No orders on the way right now.</p>
+                <p className="text-[13px] text-[#52525B]">No orders on the way right now.</p>
                 <a href="#/shop" onClick={go} className="mt-1.5 inline-block text-[13px] font-bold text-[var(--st-accent)] hover:underline">Start shopping →</a>
               </div>
             )}
@@ -711,9 +713,9 @@ function AccountMenu({ overlay }: { overlay: boolean }) {
               ['chat', 'Contact us', '#/contact'],
             ].map(([icon, label, href]) => (
               <a key={href} role="menuitem" href={href} onClick={go} className="flex items-center gap-3.5 px-3 py-2.5 rounded-[14px] hover:bg-[var(--st-page)] transition-colors group">
-                <span className="w-9 h-9 rounded-[12px] bg-[#EDF1F6] text-[var(--st-ink)] group-hover:bg-[var(--st-accent)] group-hover:text-white flex items-center justify-center transition-colors"><Icon name={icon} size={16} /></span>
+                <span className="w-9 h-9 rounded-[12px] bg-[#F0EFED] text-[var(--st-ink)] group-hover:bg-[var(--st-accent)] group-hover:text-white flex items-center justify-center transition-colors"><Icon name={icon} size={16} /></span>
                 <span className="flex-1 text-[14.5px] font-semibold">{label}</span>
-                <span className="text-[#A9B4C2] group-hover:text-[var(--st-accent)] transition-transform group-hover:translate-x-0.5"><Icon name="arrow" size={15} /></span>
+                <span className="text-[#A1A1AA] group-hover:text-[var(--st-accent)] transition-transform group-hover:translate-x-0.5"><Icon name="arrow" size={15} /></span>
               </a>
             ))}
             <button role="menuitem" onClick={signOut} className="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-[14px] hover:bg-[#FDECEC] transition-colors text-left">
@@ -750,7 +752,7 @@ function SocialLinks({ social, whatsapp }: { social: Record<string, string>; wha
   return (
     <div className="mt-6 flex flex-wrap gap-2">
       {links.map(([key, url]) => (
-        <a key={key} href={url} target="_blank" rel="noopener noreferrer" aria-label={labels[key]} title={labels[key]} className="w-10 h-10 rounded-full bg-white/[0.08] border border-white/10 text-[#C9D2DD] flex items-center justify-center hover:bg-[var(--st-accent)] hover:text-white hover:border-transparent transition-colors">
+        <a key={key} href={url} target="_blank" rel="noopener noreferrer" aria-label={labels[key]} title={labels[key]} className="w-10 h-10 rounded-full bg-white/[0.08] border border-white/10 text-[#D4D4D8] flex items-center justify-center hover:bg-[var(--st-accent)] hover:text-white hover:border-transparent transition-colors">
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{SOCIAL_ICONS[key]}</svg>
         </a>
       ))}
@@ -762,7 +764,7 @@ function SiteFooter() {
   const storeInfo = useStoreDetails();
   const { categories } = useCatalog();
   const heading = 'text-[11.5px] uppercase tracking-[0.2em] font-bold text-[var(--st-accent-light)] mb-5';
-  const link = 'block py-1.5 text-[14px] text-[#C9D2DD] hover:text-white transition-colors';
+  const link = 'block py-1.5 text-[14px] text-[#D4D4D8] hover:text-white transition-colors';
   return (
     <footer className="on-dark relative overflow-hidden bg-[var(--st-deep)] text-[var(--st-page)] mt-12 sm:mt-16">
       <span aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[400px] rounded-full bg-[var(--st-accent)]/20 blur-[120px]" />
@@ -771,8 +773,8 @@ function SiteFooter() {
           <div className="col-span-2 lg:col-span-1">
             <Logo light />
             {storeInfo.tagline && <p className={`${T.display} text-[26px] leading-snug mt-8 max-w-sm text-white`}>{storeInfo.tagline.replace(/\.$/, '')}.</p>}
-            {storeInfo.footerAbout && <p className="mt-4 text-[14px] leading-relaxed text-[#9AA7B8] max-w-sm whitespace-pre-line">{storeInfo.footerAbout}</p>}
-            <ul className="mt-6 space-y-2.5 text-[13.5px] text-[#C9D2DD] max-w-sm">
+            {storeInfo.footerAbout && <p className="mt-4 text-[14px] leading-relaxed text-[#A1A1AA] max-w-sm whitespace-pre-line">{storeInfo.footerAbout}</p>}
+            <ul className="mt-6 space-y-2.5 text-[13.5px] text-[#D4D4D8] max-w-sm">
               {storeInfo.address && <li className="flex gap-2.5"><span className="mt-0.5 shrink-0 text-[var(--st-accent-light)]"><Icon name="pin" size={16} /></span><span className="leading-relaxed whitespace-pre-line">{storeInfo.address}</span></li>}
               {storeInfo.phone && <li><a href={`tel:${storeInfo.phone.replace(/[^\d+]/g, '')}`} className="flex gap-2.5 hover:text-white"><span className="shrink-0 text-[var(--st-accent-light)]"><Icon name="phone" size={16} /></span>{storeInfo.phone}</a></li>}
               {storeInfo.email && <li><a href={`mailto:${storeInfo.email}`} className="flex gap-2.5 hover:text-white break-all"><span className="shrink-0 text-[var(--st-accent-light)]"><Icon name="mail" size={16} /></span>{storeInfo.email}</a></li>}
@@ -791,14 +793,17 @@ function SiteFooter() {
             <a href="#/contact" className={link}>Contact us</a>
             <a href="#/wishlist" className={link}>Wishlist</a>
           </nav>
+
           <nav aria-label="Company">
             <p className={heading}>Company</p>
             <a href="#/about" className={link}>Our story</a>
+            <a href="#/reviews" className={link}>Customer reviews</a>
             <a href="#/deals" className={link}>Private offers</a>
+            {POLICY_PAGES.filter((p) => storeInfo.policies[p.key].some((x) => x.trim())).map((p) => <a key={p.key} href={`#/${p.route}`} className={link}>{p.title}</a>)}
             <a href="/adminpanel" className={link}>Admin panel ↗</a>
           </nav>
         </div>
-        <div className="mt-10 pt-5 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-3 text-[12px] text-[#6F7E92]">
+        <div className="mt-10 pt-5 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-3 text-[12px] text-[#71717A]">
           <p>© {YEAR} {storeInfo.name}.{storeInfo.footerNote && ` ${storeInfo.footerNote}`}</p>
           <p>Designed and Powered by <a href="https://www.rakvih.in" target="_blank" rel="noopener noreferrer" className="font-bold text-[#FACC15] hover:text-[#FDE047] hover:underline underline-offset-2">Rakvih</a></p>
         </div>
@@ -821,7 +826,7 @@ function Toast() {
   return (
     <div aria-live="polite" className="fixed z-50 inset-x-4 bottom-6 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[440px] pointer-events-none">
       {toast && (
-        <div key={toast.id} className="rise pointer-events-auto flex items-center gap-4 pl-6 pr-2 py-2 rounded-full bg-[var(--st-ink)] text-white shadow-[0_20px_50px_-15px_rgba(14,26,43,0.6)] ring-1 ring-white/10">
+        <div key={toast.id} className="rise pointer-events-auto flex items-center gap-4 pl-6 pr-2 py-2 rounded-full bg-[var(--st-ink)] text-white shadow-[0_20px_50px_-15px_rgba(24,24,27,0.6)] ring-1 ring-white/10">
           <span className="flex-1 min-w-0 text-[13.5px] leading-snug py-1.5">{toast.message}</span>
           {toast.action && (
             <a href={toast.action.href} onClick={() => toastStore.set(null)} className="flex-shrink-0 px-4 py-2.5 rounded-full text-[12.5px] font-semibold bg-[var(--st-accent)] hover:bg-[var(--st-accent-2)] transition-colors">{toast.action.label}</a>
@@ -915,6 +920,18 @@ export default function JewelleryStoreWebsite() {
       title = 'Contact';
       content = <ContactPage />;
       break;
+    case 'reviews':
+      title = 'Customer Reviews';
+      content = <SiteReviewsPage />;
+      break;
+    case 'returns':
+    case 'privacy':
+    case 'terms': {
+      const kind = POLICY_PAGES.find((p) => p.route === page)!.key;
+      title = POLICY_PAGES.find((p) => p.key === kind)!.title;
+      content = <PolicyPage kind={kind} />;
+      break;
+    }
     default:
       title = 'Not found';
       content = <NotFoundPage />;

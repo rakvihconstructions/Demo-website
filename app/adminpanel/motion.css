@@ -1,0 +1,217 @@
+/*
+ * RakvihStore admin: brand tokens and motion.
+ * Charcoal + coral. Everything here is scoped to .rk-admin so the storefront is untouched.
+ */
+.rk-admin {
+  --rk-ink: #18181b;
+  --rk-coral: #ff6b4a;
+  --rk-coral-2: #ff9466;
+  --rk-coral-dark: #e8502e;
+  --rk-coral-soft: #fff0eb;
+  --rk-line: #e7e5e4;
+  --rk-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes rk-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rk-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rk-pop {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rk-drift {
+  to { transform: translate(6vmax, 4vmax) scale(1.12); }
+}
+@keyframes rk-sweep {
+  0% { left: -60%; }
+  50%, 100% { left: 130%; }
+}
+@keyframes rk-glow {
+  50% { box-shadow: 0 10px 30px -8px rgba(255, 107, 74, .65); }
+}
+
+.rk-rise { animation: rk-rise .7s var(--rk-ease) both; }
+
+/* ---------- Screen change: header, then sections, then grid items ---------- */
+.rk-view > * { animation: rk-rise .55s var(--rk-ease) both; }
+.rk-view > *:nth-child(2) { animation-delay: .06s; }
+.rk-view > *:nth-child(3) { animation-delay: .12s; }
+.rk-view > *:nth-child(4) { animation-delay: .18s; }
+.rk-view > *:nth-child(5) { animation-delay: .24s; }
+.rk-view > *:nth-child(n+6) { animation-delay: .3s; }
+
+.rk-view .grid > * { animation: rk-rise .5s var(--rk-ease) both; }
+.rk-view .grid > *:nth-child(2) { animation-delay: .05s; }
+.rk-view .grid > *:nth-child(3) { animation-delay: .1s; }
+.rk-view .grid > *:nth-child(4) { animation-delay: .15s; }
+.rk-view .grid > *:nth-child(5) { animation-delay: .2s; }
+.rk-view .grid > *:nth-child(n+6) { animation-delay: .25s; }
+
+/* ---------- Cards: lift on hover ---------- */
+.rk-admin main .grid > [class*="rounded-["] {
+  transition: transform .3s var(--rk-ease), box-shadow .3s var(--rk-ease), border-color .3s;
+}
+.rk-admin main .grid > [class*="rounded-["]:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -22px rgba(24, 24, 27, .35);
+  border-color: #ffcdbe;
+}
+
+/* Icon tiles inside cards get a little bounce when their card is hovered */
+.rk-admin main .grid > [class*="rounded-["] svg { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.rk-admin main .grid > [class*="rounded-["]:hover svg:not([role="img"]) { transform: scale(1.12) rotate(-6deg); }
+
+/* ---------- Sidebar ---------- */
+.rk-admin aside nav button,
+.rk-admin aside button {
+  transition: background-color .25s, color .25s, transform .25s var(--rk-ease), box-shadow .25s;
+}
+.rk-admin aside button:hover { transform: translateX(3px); }
+.rk-admin aside button[class*="from-[#FF6B4A]"] { animation: rk-glow 3.2s ease-in-out infinite; }
+
+/* ---------- Primary (coral gradient) buttons: lift + light sweep ---------- */
+.rk-admin button[class*="from-[#FF6B4A]"],
+.rk-admin a[class*="from-[#FF6B4A]"] {
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s var(--rk-ease), box-shadow .2s, filter .2s;
+}
+.rk-admin button[class*="from-[#FF6B4A]"]::after,
+.rk-admin a[class*="from-[#FF6B4A]"]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .4), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+.rk-admin button[class*="from-[#FF6B4A]"]:hover::after,
+.rk-admin a[class*="from-[#FF6B4A]"]:hover::after { animation: rk-sweep .9s ease-out; }
+.rk-admin button[class*="from-[#FF6B4A]"]:hover:not(:disabled),
+.rk-admin a[class*="from-[#FF6B4A]"]:hover { transform: translateY(-1px); }
+.rk-admin button[class*="from-[#FF6B4A]"]:active:not(:disabled) { transform: scale(.98); }
+
+/* Aside buttons keep their own hover (no sweep on the active nav pill) */
+.rk-admin aside button[class*="from-[#FF6B4A]"]::after { display: none; }
+
+/* ---------- Tables ---------- */
+.rk-admin tbody tr { transition: background-color .2s; }
+.rk-admin tbody tr:hover { background-color: #fff8f5; }
+
+/* ---------- Form fields ---------- */
+.rk-admin input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.rk-admin select,
+.rk-admin textarea {
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+.rk-admin input:not([type="checkbox"]):not([type="radio"]):focus,
+.rk-admin select:focus,
+.rk-admin textarea:focus {
+  box-shadow: 0 0 0 4px rgba(255, 107, 74, .14);
+}
+.rk-admin input[type="checkbox"],
+.rk-admin input[type="radio"] { accent-color: var(--rk-coral); }
+
+/* ---------- Dialogs: backdrop fades, panel pops ---------- */
+.rk-admin [class*="fixed"][class*="inset-0"] { animation: rk-fade .2s ease-out both; }
+.rk-admin [class*="fixed"][class*="inset-0"] > div { animation: rk-pop .3s var(--rk-ease) both; }
+
+/* ---------- Login: soft moving coral light behind the card ---------- */
+.rk-login { position: relative; overflow: hidden; }
+.rk-login::before,
+.rk-login::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+.rk-login::before {
+  width: 42vmax;
+  height: 42vmax;
+  left: -14vmax;
+  top: -16vmax;
+  background: radial-gradient(circle, rgba(255, 107, 74, .35), transparent 65%);
+  animation: rk-drift 16s ease-in-out infinite alternate;
+}
+.rk-login::after {
+  width: 36vmax;
+  height: 36vmax;
+  right: -12vmax;
+  bottom: -14vmax;
+  background: radial-gradient(circle, rgba(24, 24, 27, .18), transparent 65%);
+  animation: rk-drift 20s ease-in-out infinite alternate-reverse;
+}
+.rk-login img[src*="rakvih-store-logo"] { animation: rk-pop .7s var(--rk-ease) both; }
+
+
+/* ---------- Login: brand panel ---------- */
+@keyframes rk-float { 50% { transform: translateY(-10px); } }
+@keyframes rk-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes rk-shake {
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes rk-turn { to { transform: rotate(360deg); } }
+@keyframes rk-orb-move { to { transform: translate(8%, 10%) scale(1.15); } }
+
+.rk-brand-panel .rk-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+}
+.rk-brand-panel .rk-orb-a {
+  width: 520px; height: 520px; right: -180px; top: -160px;
+  background: radial-gradient(circle, rgba(255, 107, 74, .55), transparent 65%);
+  animation: rk-orb-move 14s ease-in-out infinite alternate;
+}
+.rk-brand-panel .rk-orb-b {
+  width: 420px; height: 420px; left: -160px; bottom: -140px;
+  background: radial-gradient(circle, rgba(255, 148, 102, .32), transparent 65%);
+  animation: rk-orb-move 18s ease-in-out infinite alternate-reverse;
+}
+.rk-brand-panel .rk-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse at 30% 40%, #000 15%, transparent 70%);
+}
+.rk-float { animation: rk-rise .8s var(--rk-ease) .5s both, rk-float 6s ease-in-out 1.3s infinite; }
+.rk-float-late { animation: rk-rise .8s var(--rk-ease) .75s both, rk-float 7s ease-in-out 1.6s infinite; }
+.rk-bar { transform-origin: bottom; animation: rk-grow .6s var(--rk-ease) both; }
+.rk-shake { animation: rk-shake .45s ease-in-out; }
+.rk-spinner {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff;
+  animation: rk-turn .7s linear infinite;
+}
+/* The login inputs draw their own focus ring on the field wrapper */
+.rk-admin .rk-login input:focus { box-shadow: none; }
+
+/* Scrollbars in the coral family */
+.rk-admin ::-webkit-scrollbar { width: 10px; height: 10px; }
+.rk-admin ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+.rk-admin ::-webkit-scrollbar-thumb:hover { background: #ffb39e; background-clip: content-box; }
+
+/* People who turn motion off get none of it */
+@media (prefers-reduced-motion: reduce) {
+  .rk-admin *,
+  .rk-admin *::before,
+  .rk-admin *::after,
+  .rk-login::before,
+  .rk-login::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

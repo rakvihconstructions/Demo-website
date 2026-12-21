@@ -5,9 +5,9 @@ export const metadata: Metadata = {
   title: 'RakvihStore | E-Commerce Platform',
   description: 'Hand-finished necklaces, earrings, rings and bracelets, chosen with care for every occasion.',
   icons: {
-    icon: '/store-favicon.png',
-    shortcut: '/store-favicon.png',
-    apple: '/store-favicon.png',
+    icon: '/rakvih-store-mark.svg',
+    shortcut: '/rakvih-store-mark.svg',
+    apple: '/rakvih-store-mark.svg',
   },
 };
 

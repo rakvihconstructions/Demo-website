@@ -94,11 +94,11 @@ export function RazorpayCheckout({ amount, gateway, prefill, onSuccess, onDismis
       <div className="w-full max-w-md rounded-[24px] bg-white p-7 shadow-2xl text-center">
         <span className="mx-auto w-14 h-14 rounded-2xl bg-[var(--st-accent-soft)] text-[var(--st-accent)] flex items-center justify-center"><Icon name="lock" size={24} /></span>
         <h2 className="mt-4 text-xl font-extrabold text-[var(--st-ink)]">Secure Razorpay checkout</h2>
-        <p className="mt-2 text-sm text-[#6F7E92]">{busy ? 'Connecting securely and preparing your order…' : error || 'Continue in the secure Razorpay window.'}</p>
+        <p className="mt-2 text-sm text-[#71717A]">{busy ? 'Connecting securely and preparing your order…' : error || 'Continue in the secure Razorpay window.'}</p>
         <p className="mt-4 text-lg font-bold text-[var(--st-ink)]">{inr(amount)}</p>
         {error && <button type="button" onClick={() => { setError(''); setAttempt((n) => n + 1); }} className="mt-5 w-full h-11 rounded-full bg-[var(--st-accent)] text-white font-bold">Try again</button>}
         {busy && <span className="mx-auto mt-5 block w-6 h-6 rounded-full border-2 border-[var(--st-accent)] border-t-transparent animate-spin" />}
-        {error && <button type="button" onClick={() => onDismiss(error)} className="mt-3 text-sm font-semibold text-[#6F7E92]">Close</button>}
+        {error && <button type="button" onClick={() => onDismiss(error)} className="mt-3 text-sm font-semibold text-[#71717A]">Close</button>}
       </div>
     </div>
   );
@@ -110,5 +110,5 @@ export function MethodGlyph({ method, size = 18 }: { method: GatewayMethod; size
 }
 
 export function BrandMark({ brand }: { brand: string }) {
-  return <span className="px-2 py-1 rounded-md bg-white border border-[#E3E8EF] text-[10px] font-black text-[#3A4A5F]">{brand}</span>;
+  return <span className="px-2 py-1 rounded-md bg-white border border-[#E7E5E4] text-[10px] font-black text-[#3F3F46]">{brand}</span>;
 }

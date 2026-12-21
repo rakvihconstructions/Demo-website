@@ -260,7 +260,7 @@ function DashboardContent() {
 
   // Admin Users
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([
-    { id: '1', name: 'Vyshnavi V Gowda', email: 'vyshnavi@rakvih.com', role: 'Super Admin', status: 'Active', lastLogin: '2026-08-13 10:30 AM' },
+    { id: '1', name: 'Vijay', email: 'vijay@rakvih.com', role: 'Super Admin', status: 'Active', lastLogin: '2026-08-13 10:30 AM' },
     { id: '2', name: 'Rajesh Kumar', email: 'rajesh.admin@school.edu', role: 'Accounts Admin', status: 'Active', lastLogin: '2026-08-12 04:15 PM' },
     { id: '3', name: 'Priya Sharma', email: 'priya.transport@school.edu', role: 'Transport Admin', status: 'Inactive', lastLogin: '2026-07-28 09:00 AM' },
   ]);
@@ -432,7 +432,7 @@ function DashboardContent() {
       schoolTitle={schoolName}
       subtitle="Administration"
       roleBadge={`Role: ${role.toUpperCase()}`}
-      userName="Vyshnavi V Gowda"
+      userName="Vijay"
       userMeta="Super Administrator"
       userInitials="VG"
       accent={accent}

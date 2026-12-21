@@ -388,16 +388,55 @@ export interface StoreDetails {
   hours: string;
   gstin: string;
   returnPolicy: string;
+  /** The points on the website's Return policy, Privacy policy and Terms & conditions pages. */
+  policies: StorePolicies;
   social: { instagram: string; facebook: string; youtube: string; x: string };
 }
+export interface StorePolicies { returns: string[]; privacy: string[]; terms: string[] }
+export const POLICY_PAGES: { key: keyof StorePolicies; title: string; route: string; intro: string }[] = [
+  { key: 'returns', title: 'Return policy', route: 'returns', intro: 'Everything you need to know about returning or exchanging an order.' },
+  { key: 'privacy', title: 'Privacy policy', route: 'privacy', intro: 'What we collect when you shop with us, and how we look after it.' },
+  { key: 'terms', title: 'Terms & conditions', route: 'terms', intro: 'The terms that apply when you browse and buy from our store.' },
+];
+export const DEFAULT_POLICIES: StorePolicies = {
+  returns: [
+    'Unused jewellery can be returned within 7 days of delivery for a full refund.',
+    'Items must be in their original packaging, with tags, certificate and invoice.',
+    'Earrings and nose pins cannot be returned for hygiene reasons, unless they arrive damaged.',
+    'Personalised or engraved pieces are made for you and cannot be returned.',
+    'We arrange a free pickup from your address once the return is approved.',
+    'Refunds reach your original payment method within 5–7 working days after a quality check.',
+    'Cash on Delivery orders are refunded to your bank account or as store credit.',
+  ],
+  privacy: [
+    'We collect your name, phone, email and address only to process and deliver your orders.',
+    'Payments are handled by our payment partner; we never see or store your full card details.',
+    'We never sell or rent your personal information to anyone.',
+    'Your details are shared only with courier partners, and only what they need to deliver.',
+    'We use cookies to keep your bag and wishlist, and to understand how the store is used.',
+    'You can ask us to update or delete your account details at any time.',
+    'Offer emails are sent only if you subscribe, and every email has an unsubscribe link.',
+  ],
+  terms: [
+    'By placing an order you confirm that the details you give us are correct.',
+    'Prices are in Indian Rupees and include GST unless stated otherwise.',
+    'Product photos are for reference; handcrafted pieces may vary slightly in colour and finish.',
+    'An order is confirmed only after payment succeeds, or when a COD order is verified.',
+    'We may cancel an order if an item is out of stock or a price was listed in error, with a full refund.',
+    'Delivery times are estimates and can change because of courier or weather delays.',
+    'Coupons cannot be combined unless stated, and have no cash value.',
+    'These terms are governed by the laws of India, with courts in Bengaluru having jurisdiction.',
+  ],
+};
 export const DEFAULT_STORE_DETAILS: StoreDetails = {
   ...STORE_INFO,
   footerAbout: 'Thoughtfully selected necklaces, earrings, rings and bracelets, finished with care and made to be treasured.',
   footerNote: 'A demo store: products and prices are samples, and no real payments are processed.',
-  logoUrl: '/store-logo.png',
+  logoUrl: '/rakvih-store-logo.svg',
   showNameWithLogo: false,
   whatsapp: STORE_INFO.phone,
   hours: 'Mon–Sun, 9am–9pm',
+  policies: DEFAULT_POLICIES,
   social: { instagram: 'https://instagram.com/demojewellery', facebook: '', youtube: '', x: '' },
 };
 
@@ -966,8 +1005,8 @@ export const paymentGatewayStore = createStore<PaymentGateway>(
 
 // Storefront themes: the admin's Theme Setup picks one. A theme is a whole design (header, home page,
 // product cards, type and shapes, see store/store-kit.tsx) plus the colours it is painted in.
-export type ThemeLayout = 'signature' | 'marketplace' | 'lifestyle' | 'boutique' | 'volt' | 'aster' | 'atelier' | 'aurora';
-export const THEME_LAYOUTS: ThemeLayout[] = ['signature', 'marketplace', 'lifestyle', 'boutique', 'volt', 'aster', 'atelier', 'aurora'];
+export type ThemeLayout = 'signature' | 'maison' | 'pearl' | 'jade' | 'utsav' | 'marketplace' | 'lifestyle' | 'boutique' | 'volt' | 'aster' | 'atelier' | 'aurora';
+export const THEME_LAYOUTS: ThemeLayout[] = ['signature', 'maison', 'pearl', 'jade', 'utsav', 'marketplace', 'lifestyle', 'boutique', 'volt', 'aster', 'atelier', 'aurora'];
 export interface ThemeColors {
   accent: string; // buttons, links, prices
   accent2: string; // the lighter end of gradients
@@ -996,7 +1035,27 @@ export const BUILT_IN_THEMES: StoreTheme[] = [
   {
     id: 'default', name: 'Default Theme', version: '3.0', layout: 'signature',
     tagline: 'A polished photo hero, bento collections and soft product cards',
-    colors: { accent: '#A47A22', accent2: '#D9B865', accentDark: '#86631A', accentLight: '#E9D29A', accentSoft: '#F3EBDA', accentLine: '#E2D3B0', ink: '#0F2A24', ink2: '#16372F', ink3: '#24493F', deep: '#081A15', page: '#F6F2EA' },
+    colors: { accent: '#FF6B4A', accent2: '#FF9466', accentDark: '#E8502E', accentLight: '#FFB39E', accentSoft: '#FFF0EB', accentLine: '#FFD9CC', ink: '#18181B', ink2: '#232328', ink3: '#3F3F46', deep: '#111113', page: '#F7F7F5' },
+  },
+  {
+    id: 'maison', name: 'Maison Theme', version: '1.0', layout: 'maison',
+    tagline: 'Plum-black luxe with rose gold, arched photos and a spinning seal',
+    colors: { accent: '#B76E79', accent2: '#D9A0A0', accentDark: '#94545E', accentLight: '#EAC6BA', accentSoft: '#F8EEEC', accentLine: '#EBD3CF', ink: '#1E1418', ink2: '#2A1C22', ink3: '#3D2A32', deep: '#140D10', page: '#FBF8F6' },
+  },
+  {
+    id: 'pearl', name: 'Pearl Theme', version: '1.0', layout: 'pearl',
+    tagline: 'Bright product showcase: a spotlight pedestal, tiles and clean type',
+    colors: { accent: '#0A6CFF', accent2: '#5AA2FF', accentDark: '#0055D4', accentLight: '#A9CCFF', accentSoft: '#EEF4FF', accentLine: '#D4E3FF', ink: '#111216', ink2: '#1C1D22', ink3: '#2E3038', deep: '#0A0A0C', page: '#F5F5F7' },
+  },
+  {
+    id: 'jade', name: 'Jade Theme', version: '1.0', layout: 'jade',
+    tagline: 'Emerald and gold: full-screen photo hero and a shop-the-look lookbook',
+    colors: { accent: '#0F5C4A', accent2: '#2F8A6F', accentDark: '#0A4436', accentLight: '#D9BE7C', accentSoft: '#EEF4F0', accentLine: '#D2E3DA', ink: '#0D241E', ink2: '#143329', ink3: '#1F4538', deep: '#071712', page: '#FAF8F3' },
+  },
+  {
+    id: 'utsav', name: 'Utsav Theme', version: '1.0', layout: 'utsav',
+    tagline: 'Festive maroon, marigold and gold with mandalas and jharokha arches',
+    colors: { accent: '#B4233C', accent2: '#E8892B', accentDark: '#8E1A2F', accentLight: '#F2C76E', accentSoft: '#FDF1E6', accentLine: '#F3D9BF', ink: '#3B0D18', ink2: '#4E1422', ink3: '#661D2E', deep: '#2A0810', page: '#FFF9F0' },
   },
   {
     id: 'marketplace', name: 'Theme Marketplace', version: '3.1', layout: 'marketplace',
@@ -1070,11 +1129,14 @@ export function useStoreDetails(): StoreDetails {
   const saved = useStore(storeDetailsStore);
   const social = { ...DEFAULT_STORE_DETAILS.social, ...saved.social };
   // Keep existing demo browser data updated to the RakvihStore branding.
+  const policies = { ...DEFAULT_POLICIES, ...saved.policies };
   return {
     ...DEFAULT_STORE_DETAILS,
     ...saved,
+    policies,
     name: saved.name === 'Aaranya Jewels' || saved.name === 'Demo Jewellery' ? DEFAULT_STORE_DETAILS.name : saved.name,
-    logoUrl: saved.logoUrl || DEFAULT_STORE_DETAILS.logoUrl,
+    // The old raster logo was replaced by the RakvihStore SVG; saved copies of its path follow along.
+    logoUrl: (saved.logoUrl === '/store-logo.png' ? '' : saved.logoUrl) || DEFAULT_STORE_DETAILS.logoUrl,
     showNameWithLogo: saved.logoUrl ? saved.showNameWithLogo : DEFAULT_STORE_DETAILS.showNameWithLogo,
     social: {
       ...social,
@@ -1083,10 +1145,63 @@ export function useStoreDetails(): StoreDetails {
   };
 }
 
+// =============================================================================
+// Reviews: shoppers write them on the website; the admin approves (shows on the
+// site), unpublishes or deletes them under Product Reviews and Site Reviews.
+// =============================================================================
+export type ReviewStatus = 'Pending' | 'Approved';
+export interface ProductReview {
+  id: string;
+  productId: string;
+  name: string;
+  email: string;
+  city: string;
+  rating: number; // 1–5
+  title: string;
+  text: string;
+  status: ReviewStatus;
+  createdAt: string; // ISO
+}
+export interface SiteReview {
+  id: string;
+  name: string;
+  email: string;
+  city: string;
+  rating: number; // 1–5
+  text: string;
+  status: ReviewStatus;
+  createdAt: string; // ISO
+}
+
+const daysAgo = (days: number) => new Date(Date.UTC(2026, 11, 20 - days, 10, 30)).toISOString();
+
+const SEED_PRODUCT_REVIEWS: ProductReview[] = [
+  { id: 'pr-1', productId: 'wireless-nc-headphones-pro', name: 'Aarav M.', email: 'demo.customer01@example.com', city: 'Mumbai', rating: 5, title: 'Beautiful pearls', text: 'The pearl strand feels beautifully made, and the packaging felt like opening a gift. Worth every rupee.', status: 'Approved', createdAt: daysAgo(12) },
+  { id: 'pr-2', productId: 'ultra-slim-smartwatch-7', name: 'Ananya R.', email: 'demo.customer03@example.com', city: 'Kolkata', rating: 5, title: 'Perfect for evenings', text: 'The sapphire drops are beautifully finished and catch the light well. Got many compliments.', status: 'Approved', createdAt: daysAgo(9) },
+  { id: 'pr-3', productId: 'ergonomic-mechanical-keyboard-rgb', name: 'Priya S.', email: 'demo.customer02@example.com', city: 'Chennai', rating: 4, title: 'Lovely ring, runs slightly small', text: 'The pink stone is gorgeous. I would order half a size up next time.', status: 'Approved', createdAt: daysAgo(6) },
+  { id: 'pr-4', productId: 'wireless-nc-headphones-pro', name: 'Kiran P.', email: 'demo.customer04@example.com', city: 'Pune', rating: 4, title: 'Elegant everyday piece', text: 'Light enough to wear all day. The clasp is a little small for my fingers but it holds well.', status: 'Pending', createdAt: daysAgo(2) },
+  { id: 'pr-5', productId: 'ultra-slim-smartwatch-7', name: 'Sneha V.', email: 'demo.customer05@example.com', city: 'Hyderabad', rating: 3, title: 'Pretty but heavier than expected', text: 'They look exactly like the photos. A bit heavy for long evenings.', status: 'Pending', createdAt: daysAgo(1) },
+  { id: 'pr-6', productId: 'ergonomic-mechanical-keyboard-rgb', name: 'Rahul D.', email: 'demo.customer06@example.com', city: 'Delhi', rating: 5, title: 'Gift was a hit', text: 'Bought it for my wife’s birthday. The box and the ring were both lovely.', status: 'Pending', createdAt: daysAgo(0) },
+];
+
+const SEED_SITE_REVIEWS: SiteReview[] = [
+  { id: 'sr-1', name: 'Aarav M.', email: 'demo.customer01@example.com', city: 'Mumbai', rating: 5, text: 'Ordering was simple, delivery was quick, and the packaging felt like opening a gift.', status: 'Approved', createdAt: daysAgo(14) },
+  { id: 'sr-2', name: 'Priya S.', email: 'demo.customer02@example.com', city: 'Chennai', rating: 5, text: 'Customer care answered my sizing question within the hour. A store I trust.', status: 'Approved', createdAt: daysAgo(10) },
+  { id: 'sr-3', name: 'Ananya R.', email: 'demo.customer03@example.com', city: 'Kolkata', rating: 5, text: 'Thoughtful service from start to finish, and returns were genuinely hassle-free.', status: 'Approved', createdAt: daysAgo(7) },
+  { id: 'sr-4', name: 'Meera K.', email: 'demo.customer07@example.com', city: 'Bengaluru', rating: 4, text: 'Lovely website and easy checkout. Would like more ring sizes.', status: 'Pending', createdAt: daysAgo(1) },
+  { id: 'sr-5', name: 'Vikram S.', email: 'demo.customer08@example.com', city: 'Jaipur', rating: 5, text: 'Third order this year. Always on time and beautifully packed.', status: 'Pending', createdAt: daysAgo(0) },
+];
+
+const isReviewList = (v: unknown) => Array.isArray(v) && v.every((r) => typeof r === 'object' && r !== null && typeof (r as { text?: unknown }).text === 'string' && typeof (r as { rating?: unknown }).rating === 'number');
+export const productReviewsStore = createStore<ProductReview[]>(SAMPLE_KEY('productReviews'), SEED_PRODUCT_REVIEWS, isReviewList);
+export const siteReviewsStore = createStore<SiteReview[]>(SAMPLE_KEY('siteReviews'), SEED_SITE_REVIEWS, isReviewList);
+
+export const newReviewId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+
 const SHARED_STORES = [
   productsStore, categoriesStore, subCategoriesStore, subSubCategoriesStore, sizeOptionsStore, colorOptionsStore,
   tagOptionsStore, couponsStore, ordersStore, customersStore, bannersStore, instagramStore, adminAccountStore, shopperAccountsStore, videosStore, paymentGatewayStore,
-  themeSettingsStore, storeDetailsStore,
+  themeSettingsStore, storeDetailsStore, productReviewsStore, siteReviewsStore,
 ];
 
 /** Puts every shared list back to the sample data, for both the admin and the website. */

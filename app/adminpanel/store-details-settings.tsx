@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type ReactNode } from 'react';
-import { storeDetailsStore, useStoreDetails, DEFAULT_STORE_DETAILS, type StoreDetails } from './demo-data';
+import { storeDetailsStore, useStoreDetails, DEFAULT_STORE_DETAILS, DEFAULT_POLICIES, POLICY_PAGES, type StoreDetails, type StorePolicies } from './demo-data';
 
 const MAX_LOGO_FILE = 2 * 1024 * 1024;
 
@@ -45,24 +45,24 @@ function problemsIn(d: StoreDetails) {
   return problems;
 }
 
-const input = 'w-full px-4 py-3 bg-[#F3F6FA] border border-[#E3E8EF] rounded-xl text-[14px] font-semibold text-[#0E1A2B] outline-none focus:bg-white focus:border-[#2F6BFF] focus:ring-4 focus:ring-[#2F6BFF]/10 transition-all';
-const label = 'block text-[11.5px] font-extrabold uppercase tracking-wider text-[#6F7E92] mb-1.5';
+const input = 'w-full px-4 py-3 bg-[#F5F5F3] border border-[#E7E5E4] rounded-xl text-[14px] font-semibold text-[#18181B] outline-none focus:bg-white focus:border-[#FF6B4A] focus:ring-4 focus:ring-[#FF6B4A]/10 transition-all';
+const label = 'block text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A] mb-1.5';
 
 function Field({ id, title, hint, error, children }: { id: string; title: string; hint?: string; error?: string; children: ReactNode }) {
   return (
     <div>
       <label htmlFor={id} className={label}>{title}</label>
       {children}
-      {error ? <p className="mt-1.5 text-[12px] font-semibold text-red-600">{error}</p> : hint && <p className="mt-1.5 text-[12px] text-[#6F7E92]">{hint}</p>}
+      {error ? <p className="mt-1.5 text-[12px] font-semibold text-red-600">{error}</p> : hint && <p className="mt-1.5 text-[12px] text-[#71717A]">{hint}</p>}
     </div>
   );
 }
 
 function Section({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <section className="bg-white border border-[#E3E8EF] rounded-[24px] shadow-sm p-5 sm:p-7">
-      <h2 className="text-lg font-bold tracking-tight text-[#0E1A2B]">{title}</h2>
-      <p className="mt-0.5 text-[13px] text-[#6F7E92]">{text}</p>
+    <section className="bg-white border border-[#E7E5E4] rounded-[24px] shadow-sm p-5 sm:p-7">
+      <h2 className="text-lg font-bold tracking-tight text-[#18181B]">{title}</h2>
+      <p className="mt-0.5 text-[13px] text-[#71717A]">{text}</p>
       <div className="mt-5 space-y-4">{children}</div>
     </section>
   );
@@ -71,7 +71,7 @@ function Section({ title, text, children }: { title: string; text: string; child
 /** How the logo and name will look, using the default theme's mark when no logo is uploaded. */
 function LogoPreview({ d, dark }: { d: StoreDetails; dark: boolean }) {
   const [first = '', ...rest] = d.name.trim().split(/\s+/);
-  const text = dark ? 'text-white' : 'text-[#0E1A2B]';
+  const text = dark ? 'text-white' : 'text-[#18181B]';
   return (
     <span className="flex items-center gap-3 min-w-0">
       {d.logoUrl ? (
@@ -79,17 +79,97 @@ function LogoPreview({ d, dark }: { d: StoreDetails; dark: boolean }) {
           <img src={d.logoUrl} alt="" className="h-9 w-auto max-w-[140px] object-contain" />
         </span>
       ) : (
-        <span className="shrink-0 w-10 h-10 rounded-[12px] bg-gradient-to-br from-[#2F6BFF] to-[#0E1A2B] flex items-center justify-center">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M6 4h6a8 8 0 0 1 0 16H6z" fill="none" stroke="white" strokeWidth="2.6" strokeLinejoin="round" /><circle cx="12" cy="12" r="2.4" fill="#C9D2DD" /></svg>
+        <span className="shrink-0 w-10 h-10 rounded-[12px] bg-gradient-to-br from-[#FF6B4A] to-[#18181B] flex items-center justify-center">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M6 4h6a8 8 0 0 1 0 16H6z" fill="none" stroke="white" strokeWidth="2.6" strokeLinejoin="round" /><circle cx="12" cy="12" r="2.4" fill="#D4D4D8" /></svg>
         </span>
       )}
       {(!d.logoUrl || d.showNameWithLogo) && (
         <span className={`flex flex-col leading-none min-w-0 ${text}`}>
           <span className="text-[19px] font-extrabold tracking-[-0.04em] truncate">{first || 'Store'}</span>
-          {rest.length > 0 && <span className={`text-[9.5px] font-semibold uppercase tracking-[0.3em] mt-1 truncate ${dark ? 'text-white/60' : 'text-[#8A97A8]'}`}>{rest.join(' ')}</span>}
+          {rest.length > 0 && <span className={`text-[9.5px] font-semibold uppercase tracking-[0.3em] mt-1 truncate ${dark ? 'text-white/60' : 'text-[#8B8B94]'}`}>{rest.join(' ')}</span>}
         </span>
       )}
     </span>
+  );
+}
+
+/** A numbered list of policy points: edit in place, reorder, remove, add. Enter adds a point below. */
+function PolicyPoints({ points, onChange }: { points: string[]; onChange: (points: string[]) => void }) {
+  const list = useRef<HTMLOListElement>(null);
+  const focusAt = (i: number) => requestAnimationFrame(() => list.current?.querySelectorAll('textarea')[i]?.focus());
+  const update = (i: number, text: string) => onChange(points.map((p, j) => (j === i ? text : p)));
+  const insert = (i: number) => { onChange([...points.slice(0, i), '', ...points.slice(i)]); focusAt(i); };
+  const remove = (i: number) => { onChange(points.filter((_, j) => j !== i)); focusAt(Math.max(0, i - 1)); };
+  const move = (i: number, by: number) => {
+    const next = [...points];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    onChange(next);
+  };
+  const iconBtn = 'w-8 h-8 rounded-lg flex items-center justify-center text-[#71717A] hover:bg-white hover:text-[#18181B] disabled:opacity-25 disabled:hover:bg-transparent transition-colors';
+  return (
+    <div>
+      <ol ref={list} className="space-y-2.5">
+        {points.map((point, i) => (
+          <li key={i} className="group flex items-start gap-3 rounded-2xl bg-[#F5F5F3] border border-[#E7E5E4] p-2.5 pl-3 focus-within:bg-white focus-within:border-[#FF6B4A] focus-within:ring-4 focus-within:ring-[#FF6B4A]/10 transition-all">
+            <span className="mt-1.5 w-7 h-7 shrink-0 rounded-full bg-gradient-to-br from-[#FF6B4A] to-[#FF9466] text-white text-[12px] font-black flex items-center justify-center">{i + 1}</span>
+            <textarea
+              rows={2}
+              value={point}
+              onChange={(e) => update(i, e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); insert(i + 1); }
+                if (e.key === 'Backspace' && !point && points.length > 1) { e.preventDefault(); remove(i); }
+              }}
+              placeholder="Write a point…"
+              aria-label={`Point ${i + 1}`}
+              className="flex-1 min-w-0 bg-transparent outline-none resize-none py-1.5 text-[14px] font-semibold leading-relaxed text-[#18181B] placeholder:text-[#A1A1AA]"
+            />
+            <span className="flex shrink-0 opacity-60 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move point ${i + 1} up`} className={iconBtn}>↑</button>
+              <button type="button" onClick={() => move(i, 1)} disabled={i === points.length - 1} aria-label={`Move point ${i + 1} down`} className={iconBtn}>↓</button>
+              <button type="button" onClick={() => remove(i)} aria-label={`Delete point ${i + 1}`} className={`${iconBtn} hover:!text-red-600`}>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /></svg>
+              </button>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {points.length === 0 && <p className="rounded-2xl border border-dashed border-[#D6D3D1] p-6 text-center text-[13px] font-semibold text-[#71717A]">No points yet. The page will be hidden from the footer until you add one.</p>}
+      <button type="button" onClick={() => insert(points.length)} className="mt-3 inline-flex items-center gap-2 h-10 px-4 rounded-full border border-dashed border-[#FF6B4A]/60 text-[#E8502E] text-[13px] font-bold hover:bg-[#FFF0EB] transition-colors">
+        <span className="text-[16px] leading-none">+</span> Add point
+      </button>
+    </div>
+  );
+}
+
+function PoliciesSection({ policies, onChange }: { policies: StorePolicies; onChange: (p: StorePolicies) => void }) {
+  const [tab, setTab] = useState<keyof StorePolicies>('returns');
+  const page = POLICY_PAGES.find((p) => p.key === tab)!;
+  const points = policies[tab];
+  return (
+    <section className="bg-white border border-[#E7E5E4] rounded-[24px] shadow-sm p-5 sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-[#18181B]">Policies</h2>
+          <p className="mt-0.5 text-[13px] text-[#71717A]">Each policy is its own page on the website, linked from the footer. Press Enter to add the next point.</p>
+        </div>
+        <a href={`/adminpanel/store#/${page.route}`} target="_blank" rel="noreferrer" className="text-[13px] font-bold text-[#FF6B4A] hover:underline">View page ↗</a>
+      </div>
+      <div role="tablist" aria-label="Policy" className="mt-5 flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-[#F5F5F3] border border-[#E7E5E4]">
+        {POLICY_PAGES.map((p) => (
+          <button key={p.key} type="button" role="tab" aria-selected={tab === p.key} onClick={() => setTab(p.key)} className={`flex-1 min-w-[120px] h-10 px-4 rounded-xl text-[13px] font-bold transition-all flex items-center justify-center gap-2 ${tab === p.key ? 'bg-white text-[#18181B] shadow-sm' : 'text-[#71717A] hover:text-[#18181B]'}`}>
+            {p.title}
+            <span className={`min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-black flex items-center justify-center ${tab === p.key ? 'bg-[#FFF0EB] text-[#E8502E]' : 'bg-white text-[#71717A]'}`}>{policies[p.key].filter((x) => x.trim()).length}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-5" role="tabpanel" aria-label={page.title}>
+        <PolicyPoints key={tab} points={points} onChange={(next) => onChange({ ...policies, [tab]: next })} />
+        {JSON.stringify(points) !== JSON.stringify(DEFAULT_POLICIES[tab]) && (
+          <button type="button" onClick={() => { if (window.confirm(`Put the ${page.title.toLowerCase()} back to the sample points?`)) onChange({ ...policies, [tab]: DEFAULT_POLICIES[tab] }); }} className="mt-3 ml-3 text-[12.5px] font-bold text-[#71717A] hover:text-[#18181B]">Reset to sample points</button>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -123,6 +203,7 @@ export function StoreDetailsSettings({ notify }: { notify: (message: string) => 
       email: draft.email.trim(),
       phone: draft.phone.trim(),
       whatsapp: draft.whatsapp.trim(),
+      policies: { returns: draft.policies.returns.map((x) => x.trim()).filter(Boolean), privacy: draft.policies.privacy.map((x) => x.trim()).filter(Boolean), terms: draft.policies.terms.map((x) => x.trim()).filter(Boolean) },
       social: Object.fromEntries(Object.entries(draft.social).map(([k, v]) => [k, v.trim()])) as StoreDetails['social'],
     };
     try {
@@ -145,18 +226,18 @@ export function StoreDetailsSettings({ notify }: { notify: (message: string) => 
 
   const actions = (
     <div className="flex flex-wrap items-center gap-2.5">
-      <button type="button" onClick={reset} className="h-11 px-5 rounded-full text-[13px] font-bold text-[#6F7E92] hover:text-red-600">Reset to defaults</button>
-      <button type="button" onClick={discard} disabled={!changed} className="h-11 px-6 rounded-full bg-[#EDF1F6] text-[#0E1A2B] text-[13.5px] font-bold hover:bg-[#E3E8EF] disabled:opacity-50">Discard</button>
-      <button type="button" onClick={save} disabled={!changed} className="h-11 px-7 rounded-full bg-gradient-to-r from-[#2F6BFF] to-[#5A8BFF] text-white text-[13.5px] font-bold shadow-md disabled:opacity-50 disabled:shadow-none">Save changes</button>
+      <button type="button" onClick={reset} className="h-11 px-5 rounded-full text-[13px] font-bold text-[#71717A] hover:text-red-600">Reset to defaults</button>
+      <button type="button" onClick={discard} disabled={!changed} className="h-11 px-6 rounded-full bg-[#F0EFED] text-[#18181B] text-[13.5px] font-bold hover:bg-[#E7E5E4] disabled:opacity-50">Discard</button>
+      <button type="button" onClick={save} disabled={!changed} className="h-11 px-7 rounded-full bg-gradient-to-r from-[#FF6B4A] to-[#FF9466] text-white text-[13.5px] font-bold shadow-md disabled:opacity-50 disabled:shadow-none">Save changes</button>
     </div>
   );
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-[#E3E8EF] rounded-[24px] shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E7E5E4] rounded-[24px] shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-[#0E1A2B]">Logo, contact details &amp; footer</h2>
-          <p className="mt-1 text-sm text-[#6F7E92]">Shown in the website header and footer, the contact page, invoices and shipping labels.{changed && <span className="ml-2 font-bold text-amber-600">Unsaved changes</span>}</p>
+          <h2 className="text-xl font-bold tracking-tight text-[#18181B]">Logo, contact details &amp; footer</h2>
+          <p className="mt-1 text-sm text-[#71717A]">Shown in the website header and footer, the contact page, invoices and shipping labels.{changed && <span className="ml-2 font-bold text-amber-600">Unsaved changes</span>}</p>
         </div>
         {actions}
       </div>
@@ -170,27 +251,27 @@ export function StoreDetailsSettings({ notify }: { notify: (message: string) => 
             <div>
               <p className={label}>Logo</p>
               <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
-                <div className="w-full sm:w-56 h-28 shrink-0 rounded-2xl border-2 border-dashed border-[#CFD8E3] bg-[repeating-conic-gradient(#F3F6FA_0%_25%,#FFFFFF_0%_50%)] bg-[length:16px_16px] flex items-center justify-center p-3">
-                  {draft.logoUrl ? <img src={draft.logoUrl} alt="Logo preview" className="max-h-full max-w-full object-contain" /> : <span className="text-[12.5px] font-semibold text-[#8A97A8]">Built-in mark</span>}
+                <div className="w-full sm:w-56 h-28 shrink-0 rounded-2xl border-2 border-dashed border-[#D6D3D1] bg-[repeating-conic-gradient(#F3F6FA_0%_25%,#FFFFFF_0%_50%)] bg-[length:16px_16px] flex items-center justify-center p-3">
+                  {draft.logoUrl ? <img src={draft.logoUrl} alt="Logo preview" className="max-h-full max-w-full object-contain" /> : <span className="text-[12.5px] font-semibold text-[#8B8B94]">Built-in mark</span>}
                 </div>
                 <div className="space-y-2.5 min-w-0 flex-1">
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => fileInput.current?.click()} className="h-10 px-5 rounded-full bg-[#2F6BFF] text-white text-[13px] font-bold hover:bg-[#1F55E0]">{draft.logoUrl ? 'Replace logo' : 'Upload logo'}</button>
-                    {draft.logoUrl && <button type="button" onClick={() => { set({ logoUrl: '' }); setLogoLink(''); }} className="h-10 px-5 rounded-full border border-[#E3E8EF] text-[13px] font-bold text-red-600 hover:bg-red-50">Remove</button>}
+                    <button type="button" onClick={() => fileInput.current?.click()} className="h-10 px-5 rounded-full bg-[#FF6B4A] text-white text-[13px] font-bold hover:bg-[#E8502E]">{draft.logoUrl ? 'Replace logo' : 'Upload logo'}</button>
+                    {draft.logoUrl && <button type="button" onClick={() => { set({ logoUrl: '' }); setLogoLink(''); }} className="h-10 px-5 rounded-full border border-[#E7E5E4] text-[13px] font-bold text-red-600 hover:bg-red-50">Remove</button>}
                     <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" onChange={(e) => { pickLogo(e.target.files?.[0]); e.target.value = ''; }} />
                   </div>
                   <div className="flex gap-2">
                     <input value={logoLink} onChange={(e) => setLogoLink(e.target.value)} placeholder="…or paste an image link (https://…)" aria-label="Logo image link" className={`${input} py-2.5`} />
-                    <button type="button" onClick={() => set({ logoUrl: logoLink.trim() })} disabled={!logoLink.trim()} className="shrink-0 h-[42px] px-4 rounded-xl border border-[#E3E8EF] text-[13px] font-bold text-[#2F6BFF] hover:bg-[#EAF1FF] disabled:opacity-50">Use link</button>
+                    <button type="button" onClick={() => set({ logoUrl: logoLink.trim() })} disabled={!logoLink.trim()} className="shrink-0 h-[42px] px-4 rounded-xl border border-[#E7E5E4] text-[13px] font-bold text-[#FF6B4A] hover:bg-[#FFF0EB] disabled:opacity-50">Use link</button>
                   </div>
                   {(logoError || show('logoUrl')) && <p className="text-[12px] font-semibold text-red-600">{logoError || show('logoUrl')}</p>}
-                  <p className="text-[12px] text-[#6F7E92]">PNG, JPG, WebP or SVG, up to 2 MB. Large images are scaled down automatically.</p>
+                  <p className="text-[12px] text-[#71717A]">PNG, JPG, WebP or SVG, up to 2 MB. Large images are scaled down automatically.</p>
                 </div>
               </div>
             </div>
-            <label className={`flex items-center justify-between gap-4 rounded-2xl border border-[#E3E8EF] px-4 py-3 ${draft.logoUrl ? 'cursor-pointer' : 'opacity-50'}`}>
-              <span><span className="block text-[14px] font-bold text-[#0E1A2B]">Show the store name next to the logo</span><span className="block text-[12px] text-[#6F7E92]">Turn off if your logo already includes the name.</span></span>
-              <input type="checkbox" disabled={!draft.logoUrl} checked={draft.showNameWithLogo} onChange={(e) => set({ showNameWithLogo: e.target.checked })} className="w-5 h-5 accent-[#2F6BFF]" />
+            <label className={`flex items-center justify-between gap-4 rounded-2xl border border-[#E7E5E4] px-4 py-3 ${draft.logoUrl ? 'cursor-pointer' : 'opacity-50'}`}>
+              <span><span className="block text-[14px] font-bold text-[#18181B]">Show the store name next to the logo</span><span className="block text-[12px] text-[#71717A]">Turn off if your logo already includes the name.</span></span>
+              <input type="checkbox" disabled={!draft.logoUrl} checked={draft.showNameWithLogo} onChange={(e) => set({ showNameWithLogo: e.target.checked })} className="w-5 h-5 accent-[#FF6B4A]" />
             </label>
           </Section>
 
@@ -236,26 +317,28 @@ export function StoreDetailsSettings({ notify }: { notify: (message: string) => 
             </div>
           </Section>
 
-          <Section title="Return policy" text="Printed on invoices, and answers the returns question in the contact page FAQ.">
-            <Field id="sd-returns" title="Return policy">
+          <Section title="Return policy summary" text="One or two lines, printed on invoices and used as the returns answer in the contact page FAQ.">
+            <Field id="sd-returns" title="Short summary">
               <textarea id="sd-returns" rows={3} value={draft.returnPolicy} onChange={(e) => set({ returnPolicy: e.target.value })} className={`${input} resize-none`} />
             </Field>
           </Section>
+
+          <PoliciesSection policies={draft.policies} onChange={(policies) => set({ policies })} />
         </div>
 
         {/* Live preview of the header and footer with the unsaved changes */}
         <aside className="xl:sticky xl:top-6 space-y-4 min-w-0">
-          <p className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#6F7E92]">Live preview</p>
-          <div className="rounded-[20px] overflow-hidden border border-[#E3E8EF] shadow-sm bg-white">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-[#EDF1F6]">
+          <p className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A]">Live preview</p>
+          <div className="rounded-[20px] overflow-hidden border border-[#E7E5E4] shadow-sm bg-white">
+            <div className="h-14 px-4 flex items-center justify-between border-b border-[#F0EFED]">
               <LogoPreview d={draft} dark={false} />
-              <span className="flex gap-2 shrink-0">{[0, 1, 2].map((i) => <span key={i} className="w-6 h-6 rounded-full bg-[#F3F6FA]" />)}</span>
+              <span className="flex gap-2 shrink-0">{[0, 1, 2].map((i) => <span key={i} className="w-6 h-6 rounded-full bg-[#F5F5F3]" />)}</span>
             </div>
-            <div className="bg-[#0B1524] text-white p-5 space-y-3">
+            <div className="bg-[#111113] text-white p-5 space-y-3">
               <LogoPreview d={draft} dark />
               {draft.tagline && <p className="text-[17px] font-bold leading-snug">{draft.tagline.replace(/\.$/, '')}.</p>}
-              {draft.footerAbout && <p className="text-[12.5px] leading-relaxed text-[#9AA7B8] whitespace-pre-line">{draft.footerAbout}</p>}
-              <ul className="space-y-1.5 text-[12.5px] text-[#C9D2DD]">
+              {draft.footerAbout && <p className="text-[12.5px] leading-relaxed text-[#A1A1AA] whitespace-pre-line">{draft.footerAbout}</p>}
+              <ul className="space-y-1.5 text-[12.5px] text-[#D4D4D8]">
                 {draft.address && <li className="whitespace-pre-line">📍 {draft.address}</li>}
                 {draft.phone && <li>📞 {draft.phone}</li>}
                 {draft.email && <li className="break-all">✉️ {draft.email}</li>}
@@ -268,10 +351,10 @@ export function StoreDetailsSettings({ notify }: { notify: (message: string) => 
                   ))}
                 </div>
               )}
-              <p className="pt-3 border-t border-white/10 text-[11px] text-[#6F7E92]">© {new Date().getFullYear()} {draft.name.trim() || 'Store'}.{draft.footerNote && ` ${draft.footerNote}`}</p>
+              <p className="pt-3 border-t border-white/10 text-[11px] text-[#71717A]">© {new Date().getFullYear()} {draft.name.trim() || 'Store'}.{draft.footerNote && ` ${draft.footerNote}`}</p>
             </div>
           </div>
-          <a href="/adminpanel/store" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-[13px] font-bold text-[#2F6BFF] hover:underline">Open the website ↗</a>
+          <a href="/adminpanel/store" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-[13px] font-bold text-[#FF6B4A] hover:underline">Open the website ↗</a>
         </aside>
       </div>
 

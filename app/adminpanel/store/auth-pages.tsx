@@ -42,9 +42,9 @@ export function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-[13px] font-semibold text-[#3A4A5F] mb-2">{label}</label>
-      <div className={`flex items-center gap-3 h-[52px] px-4 rounded-[14px] border bg-[var(--st-page)] transition-all focus-within:bg-white focus-within:ring-4 ${error ? 'border-[#D23B3B] focus-within:ring-[#D23B3B]/10' : 'border-[#E3E8EF] focus-within:border-[var(--st-accent)] focus-within:ring-[var(--st-accent)]/10'}`}>
-        <span className="text-[#8A97A8]"><Icon name={icon} size={18} /></span>
+      <label htmlFor={id} className="block text-[13px] font-semibold text-[#3F3F46] mb-2">{label}</label>
+      <div className={`flex items-center gap-3 h-[52px] px-4 rounded-[14px] border bg-[var(--st-page)] transition-all focus-within:bg-white focus-within:ring-4 ${error ? 'border-[#D23B3B] focus-within:ring-[#D23B3B]/10' : 'border-[#E7E5E4] focus-within:border-[var(--st-accent)] focus-within:ring-[var(--st-accent)]/10'}`}>
+        <span className="text-[#8B8B94]"><Icon name={icon} size={18} /></span>
         <input
           id={id}
           name={id}
@@ -57,7 +57,7 @@ export function Field({
           autoFocus={autoFocus}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="flex-1 min-w-0 bg-transparent outline-none text-[15.5px] text-[var(--st-ink)] placeholder:text-[#A9B4C2]"
+          className="flex-1 min-w-0 bg-transparent outline-none text-[15.5px] text-[var(--st-ink)] placeholder:text-[#A1A1AA]"
         />
         {trailing}
       </div>
@@ -80,7 +80,7 @@ function PasswordField({ id, label, value, onChange, error, autoComplete }: { id
       autoComplete={autoComplete}
       placeholder="••••••••"
       trailing={
-        <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? 'Hide password' : 'Show password'} className="text-[#8A97A8] hover:text-[var(--st-ink)] transition-colors">
+        <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? 'Hide password' : 'Show password'} className="text-[#8B8B94] hover:text-[var(--st-ink)] transition-colors">
           <Icon name={shown ? 'eyeOff' : 'eye'} size={18} />
         </button>
       }
@@ -130,12 +130,12 @@ function SignInForm({ idPrefix, next, onSwitch }: { idPrefix: string; next: stri
       <button
         type="button"
         onClick={() => { setEmail('demo.shopper@example.com'); setPassword('demo1234'); setError(''); }}
-        className="w-full px-4 py-3 rounded-[14px] border border-dashed border-[#CFD8E3] bg-[var(--st-page)] hover:border-[var(--st-accent)] text-left transition-colors group"
+        className="w-full px-4 py-3 rounded-[14px] border border-dashed border-[#D6D3D1] bg-[var(--st-page)] hover:border-[var(--st-accent)] text-left transition-colors group"
       >
-        <span className="block text-[11.5px] uppercase tracking-[0.14em] font-bold text-[#6F7E92] group-hover:text-[var(--st-accent)]">Demo account — tap to fill</span>
-        <span className="block mt-0.5 text-[13.5px] text-[#3A4A5F]">demo.shopper@example.com · demo1234</span>
+        <span className="block text-[11.5px] uppercase tracking-[0.14em] font-bold text-[#71717A] group-hover:text-[var(--st-accent)]">Demo account — tap to fill</span>
+        <span className="block mt-0.5 text-[13.5px] text-[#3F3F46]">demo.shopper@example.com · demo1234</span>
       </button>
-      <p className="text-center text-[14px] text-[#5B6B80]">
+      <p className="text-center text-[14px] text-[#52525B]">
         New here? <button type="button" onClick={onSwitch} className="font-bold text-[var(--st-ink)] hover:text-[var(--st-accent)]">Create an account</button>
       </p>
     </form>
@@ -194,15 +194,15 @@ function SignUpForm({ idPrefix, next, onSwitch }: { idPrefix: string; next: stri
           <div className="mt-2.5 flex items-center gap-3">
             <div className="flex-1 grid grid-cols-4 gap-1.5" aria-hidden="true">
               {[1, 2, 3, 4].map((bar) => (
-                <span key={bar} className={`h-1.5 rounded-full transition-colors ${bar <= score ? (score <= 1 ? 'bg-[#D23B3B]' : score === 2 ? 'bg-[#F5B000]' : 'bg-[#0F8A5F]') : 'bg-[#E3E8EF]'}`} />
+                <span key={bar} className={`h-1.5 rounded-full transition-colors ${bar <= score ? (score <= 1 ? 'bg-[#D23B3B]' : score === 2 ? 'bg-[#F5B000]' : 'bg-[#0F8A5F]') : 'bg-[#E7E5E4]'}`} />
               ))}
             </div>
-            <span className="text-[12px] font-semibold text-[#5B6B80] w-16 text-right">{['Too short', 'Weak', 'Fair', 'Good', 'Strong'][score]}</span>
+            <span className="text-[12px] font-semibold text-[#52525B] w-16 text-right">{['Too short', 'Weak', 'Fair', 'Good', 'Strong'][score]}</span>
           </div>
         )}
       </div>
       <div>
-        <label className="flex items-start gap-3 cursor-pointer text-[13.5px] text-[#3A4A5F] leading-relaxed">
+        <label className="flex items-start gap-3 cursor-pointer text-[13.5px] text-[#3F3F46] leading-relaxed">
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 w-4 h-4 accent-[var(--st-accent)]" />
           <span>I agree to the terms and privacy policy.</span>
         </label>
@@ -210,7 +210,7 @@ function SignUpForm({ idPrefix, next, onSwitch }: { idPrefix: string; next: stri
       </div>
       {error && <p role="alert" className="px-4 py-3 rounded-[12px] bg-[#FDECEC] text-[13.5px] font-medium text-[#D23B3B]">{error}</p>}
       <Button type="submit" variant="accent" disabled={busy} className="w-full">{busy ? 'Creating your account…' : <>Create account <Icon name="arrow" size={16} /></>}</Button>
-      <p className="text-center text-[14px] text-[#5B6B80]">
+      <p className="text-center text-[14px] text-[#52525B]">
         Already a member? <button type="button" onClick={onSwitch} className="font-bold text-[var(--st-ink)] hover:text-[var(--st-accent)]">Sign in</button>
       </p>
     </form>
@@ -222,14 +222,14 @@ function AuthForms({ initialTab, next, idPrefix }: { initialTab: AuthTab; next: 
   const [tab, setTab] = useState<AuthTab>(initialTab);
   return (
     <div>
-      <div className="grid grid-cols-2 p-1.5 rounded-full bg-[#EDF1F6]" role="tablist" aria-label="Account">
+      <div className="grid grid-cols-2 p-1.5 rounded-full bg-[#F0EFED]" role="tablist" aria-label="Account">
         {([['signin', 'Sign in'], ['signup', 'Create account']] as const).map(([key, label]) => (
           <button
             key={key}
             role="tab"
             aria-selected={tab === key}
             onClick={() => setTab(key)}
-            className={`h-11 rounded-full text-[14.5px] font-bold transition-all duration-300 ${tab === key ? 'bg-white text-[var(--st-ink)] shadow-[0_6px_16px_-8px_rgba(14,26,43,0.4)]' : 'text-[#6F7E92] hover:text-[var(--st-ink)]'}`}
+            className={`h-11 rounded-full text-[14.5px] font-bold transition-all duration-300 ${tab === key ? 'bg-white text-[var(--st-ink)] shadow-[0_6px_16px_-8px_rgba(24,24,27,0.4)]' : 'text-[#71717A] hover:text-[var(--st-ink)]'}`}
           >
             {label}
           </button>
@@ -237,7 +237,7 @@ function AuthForms({ initialTab, next, idPrefix }: { initialTab: AuthTab; next: 
       </div>
       <div key={tab} className="fade mt-7">
         <h2 className={`${T.display} text-[30px] leading-[1.1]`}>{tab === 'signin' ? <>Welcome <em>back</em></> : <>Join <em>the club</em></>}</h2>
-        <p className="mt-2 mb-7 text-[14.5px] text-[#5B6B80]">{tab === 'signin' ? 'Sign in to track orders and check out faster.' : 'Create an account in under a minute.'}</p>
+        <p className="mt-2 mb-7 text-[14.5px] text-[#52525B]">{tab === 'signin' ? 'Sign in to track orders and check out faster.' : 'Create an account in under a minute.'}</p>
         {tab === 'signin'
           ? <SignInForm idPrefix={`${idPrefix}-in`} next={next} onSwitch={() => setTab('signup')} />
           : <SignUpForm idPrefix={`${idPrefix}-up`} next={next} onSwitch={() => setTab('signin')} />}
@@ -250,7 +250,7 @@ function BrandPanel({ compact = false }: { compact?: boolean }) {
   return (
     <aside className={`on-dark relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[var(--st-ink)] via-[var(--st-ink-2)] to-[var(--st-deep)] text-white ${compact ? 'p-9' : 'p-10 rounded-[32px] min-h-[620px]'}`}>
       <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-20 w-[420px] h-[420px] rounded-full bg-[var(--st-accent)]/35 blur-[110px]" />
-      <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-24 w-[380px] h-[320px] rounded-full bg-[#9AA7B8]/20 blur-[100px]" />
+      <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-24 w-[380px] h-[320px] rounded-full bg-[#A1A1AA]/20 blur-[100px]" />
       <div className="relative">
         <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[12px] font-semibold">
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--st-accent-2)] shadow-[0_0_10px_var(--st-accent-2)]" /> Members get more
@@ -310,7 +310,7 @@ export function AuthModal() {
       <div ref={dialog} className="modal-in relative w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-[960px] overflow-hidden sm:rounded-[32px] bg-white shadow-[0_60px_120px_-30px_rgba(0,0,0,0.6)] grid lg:grid-cols-[0.92fr_1fr]">
         <BrandPanel compact />
         <div className="relative overflow-y-auto px-6 py-8 sm:px-11 sm:py-10">
-          <button onClick={closeAuth} aria-label="Close" className="absolute top-4 right-4 w-10 h-10 rounded-full bg-[var(--st-page)] hover:bg-[#EDF1F6] flex items-center justify-center"><Icon name="close" size={18} /></button>
+          <button onClick={closeAuth} aria-label="Close" className="absolute top-4 right-4 w-10 h-10 rounded-full bg-[var(--st-page)] hover:bg-[#F0EFED] flex items-center justify-center"><Icon name="close" size={18} /></button>
           <div className="mt-6 sm:mt-2">
             <AuthForms key={`${ui.tab}-${ui.next}`} initialTab={ui.tab} next={ui.next} idPrefix="modal" />
           </div>
@@ -326,7 +326,7 @@ export function AuthPage({ initialTab, next }: { initialTab: AuthTab; next: stri
     <div className={`${T.shell} pt-6 sm:pt-8`}>
       <div className="grid lg:grid-cols-[1.05fr_1fr] gap-6 items-stretch">
         <BrandPanel />
-        <section className="flex items-center justify-center rounded-[32px] bg-white border border-[#E3E8EF] shadow-[0_40px_80px_-60px_rgba(14,26,43,0.5)] px-6 py-10 sm:px-12 sm:py-12">
+        <section className="flex items-center justify-center rounded-[32px] bg-white border border-[#E7E5E4] shadow-[0_40px_80px_-60px_rgba(24,24,27,0.5)] px-6 py-10 sm:px-12 sm:py-12">
           <div className="w-full max-w-[440px]">
             <AuthForms key={`${initialTab}-${next}`} initialTab={initialTab} next={next} idPrefix="page" />
           </div>
@@ -368,7 +368,7 @@ export function AccountPage() {
     showToast('Profile updated', null);
   };
 
-  const card = 'rounded-[28px] bg-white border border-[#E3E8EF] p-6 sm:p-8';
+  const card = 'rounded-[28px] bg-white border border-[#E7E5E4] p-6 sm:p-8';
 
   return (
     <div className={`${T.shell} pt-6 sm:pt-8`}>
@@ -406,27 +406,27 @@ export function AccountPage() {
             <a href="#/shop" className="text-[14px] font-semibold text-[var(--st-accent)] hover:underline">Continue shopping</a>
           </div>
           {mine.length ? (
-            <ul className="divide-y divide-[#E3E8EF]">
+            <ul className="divide-y divide-[#E7E5E4]">
               {mine.map((order) => (
                 <li key={order.id}>
                   <a href={`#/order/${order.id}`} className="group flex flex-wrap items-center gap-4 py-4">
                     <div className="flex -space-x-3">
-                      {order.items.slice(0, 3).map((item, i) => <Photo key={i} src={item.image} alt="" width={120} className="w-12 h-12 rounded-[12px] object-cover border-2 border-white bg-[#EDF1F6]" />)}
+                      {order.items.slice(0, 3).map((item, i) => <Photo key={i} src={item.image} alt="" width={120} className="w-12 h-12 rounded-[12px] object-cover border-2 border-white bg-[#F0EFED]" />)}
                     </div>
                     <div className="flex-1 min-w-[150px]">
                       <p className="text-[14.5px] font-bold">{order.orderNumber}</p>
-                      <p className="text-[13px] text-[#6F7E92]">{formatDate(order.placedAt)} · {order.itemsCount} {order.itemsCount === 1 ? 'item' : 'items'}</p>
+                      <p className="text-[13px] text-[#71717A]">{formatDate(order.placedAt)} · {order.itemsCount} {order.itemsCount === 1 ? 'item' : 'items'}</p>
                     </div>
                     <span className={`text-[12px] font-bold px-3 py-1.5 rounded-full ${order.orderStatus === 'Cancelled' ? 'bg-[#FDECEC] text-[#D23B3B]' : order.orderStatus === 'Delivered' ? 'bg-[#E3F4EC] text-[#0F8A5F]' : 'bg-[var(--st-accent)]/10 text-[var(--st-accent)]'}`}>{order.orderStatus}</span>
                     <p className="text-[15px] font-bold tabular-nums">{inr(order.total)}</p>
-                    <span className="text-[#8A97A8] transition-transform group-hover:translate-x-1"><Icon name="arrow" size={17} /></span>
+                    <span className="text-[#8B8B94] transition-transform group-hover:translate-x-1"><Icon name="arrow" size={17} /></span>
                   </a>
                 </li>
               ))}
             </ul>
           ) : (
             <div className="text-center py-10">
-              <p className="text-[15px] text-[#5B6B80]">No orders yet — your first one will appear here with live tracking.</p>
+              <p className="text-[15px] text-[#52525B]">No orders yet — your first one will appear here with live tracking.</p>
               <Button href="#/shop" variant="accent" className="mt-5">Start shopping</Button>
             </div>
           )}
@@ -458,9 +458,9 @@ export function AccountPage() {
                   ['phone', 'Mobile', account.phone || 'Not added'],
                 ].map(([icon, label, value]) => (
                   <div key={label} className="flex items-center gap-3.5">
-                    <span className="w-10 h-10 shrink-0 rounded-full bg-[#EDF1F6] text-[var(--st-accent)] flex items-center justify-center"><Icon name={icon} size={17} /></span>
+                    <span className="w-10 h-10 shrink-0 rounded-full bg-[#F0EFED] text-[var(--st-accent)] flex items-center justify-center"><Icon name={icon} size={17} /></span>
                     <div className="min-w-0">
-                      <dt className="text-[12px] font-semibold text-[#8A97A8]">{label}</dt>
+                      <dt className="text-[12px] font-semibold text-[#8B8B94]">{label}</dt>
                       <dd className="font-semibold truncate">{value}</dd>
                     </div>
                   </div>
@@ -480,9 +480,9 @@ export function AccountPage() {
                 <span className="w-11 h-11 shrink-0 rounded-[14px] bg-[var(--st-ink)] text-white flex items-center justify-center"><Icon name={icon} size={18} /></span>
                 <span className="flex-1">
                   <span className="block text-[15px] font-bold">{title}</span>
-                  <span className="block text-[13px] text-[#6F7E92]">{sub}</span>
+                  <span className="block text-[13px] text-[#71717A]">{sub}</span>
                 </span>
-                <span className="text-[#8A97A8] transition-transform group-hover:translate-x-1"><Icon name="arrow" size={17} /></span>
+                <span className="text-[#8B8B94] transition-transform group-hover:translate-x-1"><Icon name="arrow" size={17} /></span>
               </a>
             ))}
             <button onClick={signOut} className="w-full flex items-center gap-4 p-4 rounded-[20px] hover:bg-[#FDECEC] transition-colors text-left">

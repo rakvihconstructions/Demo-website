@@ -1,14 +1,19 @@
 'use client';
 
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { bannersStore, instagramStore, percentOff, productPhotos, type Product, type ThemeLayout, useStoreDetails, } from '../demo-data';
 import { T, Icon, Photo, Button, TextLink, ProductCard, DecoCorners, useStore, useCatalog, navigate, shopHref, inr } from './store-kit';
-import { bannerSlides, fallbackSlides, BannerImage, useMidnightCountdown, Carousel, REVIEWS } from './catalog-pages';
+import { bannerSlides, fallbackSlides, BannerImage, useMidnightCountdown, Carousel } from './catalog-pages';
+import { useHomeReviews } from './reviews';
 
 // Home pages for the themes in Admin → Theme Setup. Each one is laid out differently; the default
 // theme keeps the original HomePage in catalog-pages.tsx.
 
 export function ThemedHomePage({ layout }: { layout: ThemeLayout }) {
+  if (layout === 'maison') return <MaisonHome />;
+  if (layout === 'pearl') return <PearlHome />;
+  if (layout === 'jade') return <JadeHome />;
+  if (layout === 'utsav') return <UtsavHome />;
   if (layout === 'marketplace') return <MarketplaceHome />;
   if (layout === 'lifestyle') return <LifestyleHome />;
   if (layout === 'boutique') return <BoutiqueHome />;
@@ -97,19 +102,19 @@ function MarketplaceHome() {
   const current = d.slides[slide];
   const promos = [d.categories[1], d.categories[3]].filter(Boolean);
   const banners = [d.categories[2], d.categories[4]].filter(Boolean);
-  const box = 'bg-white rounded-[10px] border border-[#E3E8EF]';
+  const box = 'bg-white rounded-[10px] border border-[#E7E5E4]';
 
   return (
     <div className={`${T.shell} pt-4 sm:pt-6 pb-4 space-y-5 sm:space-y-7`}>
       {/* Categories, slider and promos */}
       <section className="grid lg:grid-cols-[250px_1fr_270px] gap-4">
         <nav aria-label="Categories" className={`${box} hidden lg:block py-2`}>
-          <p className="px-4 pt-2 pb-2.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#8A97A8]">Categories</p>
+          <p className="px-4 pt-2 pb-2.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#8B8B94]">Categories</p>
           {d.categories.map((c) => (
             <a key={c.id} href={shopHref({ cat: c.slug })} className="group flex items-center gap-3 px-4 py-2 text-[14px] text-[var(--st-ink)] hover:bg-[var(--st-accent-soft)] hover:text-[var(--st-accent)]">
               <Photo src={c.image} alt="" width={80} className="w-8 h-8 rounded-[6px] object-cover" />
               <span className="flex-1 truncate">{c.name}</span>
-              <span className="text-[#A9B4C2] -rotate-90 group-hover:text-[var(--st-accent)]"><Icon name="chevron" size={14} stroke={2} /></span>
+              <span className="text-[#A1A1AA] -rotate-90 group-hover:text-[var(--st-accent)]"><Icon name="chevron" size={14} stroke={2} /></span>
             </a>
           ))}
         </nav>
@@ -148,9 +153,9 @@ function MarketplaceHome() {
       {/* Promises */}
       <section className={`${box} grid grid-cols-2 lg:grid-cols-4`}>
         {[['truck', 'Free delivery', `On orders over ${inr(4999)}`], ['refresh', 'Easy returns', 'Within 7 days'], ['spark', 'Care guidance', 'With every piece'], ['card', 'Secure payment', 'UPI, cards & COD']].map(([icon, title, text], i) => (
-          <div key={title} className={`flex items-center gap-3 p-4 sm:p-5 ${i % 2 ? 'border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''} border-[#E3E8EF]`}>
+          <div key={title} className={`flex items-center gap-3 p-4 sm:p-5 ${i % 2 ? 'border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''} border-[#E7E5E4]`}>
             <span className="shrink-0 w-11 h-11 rounded-full bg-[var(--st-accent-soft)] text-[var(--st-accent)] flex items-center justify-center"><Icon name={icon} size={20} /></span>
-            <span className="min-w-0"><span className="block text-[14px] font-semibold text-[var(--st-ink)]">{title}</span><span className="block text-[12.5px] leading-snug text-[#6F7E92]">{text}</span></span>
+            <span className="min-w-0"><span className="block text-[14px] font-semibold text-[var(--st-ink)]">{title}</span><span className="block text-[12.5px] leading-snug text-[#71717A]">{text}</span></span>
           </div>
         ))}
       </section>
@@ -173,7 +178,7 @@ function MarketplaceHome() {
         <div className="grid grid-cols-4 sm:grid-cols-7 gap-x-3 gap-y-5 sm:gap-6">
           {d.categories.map((c) => (
             <a key={c.id} href={shopHref({ cat: c.slug })} className="group flex flex-col items-center gap-2 text-center">
-              <span className="w-16 h-16 sm:w-24 sm:h-24 rounded-full overflow-hidden ring-1 ring-[#E3E8EF] group-hover:ring-2 group-hover:ring-[var(--st-accent)] transition-all">
+              <span className="w-16 h-16 sm:w-24 sm:h-24 rounded-full overflow-hidden ring-1 ring-[#E7E5E4] group-hover:ring-2 group-hover:ring-[var(--st-accent)] transition-all">
                 <Photo src={c.image} alt="" width={200} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
               </span>
               <span className="text-[12px] sm:text-[13.5px] font-medium leading-tight text-[var(--st-ink)] group-hover:text-[var(--st-accent)]">{c.name}</span>
@@ -214,10 +219,10 @@ function MarketplaceHome() {
               {list.slice(0, 4).map((p) => (
                 <li key={p.id}>
                   <a href={`#/product/${p.id}`} className="group flex items-center gap-3">
-                    <Photo src={productPhotos(p)[0]} alt="" width={160} className="w-16 h-16 shrink-0 rounded-[6px] object-cover border border-[#EDF1F6]" />
+                    <Photo src={productPhotos(p)[0]} alt="" width={160} className="w-16 h-16 shrink-0 rounded-[6px] object-cover border border-[#F0EFED]" />
                     <span className="min-w-0">
                       <span className="block text-[13.5px] leading-snug text-[var(--st-ink)] line-clamp-2 group-hover:text-[var(--st-accent)]">{p.name}</span>
-                      <span className="block mt-0.5 text-[12px] text-[#6F7E92]"><span className="text-[#F5B000]">★</span> {p.rating.toFixed(1)}</span>
+                      <span className="block mt-0.5 text-[12px] text-[#71717A]"><span className="text-[#F5B000]">★</span> {p.rating.toFixed(1)}</span>
                       <span className="block text-[14px] font-bold text-[var(--st-accent)]">{inr(p.price)}</span>
                     </span>
                   </a>
@@ -254,6 +259,7 @@ function LifeHeading({ eyebrow, title, action }: { eyebrow: string; title: React
 }
 
 function LifestyleHome() {
+  const REVIEWS = useHomeReviews();
   const storeInfo = useStoreDetails();
   const d = useHomeData();
   const [query, setQuery] = useState('');
@@ -294,7 +300,7 @@ function LifestyleHome() {
               </a>
             ))}
             <span className="float absolute left-[36%] bottom-[6%] px-4 py-3 rounded-[18px] bg-white text-[var(--st-ink)] shadow-xl">
-              <span className="block text-[11px] font-semibold text-[#6F7E92]">Deals from</span>
+              <span className="block text-[11px] font-semibold text-[#71717A]">Deals from</span>
               <span className="block text-[20px] font-bold">{inr(Math.min(...d.inStock.map((p) => p.price)))}</span>
             </span>
           </div>
@@ -307,7 +313,7 @@ function LifestyleHome() {
             <option value="">All categories</option>
             {d.categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
           </select>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="What are you looking for today?" aria-label="Search products" className="flex-1 min-w-0 h-12 px-5 rounded-full border border-[#E3E8EF] text-[14.5px] outline-none focus:border-[var(--st-accent)]" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="What are you looking for today?" aria-label="Search products" className="flex-1 min-w-0 h-12 px-5 rounded-full border border-[#E7E5E4] text-[14.5px] outline-none focus:border-[var(--st-accent)]" />
           <button type="submit" className="h-12 px-7 rounded-full bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white text-[14.5px] font-semibold flex items-center justify-center gap-2"><Icon name="search" size={18} /> Search</button>
         </form>
       </div>
@@ -335,7 +341,7 @@ function LifestyleHome() {
             </div>
             <div className="flex gap-2 p-1.5 rounded-full bg-white shadow-sm self-start" role="tablist" aria-label="Collections">
               {(Object.keys(tabs) as (keyof typeof tabs)[]).map((key) => (
-                <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`h-10 px-5 rounded-full text-[13.5px] font-semibold transition-all ${tab === key ? 'bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white' : 'text-[#5B6B80] hover:text-[var(--st-ink)]'}`}>{tabs[key][0]}</button>
+                <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`h-10 px-5 rounded-full text-[13.5px] font-semibold transition-all ${tab === key ? 'bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white' : 'text-[#52525B] hover:text-[var(--st-ink)]'}`}>{tabs[key][0]}</button>
               ))}
             </div>
           </div>
@@ -369,8 +375,8 @@ function LifestyleHome() {
             <h2 className="font-display text-[30px] sm:text-[40px] leading-[1.08]">Loved by <em>thousands</em></h2>
           </div>
           {REVIEWS.slice(0, 2).map((r) => (
-            <figure key={r.name} className="relative rounded-[24px] bg-white/10 border border-white/10 p-6">
-              <p className="text-[#FFE27A] tracking-[0.2em]">★★★★★</p>
+            <figure key={r.id} className="relative rounded-[24px] bg-white/10 border border-white/10 p-6">
+              <p className="text-[#FFE27A] tracking-[0.2em]">{'★'.repeat(r.rating)}</p>
               <blockquote className="mt-3 text-[15.5px] leading-relaxed text-white/90">“{r.text}”</blockquote>
               <figcaption className="mt-4 text-[13px] font-semibold">{r.name} <span className="font-normal text-white/60">· {r.city}</span></figcaption>
             </figure>
@@ -431,7 +437,7 @@ function BoutiqueHome() {
               <div className="aspect-[3/4] overflow-hidden bg-[var(--st-accent-soft)]">
                 <Photo src={c.image} alt="" width={800} className="h-full w-full object-cover transition-transform duration-[1600ms] ease-out group-hover:scale-[1.06]" />
               </div>
-              <p className="mt-6 text-[11px] uppercase tracking-[0.35em] text-[#8A97A8]">{c.name}</p>
+              <p className="mt-6 text-[11px] uppercase tracking-[0.35em] text-[#8B8B94]">{c.name}</p>
               <p className="mt-2 font-display text-[22px] text-[var(--st-ink)]">{c.blurb}</p>
             </a>
           ))}
@@ -456,7 +462,7 @@ function BoutiqueHome() {
             <div className="flex flex-col justify-center px-8 py-14 sm:px-16 lg:px-24">
               <p className={T.eyebrow}>Lookbook · {pad(i + 1)}</p>
               <h2 className="font-display mt-4 text-[38px] sm:text-[54px] leading-[1.05]">{i ? <>Made for <em>celebrations</em></> : <>The art of <em>layering</em></>}</h2>
-              <p className="mt-5 text-[16px] leading-relaxed text-[#5B6B80] max-w-md">{c.blurb}. {i ? 'Thoughtful finishing and graceful details for memorable celebrations.' : 'Delicate pieces, made to be worn and treasured for years to come.'}</p>
+              <p className="mt-5 text-[16px] leading-relaxed text-[#52525B] max-w-md">{c.blurb}. {i ? 'Thoughtful finishing and graceful details for memorable celebrations.' : 'Delicate pieces, made to be worn and treasured for years to come.'}</p>
               <a href={shopHref({ cat: c.slug })} className={`mt-9 self-start ${link} border-[var(--st-ink)] text-[var(--st-ink)]`}>Discover {c.name}</a>
             </div>
           </section>
@@ -479,7 +485,7 @@ function BoutiqueHome() {
 
       <section className={`${T.shell} py-20 sm:py-28 text-center`}>
         <h2 className="font-display text-[32px] sm:text-[48px]">Join the <em>private list</em></h2>
-        <p className="mt-4 text-[15.5px] text-[#5B6B80]">First look at new pieces and invitations to private sales.</p>
+        <p className="mt-4 text-[15.5px] text-[#52525B]">First look at new pieces and invitations to private sales.</p>
         {joined ? (
           <p role="status" className="mt-10 text-[14px] uppercase tracking-[0.2em] text-[var(--st-accent)]">Thank you — you&apos;re on the list</p>
         ) : (
@@ -509,6 +515,7 @@ function VoltHeading({ kicker, title, href }: { kicker: string; title: ReactNode
 const VOLT_TICKER = ['Free delivery over ₹4,999', '48h dispatch', '7-day returns', 'Jewellery care guidance', 'Thoughtfully chosen pieces', 'UPI · Cards · COD'];
 
 function VoltHome() {
+  const REVIEWS = useHomeReviews();
   const storeInfo = useStoreDetails();
   const d = useHomeData();
   const hero = d.featured[0];
@@ -538,7 +545,7 @@ function VoltHome() {
               {[[String(d.products.length), 'Pieces'], [`${d.avgRating.toFixed(1)}★`, 'Avg rating'], ['48H', 'Dispatch']].map(([value, label], i) => (
                 <div key={label} className={`p-3 sm:p-4 ${i ? 'border-l-2 border-[var(--st-ink)]' : ''}`}>
                   <p className="text-[24px] sm:text-[30px] font-bold leading-none tracking-[-0.04em]">{value}</p>
-                  <p className="mt-1 text-[11px] font-bold uppercase text-[#6F7E92]">{label}</p>
+                  <p className="mt-1 text-[11px] font-bold uppercase text-[#71717A]">{label}</p>
                 </div>
               ))}
             </div>
@@ -614,8 +621,8 @@ function VoltHome() {
           <VoltHeading kicker="04" title="Kind words" />
           <div className="grid md:grid-cols-3 gap-6">
             {REVIEWS.map((r, i) => (
-              <figure key={r.name} className={`p-6 bg-white border-2 border-[var(--st-ink)] shadow-[6px_6px_0_var(--st-ink)] ${['-rotate-1', 'rotate-1', '-rotate-[0.5deg]'][i % 3]}`}>
-                <p className="text-[var(--st-accent)] tracking-[0.15em] text-[18px]">★★★★★</p>
+              <figure key={r.id} className={`p-6 bg-white border-2 border-[var(--st-ink)] shadow-[6px_6px_0_var(--st-ink)] ${['-rotate-1', 'rotate-1', '-rotate-[0.5deg]'][i % 3]}`}>
+                <p className="text-[var(--st-accent)] tracking-[0.15em] text-[18px]">{'★'.repeat(r.rating)}</p>
                 <blockquote className="mt-3 text-[17px] font-bold leading-snug">“{r.text}”</blockquote>
                 <figcaption className="mt-5 text-[12.5px] font-bold uppercase">{r.name} · {r.city}</figcaption>
               </figure>
@@ -644,11 +651,11 @@ function AsterHome() {
 
   return (
     <div className={T.shell}>
-      <section className="grid lg:grid-cols-[1fr_1.05fr] gap-10 lg:gap-20 items-center pt-8 sm:pt-14 pb-16 sm:pb-24 border-b border-[#E3E8EF]">
+      <section className="grid lg:grid-cols-[1fr_1.05fr] gap-10 lg:gap-20 items-center pt-8 sm:pt-14 pb-16 sm:pb-24 border-b border-[#E7E5E4]">
         <div className="order-2 lg:order-1">
-          <p className="rise text-[13px] text-[#8A97A8]">New season — {d.products.length} considered pieces</p>
+          <p className="rise text-[13px] text-[#8B8B94]">New season — {d.products.length} considered pieces</p>
           <h1 className="rise rise-1 font-display mt-6 text-[56px] sm:text-[96px] leading-[0.95]">Less, but <em>better.</em></h1>
-          <p className="rise rise-2 mt-8 text-[17px] leading-relaxed text-[#5B6B80] max-w-md">Jewellery made with thoughtful materials, timeless details and care in every finish.</p>
+          <p className="rise rise-2 mt-8 text-[17px] leading-relaxed text-[#52525B] max-w-md">Jewellery made with thoughtful materials, timeless details and care in every finish.</p>
           <div className="rise rise-3 mt-10 flex flex-wrap items-center gap-8">
             <Button href="#/shop" variant="ink">Browse the collection</Button>
             <TextLink href="#/about">Our approach</TextLink>
@@ -664,17 +671,17 @@ function AsterHome() {
 
       <section className="py-16 sm:py-24 grid lg:grid-cols-[280px_1fr] gap-8 lg:gap-10">
         <div>
-          <p className="text-[13px] text-[#8A97A8]">Index</p>
+          <p className="text-[13px] text-[#8B8B94]">Index</p>
           <h2 className="font-display mt-3 text-[38px] sm:text-[50px] leading-none">Categories</h2>
         </div>
-        <ul className="border-t border-[#E3E8EF]">
+        <ul className="border-t border-[#E7E5E4]">
           {d.categories.map((c, i) => (
             <li key={c.id}>
-              <a href={shopHref({ cat: c.slug })} className="group grid grid-cols-[36px_1fr_auto] sm:grid-cols-[56px_1fr_auto_90px] items-center gap-4 py-5 border-b border-[#E3E8EF]">
-                <span className="text-[13px] text-[#A9B4C2] tabular-nums">{pad(i + 1)}</span>
+              <a href={shopHref({ cat: c.slug })} className="group grid grid-cols-[36px_1fr_auto] sm:grid-cols-[56px_1fr_auto_90px] items-center gap-4 py-5 border-b border-[#E7E5E4]">
+                <span className="text-[13px] text-[#A1A1AA] tabular-nums">{pad(i + 1)}</span>
                 <span className="text-[22px] sm:text-[32px] font-light tracking-[-0.035em] transition-all duration-300 group-hover:translate-x-2 group-hover:text-[var(--st-accent)]">{c.name}</span>
                 <Photo src={c.image} alt="" width={160} className="hidden sm:block w-20 h-14 object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                <span className="text-right text-[13px] text-[#8A97A8]">{d.countIn(c.name)} {d.countIn(c.name) === 1 ? 'item' : 'items'}</span>
+                <span className="text-right text-[13px] text-[#8B8B94]">{d.countIn(c.name)} {d.countIn(c.name) === 1 ? 'item' : 'items'}</span>
               </a>
             </li>
           ))}
@@ -690,18 +697,18 @@ function AsterHome() {
       </section>
 
       {spot && (
-        <section className="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center py-16 sm:py-24 border-t border-[#E3E8EF]">
+        <section className="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center py-16 sm:py-24 border-t border-[#E7E5E4]">
           <div className="aspect-square overflow-hidden bg-[var(--st-accent-soft)]">
             <Photo src={productPhotos(spot)[0]} alt={spot.name} width={1100} className="h-full w-full object-cover" />
           </div>
           <div>
-            <p className="text-[13px] text-[#8A97A8]">In detail</p>
+            <p className="text-[13px] text-[#8B8B94]">In detail</p>
             <h2 className="font-display mt-4 text-[40px] sm:text-[60px] leading-[1]">{spot.name}</h2>
-            <p className="mt-6 text-[16px] leading-relaxed text-[#5B6B80]">{spot.description}</p>
-            <dl className="mt-10 border-t border-[#E3E8EF]">
+            <p className="mt-6 text-[16px] leading-relaxed text-[#52525B]">{spot.description}</p>
+            <dl className="mt-10 border-t border-[#E7E5E4]">
               {spot.specs.slice(0, 5).map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-6 py-4 border-b border-[#E3E8EF] text-[14.5px]">
-                  <dt className="text-[#8A97A8]">{label}</dt>
+                <div key={label} className="flex justify-between gap-6 py-4 border-b border-[#E7E5E4] text-[14.5px]">
+                  <dt className="text-[#8B8B94]">{label}</dt>
                   <dd className="text-right text-[var(--st-ink)]">{value}</dd>
                 </div>
               ))}
@@ -714,12 +721,12 @@ function AsterHome() {
         </section>
       )}
 
-      <section className="grid sm:grid-cols-3 border-t border-[#E3E8EF]">
+      <section className="grid sm:grid-cols-3 border-t border-[#E7E5E4]">
         {PRINCIPLES.map(([title, text], i) => (
-          <div key={title} className={`py-10 sm:py-14 ${i ? 'sm:border-l border-t sm:border-t-0 border-[#E3E8EF] sm:pl-8' : 'sm:pr-8'}`}>
-            <p className="text-[13px] text-[#A9B4C2] tabular-nums">{pad(i + 1)}</p>
+          <div key={title} className={`py-10 sm:py-14 ${i ? 'sm:border-l border-t sm:border-t-0 border-[#E7E5E4] sm:pl-8' : 'sm:pr-8'}`}>
+            <p className="text-[13px] text-[#A1A1AA] tabular-nums">{pad(i + 1)}</p>
             <h3 className="mt-4 text-[22px] font-light tracking-[-0.03em]">{title}</h3>
-            <p className="mt-3 text-[14.5px] leading-relaxed text-[#5B6B80]">{text}</p>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-[#52525B]">{text}</p>
           </div>
         ))}
       </section>
@@ -975,6 +982,7 @@ function AuroraHeading({ eyebrow, title, children }: { eyebrow: string; title: R
 }
 
 function AuroraHome() {
+  const REVIEWS = useHomeReviews();
   const d = useHomeData();
   const storeInfo = useStoreDetails();
   const [query, setQuery] = useState('');
@@ -997,7 +1005,7 @@ function AuroraHome() {
         <a key={c.id} href={shopHref({ cat: c.slug })} tabIndex={hidden ? -1 : undefined} className={`flex items-center gap-2.5 h-14 pl-2 pr-5 rounded-full whitespace-nowrap transition-shadow hover:ring-[var(--st-accent)]/40 ${glass}`}>
           <Photo src={c.image} alt="" width={120} className="w-10 h-10 rounded-full object-cover" />
           <span className="text-[14px] font-semibold text-[var(--st-ink)]">{c.name}</span>
-          <span className="text-[12px] font-semibold text-[#8A97A8]">{d.countIn(c.name)}</span>
+          <span className="text-[12px] font-semibold text-[#8B8B94]">{d.countIn(c.name)}</span>
         </a>
       ))}
     </div>
@@ -1018,13 +1026,13 @@ function AuroraHome() {
             {d.newArrivals.length} fresh arrivals this week <Icon name="arrow" size={14} />
           </a>
           <h1 className="rise rise-1 font-display mt-7 text-[44px] sm:text-[86px] leading-[0.98] max-w-5xl mx-auto">Jewellery that makes <em>every day</em> brighter.</h1>
-          <p className="rise rise-2 mt-6 text-[17px] sm:text-[20px] leading-relaxed text-[#4B5568] max-w-2xl mx-auto">{storeInfo.tagline}. Carefully selected and delivered with care.</p>
+          <p className="rise rise-2 mt-6 text-[17px] sm:text-[20px] leading-relaxed text-[#52525B] max-w-2xl mx-auto">{storeInfo.tagline}. Carefully selected and delivered with care.</p>
           <form onSubmit={search} role="search" className={`rise rise-3 mt-9 mx-auto max-w-xl flex items-center gap-2 p-2 rounded-full ${glass}`}>
-            <span className="pl-3 text-[#8A97A8]"><Icon name="search" size={19} /></span>
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search necklaces, earrings, rings…" aria-label="Search products" className="flex-1 min-w-0 h-11 bg-transparent outline-none text-[15px] text-[var(--st-ink)] placeholder:text-[#8A97A8]" />
+            <span className="pl-3 text-[#8B8B94]"><Icon name="search" size={19} /></span>
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search necklaces, earrings, rings…" aria-label="Search products" className="flex-1 min-w-0 h-11 bg-transparent outline-none text-[15px] text-[var(--st-ink)] placeholder:text-[#8B8B94]" />
             <button type="submit" className="h-11 px-6 rounded-full bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white text-[14px] font-semibold shadow-[0_10px_24px_-12px_var(--st-accent-2)] hover:brightness-110">Search</button>
           </form>
-          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] font-medium text-[#4B5568]">
+          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] font-medium text-[#52525B]">
             <span><span className="text-[#F5B000]">★</span> {d.avgRating.toFixed(1)} from happy shoppers</span>
             <span className="flex items-center gap-1.5"><Icon name="truck" size={15} /> Free delivery over {inr(4999)}</span>
             <span className="flex items-center gap-1.5"><Icon name="refresh" size={15} /> 7-day returns</span>
@@ -1090,8 +1098,8 @@ function AuroraHome() {
               <span className="min-w-0">
                 <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--st-accent)]">Deal of the day</span>
                 <span className="mt-1.5 block font-display text-[20px] sm:text-[26px] leading-tight text-[var(--st-ink)] line-clamp-2">{deal.name}</span>
-                <span className="mt-1.5 block text-[15px] font-bold text-[var(--st-ink)]">{inr(deal.price)} {deal.mrp && <s className="ml-1 text-[13px] font-medium text-[#8A97A8]">{inr(deal.mrp)}</s>}</span>
-                <span className="mt-3 flex items-center gap-2 text-[12px] font-semibold text-[#4B5568]">Ends in <Countdown className="min-w-[30px] h-8 px-1.5 rounded-lg bg-[var(--st-ink)] text-white text-[13px] font-bold flex items-center justify-center tabular-nums" /></span>
+                <span className="mt-1.5 block text-[15px] font-bold text-[var(--st-ink)]">{inr(deal.price)} {deal.mrp && <s className="ml-1 text-[13px] font-medium text-[#8B8B94]">{inr(deal.mrp)}</s>}</span>
+                <span className="mt-3 flex items-center gap-2 text-[12px] font-semibold text-[#52525B]">Ends in <Countdown className="min-w-[30px] h-8 px-1.5 rounded-lg bg-[var(--st-ink)] text-white text-[13px] font-bold flex items-center justify-center tabular-nums" /></span>
               </span>
             </a>
           )}
@@ -1099,7 +1107,7 @@ function AuroraHome() {
             <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--st-accent)] to-[var(--st-accent-2)] text-white flex items-center justify-center shadow-[0_12px_24px_-12px_var(--st-accent-2)]"><Icon name="truck" size={22} /></span>
             <span>
               <span className="block font-display text-[22px] leading-tight text-[var(--st-ink)]">Free delivery</span>
-              <span className="block mt-1 text-[13.5px] text-[#4B5568]">On orders over {inr(4999)}, dispatched in 48 hours.</span>
+              <span className="block mt-1 text-[13.5px] text-[#52525B]">On orders over {inr(4999)}, dispatched in 48 hours.</span>
             </span>
           </div>
           {third && (
@@ -1129,7 +1137,7 @@ function AuroraHome() {
         <AuroraHeading eyebrow="Shop the edit" title={<>Picked for <em>you</em></>}>
           <div role="tablist" aria-label="Collections" className={`flex gap-1 p-1.5 rounded-full self-start sm:self-auto ${glass}`}>
             {(Object.keys(tabs) as (keyof typeof tabs)[]).map((key) => (
-              <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`h-10 px-5 rounded-full text-[13.5px] font-semibold transition-all ${tab === key ? 'bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white shadow-[0_8px_20px_-10px_var(--st-accent-2)]' : 'text-[#4B5568] hover:text-[var(--st-ink)]'}`}>{tabs[key][0]}</button>
+              <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`h-10 px-5 rounded-full text-[13.5px] font-semibold transition-all ${tab === key ? 'bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white shadow-[0_8px_20px_-10px_var(--st-accent-2)]' : 'text-[#52525B] hover:text-[var(--st-ink)]'}`}>{tabs[key][0]}</button>
             ))}
           </div>
         </AuroraHeading>
@@ -1140,12 +1148,12 @@ function AuroraHome() {
         <AuroraHeading eyebrow="Loved by customers" title={<>Real people, <em>real reviews</em></>} />
         <div className="columns-1 md:columns-3 gap-4">
           {REVIEWS.map((r, i) => (
-            <figure key={r.name} className={`mb-4 break-inside-avoid rounded-[28px] p-6 sm:p-7 ${glass}`}>
-              <p className="text-[#F5B000] tracking-[0.15em]">★★★★★</p>
+            <figure key={r.id} className={`mb-4 break-inside-avoid rounded-[28px] p-6 sm:p-7 ${glass}`}>
+              <p className="text-[#F5B000] tracking-[0.15em]">{'★'.repeat(r.rating)}</p>
               <blockquote className={`mt-3 leading-relaxed text-[var(--st-ink)] ${i === 1 ? 'text-[19px] sm:text-[21px] font-semibold' : 'text-[16px]'}`}>“{r.text}”</blockquote>
               <figcaption className="mt-5 flex items-center gap-3">
                 <span className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--st-accent)] to-[var(--st-accent-2)] text-white text-[13px] font-bold flex items-center justify-center">{r.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2)}</span>
-                <span className="text-[14px] font-semibold text-[var(--st-ink)]">{r.name} <span className="font-normal text-[#8A97A8]">· {r.city}</span></span>
+                <span className="text-[14px] font-semibold text-[var(--st-ink)]">{r.name} <span className="font-normal text-[#8B8B94]">· {r.city}</span></span>
               </figcaption>
             </figure>
           ))}
@@ -1169,6 +1177,739 @@ function AuroraHome() {
               </form>
             )}
           </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+// =============================================================================
+// Shared bits for the four newer themes
+// =============================================================================
+
+const PRICE_TILES = [
+  { key: 'under5k', label: 'Under', amount: '₹5,000', note: 'Everyday pieces and easy gifts' },
+  { key: '5to15k', label: 'From', amount: '₹5,000', note: 'Signature studs, chains and rings' },
+  { key: '15to50k', label: 'From', amount: '₹15,000', note: 'Statement sets for big days' },
+  { key: 'over50k', label: 'Above', amount: '₹50,000', note: 'Heirloom and bridal jewellery' },
+];
+
+const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+function Subscribe({ render }: { render: (props: { email: string; setEmail: (v: string) => void; joined: boolean; submit: (e: FormEvent) => void }) => ReactNode }) {
+  const [email, setEmail] = useState('');
+  const [joined, setJoined] = useState(false);
+  return <>{render({ email, setEmail, joined, submit: (e) => { e.preventDefault(); setJoined(true); } })}</>;
+}
+
+// =============================================================================
+// Maison: plum-black luxe, rose gold, arches and a turning seal
+// =============================================================================
+
+function MaisonHeading({ eyebrow, title, center = false, light = false }: { eyebrow: string; title: ReactNode; center?: boolean; light?: boolean }) {
+  return (
+    <div className={center ? 'text-center' : ''}>
+      <p className={`inline-flex items-center gap-3 text-[11.5px] font-semibold uppercase tracking-[0.32em] ${light ? 'text-[var(--st-accent-light)]' : 'text-[var(--st-accent)]'}`}>
+        <span className="w-8 h-px bg-current" />{eyebrow}{center && <span className="w-8 h-px bg-current" />}
+      </p>
+      <h2 className={`font-display mt-4 text-[34px] sm:text-[52px] leading-[1.04] ${light ? 'text-white' : 'text-[var(--st-ink)]'}`}>{title}</h2>
+    </div>
+  );
+}
+
+function MaisonHome() {
+  const REVIEWS = useHomeReviews(5);
+  const d = useHomeData();
+  const storeInfo = useStoreDetails();
+  const sealId = useId();
+  const [tab, setTab] = useState<'best' | 'fresh' | 'loved'>('best');
+  const [quote, setQuote] = useSlideIndex(REVIEWS.length, 7000);
+  const tabs = { best: ['Bestsellers', d.bestsellers], fresh: ['New in', d.newArrivals.length ? d.newArrivals : d.inStock], loved: ['Most loved', d.topRated] } as const;
+  const [hero, second] = [d.featured[0], d.featured[1] ?? d.featured[0]];
+  const promise = d.categories[4] ?? d.categories[0];
+  const review = REVIEWS[quote];
+
+  return (
+    <>
+      <section className="on-dark relative overflow-hidden bg-[var(--st-ink)] text-white">
+        <span aria-hidden="true" className="absolute -top-40 right-[18%] w-[560px] h-[560px] rounded-full bg-[var(--st-accent)]/25 blur-[140px]" />
+        <span aria-hidden="true" className="absolute -bottom-52 -left-24 w-[460px] h-[460px] rounded-full bg-[var(--st-accent-2)]/15 blur-[120px]" />
+        <div className={`${T.shell} relative grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-8 items-center py-16 sm:py-24`}>
+          <div>
+            <p className="rise inline-flex items-center gap-3 text-[11.5px] font-semibold uppercase tracking-[0.32em] text-[var(--st-accent-light)]"><span className="w-10 h-px bg-current" />The Maison collection</p>
+            <h1 className="rise rise-1 font-display mt-6 text-[46px] sm:text-[82px] leading-[0.98]">Crafted to be <em>treasured</em>, worn every day.</h1>
+            <p className="rise rise-2 mt-6 text-[16.5px] leading-relaxed text-white/70 max-w-lg">{storeInfo.tagline}. Hallmarked metals, hand-set stones and gift-ready boxes, delivered across India.</p>
+            <div className="rise rise-3 mt-9 flex flex-wrap gap-3">
+              <Button href="#/shop" variant="accent">Shop the collection <Icon name="arrow" size={16} /></Button>
+              <Button href={shopHref({ sort: 'newest' })} variant="ghost">New arrivals</Button>
+            </div>
+            <dl className="mt-12 grid grid-cols-3 max-w-md border-t border-white/15 pt-6">
+              {[[`${d.avgRating.toFixed(1)}★`, 'Average rating'], [`${d.products.length}+`, 'Designs'], ['7 days', 'Easy returns']].map(([value, label], i) => (
+                <div key={label} className={i ? 'pl-5 border-l border-white/15' : ''}>
+                  <dt className="sr-only">{label}</dt>
+                  <dd className="font-display text-[28px] sm:text-[32px] leading-none text-[var(--st-accent-light)]">{value}</dd>
+                  <dd className="mt-2 text-[12px] uppercase tracking-[0.16em] text-white/55">{label}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="hero-right relative h-[460px] sm:h-[600px]">
+            {hero && (
+              <a href={`#/product/${hero.id}`} aria-label={hero.name} className="group absolute right-0 top-0 w-[70%] h-[88%] rounded-t-full rounded-b-[30px] p-2 border border-[var(--st-accent-light)]/40">
+                <span className="block h-full w-full overflow-hidden rounded-t-full rounded-b-[24px] bg-[var(--st-ink-2)]">
+                  <Photo src={productPhotos(hero)[0]} alt="" width={900} eager className="h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-105" />
+                </span>
+              </a>
+            )}
+            {second && (
+              <a href={`#/product/${second.id}`} aria-label={second.name} className="group absolute left-0 bottom-0 w-[42%] h-[50%] rounded-t-full rounded-b-[24px] overflow-hidden border-[6px] border-[var(--st-ink)] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.7)]">
+                <Photo src={productPhotos(second)[1] ?? productPhotos(second)[0]} alt="" width={600} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              </a>
+            )}
+            <span aria-hidden="true" className="absolute left-[8%] top-[6%] w-28 h-28 sm:w-36 sm:h-36 text-[var(--st-accent-light)]">
+              <svg viewBox="0 0 120 120" className="atl-spin w-full h-full">
+                <defs><path id={sealId} d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1 -92 0" /></defs>
+                <text fontSize="10" letterSpacing="3.6" fill="currentColor" fontWeight="600"><textPath href={`#${sealId}`}>HANDCRAFTED • HALLMARKED •</textPath></text>
+              </svg>
+              <span className="absolute inset-0 flex items-center justify-center"><Icon name="spark" size={26} /></span>
+            </span>
+            {hero && (
+              <span className="absolute right-3 sm:right-6 bottom-6 sm:bottom-10 w-[230px] rounded-2xl bg-white/95 backdrop-blur-md p-4 text-[var(--st-ink)] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.6)] float">
+                <span className="block text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[var(--st-accent)]">Most wished for</span>
+                <span className="mt-1.5 block font-display text-[18px] leading-snug line-clamp-1">{hero.name}</span>
+                <span className="mt-2 flex items-center justify-between text-[13px]"><span className="font-bold">{inr(hero.price)}</span><span className="text-[#F5B000]">★ <span className="text-[#52525B]">{hero.rating.toFixed(1)}</span></span></span>
+              </span>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className={`${T.shell} pt-16 sm:pt-24`}>
+        <MaisonHeading center eyebrow="Shop by category" title={<>Find your <em>forever</em> piece</>} />
+        <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+          {d.categories.slice(0, 5).map((c) => (
+            <a key={c.id} href={shopHref({ cat: c.slug })} className="group text-center">
+              <span className="block aspect-[3/4] rounded-t-full rounded-b-[22px] p-1.5 border border-[var(--st-accent-line)] transition-colors group-hover:border-[var(--st-accent)]">
+                <span className="block h-full w-full overflow-hidden rounded-t-full rounded-b-[18px] bg-[var(--st-accent-soft)]">
+                  <Photo src={c.image} alt="" width={500} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                </span>
+              </span>
+              <span className="mt-4 block font-display text-[20px] sm:text-[22px] text-[var(--st-ink)]">{c.name}</span>
+              <span className="mt-1 block text-[12px] uppercase tracking-[0.18em] text-[#8B8B94]">{d.countIn(c.name)} designs</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${T.shell} pt-16 sm:pt-24`}>
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-9">
+          <MaisonHeading eyebrow="The edit" title={<>Chosen with <em>care</em></>} />
+          <div role="tablist" aria-label="Collections" className="flex gap-6 border-b border-[var(--st-accent-line)]">
+            {(Object.keys(tabs) as (keyof typeof tabs)[]).map((key) => (
+              <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`-mb-px pb-3 text-[12px] font-semibold uppercase tracking-[0.18em] border-b-2 transition-colors ${tab === key ? 'border-[var(--st-accent)] text-[var(--st-ink)]' : 'border-transparent text-[#8B8B94] hover:text-[var(--st-ink)]'}`}>{tabs[key][0]}</button>
+            ))}
+          </div>
+        </div>
+        <div key={tab} className="fade"><Grid products={tabs[tab][1].slice(0, 8)} className="grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-12" /></div>
+      </section>
+
+      {promise && (
+        <section className={`${T.shell} pt-16 sm:pt-24`}>
+          <div className="grid lg:grid-cols-2 overflow-hidden rounded-[32px] bg-[var(--st-accent-soft)]">
+            <div className="relative min-h-[320px] lg:min-h-[520px]">
+              <Photo src={promise.image} alt="" width={1000} className="absolute inset-0 h-full w-full object-cover" />
+            </div>
+            <div className="p-8 sm:p-14 flex flex-col justify-center">
+              <MaisonHeading eyebrow="The Maison promise" title={<>Made well, <em>made to last</em></>} />
+              <ul className="mt-9 space-y-6">
+                {[['shield', 'BIS hallmarked', 'Every gold and silver piece carries its hallmark and a certificate.'], ['gift', 'Gift-wrapped, free', 'A keepsake box and a handwritten note with every order.'], ['refresh', '7-day easy returns', 'Not quite right? Send it back, no questions asked.']].map(([icon, title, text]) => (
+                  <li key={title} className="flex gap-4">
+                    <span className="w-12 h-12 shrink-0 rounded-full bg-white text-[var(--st-accent)] flex items-center justify-center shadow-sm"><Icon name={icon} size={20} /></span>
+                    <span><span className="block font-display text-[20px] text-[var(--st-ink)]">{title}</span><span className="mt-1 block text-[14.5px] leading-relaxed text-[#52525B]">{text}</span></span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-10"><Button href="#/about" variant="ink">Our story <Icon name="arrow" size={16} /></Button></div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className={`${T.shell} pt-16 sm:pt-24`}>
+        <MaisonHeading center eyebrow="Gifting" title={<>Gifts for every <em>budget</em></>} />
+        <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          {PRICE_TILES.map((t, i) => (
+            <a key={t.key} href={shopHref({ price: t.key })} className={`group relative overflow-hidden rounded-[26px] p-6 sm:p-8 min-h-[200px] flex flex-col justify-between transition-transform duration-500 hover:-translate-y-1 ${i === 3 ? 'on-dark bg-[var(--st-ink)] text-white' : 'bg-white border border-[var(--st-accent-line)] text-[var(--st-ink)]'}`}>
+              <span className={`text-[11.5px] font-semibold uppercase tracking-[0.24em] ${i === 3 ? 'text-[var(--st-accent-light)]' : 'text-[var(--st-accent)]'}`}>{t.label}</span>
+              <span>
+                <span className="block font-display text-[36px] sm:text-[46px] leading-none">{t.amount}</span>
+                <span className={`mt-3 block text-[13.5px] ${i === 3 ? 'text-white/65' : 'text-[#52525B]'}`}>{t.note}</span>
+              </span>
+              <span className={`absolute top-6 right-6 w-10 h-10 rounded-full flex items-center justify-center transition-transform duration-500 group-hover:rotate-[-45deg] ${i === 3 ? 'bg-[var(--st-accent)]' : 'bg-[var(--st-accent-soft)] text-[var(--st-accent)]'}`}><Icon name="arrow" size={16} /></span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {review && (
+        <section className="on-dark mt-16 sm:mt-24 relative overflow-hidden bg-[var(--st-ink)] text-white py-20 sm:py-28">
+          <span aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 -top-40 w-[700px] h-[400px] rounded-full bg-[var(--st-accent)]/20 blur-[120px]" />
+          <div className={`${T.shell} relative text-center max-w-4xl`}>
+            <p className="text-[#F5C451] tracking-[0.3em] text-[18px]" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}</p>
+            <blockquote key={review.id} className="fade mt-7 font-display text-[26px] sm:text-[42px] leading-[1.25]">“{review.text}”</blockquote>
+            <p className="mt-8 text-[12.5px] font-semibold uppercase tracking-[0.24em] text-[var(--st-accent-light)]">{review.name} · {review.city}</p>
+            {REVIEWS.length > 1 && (
+              <div className="mt-8 flex justify-center gap-2">
+                {REVIEWS.map((r, i) => <button key={r.id} onClick={() => setQuote(i)} aria-label={`Show review ${i + 1}`} aria-current={i === quote} className={`h-1.5 rounded-full transition-all ${i === quote ? 'w-10 bg-[var(--st-accent-light)]' : 'w-4 bg-white/25 hover:bg-white/50'}`} />)}
+              </div>
+            )}
+            <a href="#/reviews" className="mt-9 inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.18em] text-white/75 hover:text-white">Read all reviews <Icon name="arrow" size={15} /></a>
+          </div>
+        </section>
+      )}
+
+      <section className={`${T.shell} py-16 sm:py-24 text-center`}>
+        <MaisonHeading center eyebrow="The letter" title={<>First look at <em>new pieces</em></>} />
+        <Subscribe render={({ email, setEmail, joined, submit }) => joined
+          ? <p role="status" className="mt-8 inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--st-accent)]"><Icon name="check" size={18} /> Thank you, you&apos;re on the list.</p>
+          : (
+            <form onSubmit={submit} className="mt-9 mx-auto max-w-lg flex items-center gap-3 border-b border-[var(--st-ink)]/25 focus-within:border-[var(--st-accent)]">
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email address" aria-label="Email address" className="flex-1 min-w-0 h-14 bg-transparent outline-none text-[16px] text-[var(--st-ink)] placeholder:text-[#8B8B94]" />
+              <button type="submit" className="h-10 px-1 text-[12px] font-semibold uppercase tracking-[0.2em] text-[var(--st-accent)] flex items-center gap-2">Subscribe <Icon name="arrow" size={15} /></button>
+            </form>
+          )} />
+      </section>
+    </>
+  );
+}
+
+// =============================================================================
+// Pearl: a bright product showcase, spotlight pedestal and feature tiles
+// =============================================================================
+
+function PearlHeading({ title, sub, href }: { title: ReactNode; sub?: string; href?: string }) {
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8">
+      <div>
+        <h2 className="font-display text-[32px] sm:text-[48px] leading-[1.05] text-[var(--st-ink)]">{title}</h2>
+        {sub && <p className="mt-2 text-[17px] text-[#6E6E73]">{sub}</p>}
+      </div>
+      {href && <a href={href} className="shrink-0 text-[15px] font-medium text-[var(--st-accent)] hover:underline">See all ›</a>}
+    </div>
+  );
+}
+
+function PearlHome() {
+  const REVIEWS = useHomeReviews();
+  const d = useHomeData();
+  const storeInfo = useStoreDetails();
+  const picks = d.featured.slice(0, 4);
+  const [index, setIndex] = useSlideIndex(picks.length, 5000);
+  const spot = picks[index];
+  const [dark, light] = [d.categories[4] ?? d.categories[0], d.categories[2] ?? d.categories[1]];
+
+  return (
+    <>
+      <section className="relative overflow-hidden pt-14 sm:pt-20 pb-12 bg-[radial-gradient(ellipse_at_50%_70%,var(--st-accent-soft),transparent_65%)]">
+        <div className={`${T.shell} text-center`}>
+          <p className="rise text-[15px] sm:text-[17px] font-semibold text-[var(--st-accent)]">New season at {storeInfo.name}</p>
+          <h1 className="rise rise-1 font-display mt-3 text-[48px] sm:text-[92px] leading-[0.98] text-[var(--st-ink)] max-w-5xl mx-auto">Brilliance, <em>perfected</em>.</h1>
+          <p className="rise rise-2 mt-5 text-[18px] sm:text-[21px] leading-relaxed text-[#6E6E73] max-w-2xl mx-auto">{storeInfo.tagline}. Certified, hallmarked and delivered free.</p>
+          <div className="rise rise-3 mt-8 flex flex-wrap justify-center items-center gap-4">
+            <Button href="#/shop" variant="accent">Shop now</Button>
+            {spot && <a href={`#/product/${spot.id}`} className="text-[16px] font-medium text-[var(--st-accent)] hover:underline">See this piece ›</a>}
+          </div>
+        </div>
+        {spot && (
+          <div className="relative mt-10 sm:mt-14 flex flex-col items-center">
+            <span aria-hidden="true" className="pearl-glow absolute top-6 w-[340px] h-[340px] sm:w-[520px] sm:h-[520px] rounded-full bg-[radial-gradient(circle,var(--st-accent-light),transparent_68%)] blur-2xl" />
+            <a key={spot.id} href={`#/product/${spot.id}`} aria-label={spot.name} className="fade relative block w-[280px] h-[280px] sm:w-[420px] sm:h-[420px] rounded-full overflow-hidden ring-[10px] ring-white shadow-[0_50px_90px_-40px_rgba(17,18,22,0.55)]">
+              <Photo src={productPhotos(spot)[0]} alt="" width={900} eager className="h-full w-full object-cover" />
+            </a>
+            <span aria-hidden="true" className="relative -mt-6 w-[300px] sm:w-[460px] h-10 rounded-[50%] bg-[var(--st-ink)]/10 blur-md" />
+            <div className="relative mt-2 text-center">
+              <p className="text-[19px] sm:text-[22px] font-semibold text-[var(--st-ink)]">{spot.name}</p>
+              <p className="mt-1 text-[15px] text-[#6E6E73]">From <span className="font-semibold text-[var(--st-ink)]">{inr(spot.price)}</span> · <span className="text-[#F5B000]">★</span> {spot.rating.toFixed(1)} ({spot.reviews.toLocaleString('en-IN')})</p>
+            </div>
+            <div role="tablist" aria-label="Featured pieces" className="relative mt-6 flex gap-3 p-2 rounded-full bg-white shadow-[0_12px_30px_-18px_rgba(17,18,22,0.4)]">
+              {picks.map((p, i) => (
+                <button key={p.id} role="tab" aria-selected={i === index} aria-label={p.name} onClick={() => setIndex(i)} className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden transition-all ${i === index ? 'ring-2 ring-[var(--st-accent)] ring-offset-2' : 'opacity-60 hover:opacity-100'}`}>
+                  <Photo src={productPhotos(p)[0]} alt="" width={120} className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className={`${T.shell} pt-14 sm:pt-20`}>
+        <PearlHeading title={<>Explore the range.</>} sub="Find the piece that feels like you." href="#/shop" />
+        <div className="flex gap-4 overflow-x-auto snap-x pb-4 [scrollbar-width:none]">
+          {d.categories.map((c) => (
+            <a key={c.id} href={shopHref({ cat: c.slug })} className="group snap-start shrink-0 w-[220px] sm:w-[250px] rounded-[26px] bg-white p-3 shadow-[0_2px_12px_rgba(17,18,22,0.06)] transition-shadow hover:shadow-[0_24px_40px_-24px_rgba(17,18,22,0.35)]">
+              <span className="block aspect-square overflow-hidden rounded-[20px] bg-[var(--st-page)]">
+                <Photo src={c.image} alt="" width={500} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              </span>
+              <span className="block px-2 pt-4 pb-2">
+                <span className="block text-[17px] font-semibold text-[var(--st-ink)]">{c.name}</span>
+                <span className="mt-1 block text-[13.5px] text-[#6E6E73]">{d.countIn(c.name)} designs</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${T.shell} pt-10 sm:pt-14 grid md:grid-cols-2 gap-4 sm:gap-5`}>
+        {dark && (
+          <a href={shopHref({ cat: dark.slug })} className="on-dark group relative overflow-hidden rounded-[32px] bg-[var(--st-deep)] text-white min-h-[480px] sm:min-h-[580px] flex flex-col items-center text-center pt-12 px-6">
+            <span className="relative z-10 text-[15px] font-semibold text-[var(--st-accent-light)]">{dark.name}</span>
+            <span className="relative z-10 mt-2 font-display text-[34px] sm:text-[46px] leading-[1.05]">Made for the <em>big day</em>.</span>
+            <span className="relative z-10 mt-4 flex gap-5 text-[15px] font-medium"><span className="text-[var(--st-accent-light)] group-hover:underline">Shop ›</span></span>
+            <Photo src={dark.image} alt="" width={900} className="absolute inset-x-0 bottom-0 h-[60%] w-full object-cover transition-transform duration-1000 group-hover:scale-105 [mask-image:linear-gradient(to_bottom,transparent,black_35%)]" />
+          </a>
+        )}
+        {light && (
+          <a href={shopHref({ cat: light.slug })} className="group relative overflow-hidden rounded-[32px] bg-white min-h-[480px] sm:min-h-[580px] flex flex-col items-center text-center pt-12 px-6">
+            <span className="relative z-10 text-[15px] font-semibold text-[var(--st-accent)]">{light.name}</span>
+            <span className="relative z-10 mt-2 font-display text-[34px] sm:text-[46px] leading-[1.05] text-[var(--st-ink)]">Every day, <em>a little brighter</em>.</span>
+            <span className="relative z-10 mt-4 text-[15px] font-medium text-[var(--st-accent)] group-hover:underline">Shop ›</span>
+            <Photo src={light.image} alt="" width={900} className="absolute inset-x-0 bottom-0 h-[60%] w-full object-cover transition-transform duration-1000 group-hover:scale-105 [mask-image:linear-gradient(to_bottom,transparent,black_35%)]" />
+          </a>
+        )}
+      </section>
+
+      <section className={`${T.shell} pt-14 sm:pt-20`}>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {[['shield', 'Certified purity', 'BIS hallmark on every piece'], ['truck', 'Free delivery', `On orders over ${inr(4999)}`], ['refresh', 'Easy returns', 'Within 7 days of delivery'], ['gift', 'Gift ready', 'Wrapped free, with a note']].map(([icon, title, text]) => (
+            <div key={title} className="rounded-[24px] bg-white p-6">
+              <span className="text-[var(--st-accent)]"><Icon name={icon} size={28} /></span>
+              <p className="mt-4 text-[17px] font-semibold text-[var(--st-ink)]">{title}</p>
+              <p className="mt-1 text-[14px] text-[#6E6E73]">{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${T.shell} pt-14 sm:pt-20`}>
+        <PearlHeading title={<>The latest. <span className="text-[#6E6E73]">Take a look at what&apos;s new.</span></>} href={shopHref({ sort: 'newest' })} />
+        <Grid products={d.bestsellers.slice(0, 8)} className="grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5" />
+      </section>
+
+      {REVIEWS.length > 0 && (
+        <section className={`${T.shell} pt-14 sm:pt-20`}>
+          <PearlHeading title={<>Loved by <em>customers</em>.</>} href="#/reviews" />
+          <div className="grid md:grid-cols-3 gap-4">
+            {REVIEWS.map((r) => (
+              <figure key={r.id} className="rounded-[26px] bg-white p-7">
+                <p className="text-[#F5B000] tracking-[0.12em]">{'★'.repeat(r.rating)}</p>
+                <blockquote className="mt-3 text-[17px] leading-relaxed text-[var(--st-ink)]">{r.text}</blockquote>
+                <figcaption className="mt-5 text-[14px] text-[#6E6E73]"><span className="font-semibold text-[var(--st-ink)]">{r.name}</span> · {r.city}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className={`${T.shell} py-14 sm:py-20`}>
+        <div className="rounded-[32px] bg-white px-6 py-14 text-center">
+          <h2 className="font-display text-[30px] sm:text-[44px] leading-tight text-[var(--st-ink)]">Get the news <em>first</em>.</h2>
+          <p className="mt-2 text-[17px] text-[#6E6E73]">New arrivals and members-only offers, straight to your inbox.</p>
+          <Subscribe render={({ email, setEmail, joined, submit }) => joined
+            ? <p role="status" className="mt-7 inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--st-accent)]"><Icon name="check" size={18} /> You&apos;re subscribed.</p>
+            : (
+              <form onSubmit={submit} className="mt-7 mx-auto max-w-md flex gap-2">
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" aria-label="Email address" className="flex-1 min-w-0 h-12 px-5 rounded-full bg-[var(--st-page)] border border-[#E5E5EA] text-[15px] text-[var(--st-ink)] outline-none focus:border-[var(--st-accent)]" />
+                <button type="submit" className="h-12 px-6 rounded-full bg-[var(--st-accent)] text-white text-[15px] font-semibold hover:bg-[var(--st-accent-dark)]">Subscribe</button>
+              </form>
+            )} />
+        </div>
+      </section>
+    </>
+  );
+}
+
+// =============================================================================
+// Jade: emerald and gold, full-screen photo hero and a shop-the-look lookbook
+// =============================================================================
+
+const HOTSPOTS = [{ x: 30, y: 34 }, { x: 64, y: 52 }, { x: 42, y: 74 }];
+
+function JadeHeading({ eyebrow, title, light = false }: { eyebrow: string; title: ReactNode; light?: boolean }) {
+  return (
+    <div>
+      <p className={`text-[11.5px] font-medium uppercase tracking-[0.34em] ${light ? 'text-[var(--st-accent-light)]' : 'text-[#9A8656]'}`}>{eyebrow}</p>
+      <h2 className={`font-display mt-4 text-[32px] sm:text-[50px] leading-[1.08] ${light ? 'text-white' : 'text-[var(--st-ink)]'}`}>{title}</h2>
+    </div>
+  );
+}
+
+function JadeHome() {
+  const REVIEWS = useHomeReviews();
+  const d = useHomeData();
+  const storeInfo = useStoreDetails();
+  const scenes = d.categories.slice(0, 3);
+  const [slide, setSlide] = useSlideIndex(scenes.length, 6500);
+  const [pin, setPin] = useState(0);
+  const look = d.categories[0];
+  const pinned = d.featured.slice(0, 3);
+  const deal = d.byDiscount[0];
+  const [quote, setQuote] = useSlideIndex(REVIEWS.length, 7000);
+  const review = REVIEWS[quote];
+
+  return (
+    <>
+      <section className="on-dark relative -mt-[72px] lg:-mt-[84px] overflow-hidden bg-[var(--st-deep)] text-white min-h-[min(100svh,880px)] flex items-end">
+        {scenes.map((c, i) => (
+          <Photo key={c.id} src={c.image} alt="" width={1800} eager={i === 0} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms] ${i === slide ? 'opacity-100 kenburns' : 'opacity-0'}`} />
+        ))}
+        <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[var(--st-deep)] via-[var(--st-deep)]/35 to-[var(--st-deep)]/40" />
+        <div className={`${T.shell} relative w-full pb-14 sm:pb-20 pt-40 grid lg:grid-cols-[1fr_auto] gap-10 items-end`}>
+          <div>
+            <p className="rise text-[12px] font-medium uppercase tracking-[0.4em] text-[var(--st-accent-light)]">{scenes[slide]?.name ?? 'The collection'}</p>
+            <h1 className="rise rise-1 font-display mt-5 text-[46px] sm:text-[96px] leading-[0.98] max-w-4xl">Quiet <em>luxury</em>, made to be seen.</h1>
+            <p className="rise rise-2 mt-6 text-[16.5px] sm:text-[18px] leading-relaxed text-white/75 max-w-xl">{storeInfo.tagline}.</p>
+            <div className="rise rise-3 mt-9 flex flex-wrap gap-3">
+              <Button href="#/shop" variant="light">Discover the collection</Button>
+              <Button href={shopHref({ sort: 'newest' })} variant="ghost">New in</Button>
+            </div>
+          </div>
+          {scenes.length > 1 && (
+            <div className="flex lg:flex-col gap-3 lg:w-[220px]">
+              {scenes.map((c, i) => (
+                <button key={c.id} onClick={() => setSlide(i)} aria-label={`Show ${c.name}`} aria-current={i === slide} className="group flex-1 text-left">
+                  <span className="block h-[2px] bg-white/25 overflow-hidden">{i === slide && <span className="block h-full bg-[var(--st-accent-light)] progress-7" />}</span>
+                  <span className={`mt-3 flex items-baseline gap-3 text-[12px] uppercase tracking-[0.22em] transition-colors ${i === slide ? 'text-white' : 'text-white/50 group-hover:text-white/80'}`}><span className="tabular-nums">0{i + 1}</span><span className="hidden sm:inline">{c.name}</span></span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className={`${T.shell} py-16 sm:py-24 text-center`}>
+        <p className="text-[11.5px] font-medium uppercase tracking-[0.34em] text-[#9A8656]">Since day one</p>
+        <p className="mt-6 font-display text-[26px] sm:text-[40px] leading-[1.3] text-[var(--st-ink)] max-w-5xl mx-auto">Jewellery shaped by hand, set with care and finished in <em>emerald, gold and light</em> — to be worn now and handed down later.</p>
+      </section>
+
+      {look && pinned.length > 0 && (
+        <section className="bg-[var(--st-accent-soft)] py-16 sm:py-24">
+          <div className={`${T.shell} grid lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-16 items-center`}>
+            <div className="relative aspect-[4/5] sm:aspect-[5/4] overflow-hidden rounded-[18px]">
+              <Photo src={look.image} alt="" width={1400} className="absolute inset-0 h-full w-full object-cover" />
+              {pinned.map((p, i) => (
+                <button key={p.id} onClick={() => setPin(i)} aria-label={`Show ${p.name}`} aria-pressed={pin === i} className="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center" style={{ left: `${HOTSPOTS[i].x}%`, top: `${HOTSPOTS[i].y}%` }}>
+                  <span className="jade-ping absolute inset-0 rounded-full bg-white/60" />
+                  <span className={`relative w-7 h-7 rounded-full border-2 border-white flex items-center justify-center text-[12px] font-semibold transition-colors ${pin === i ? 'bg-[var(--st-accent-light)] text-[var(--st-ink)]' : 'bg-[var(--st-ink)]/70 text-white'}`}>{i + 1}</span>
+                </button>
+              ))}
+            </div>
+            <div>
+              <JadeHeading eyebrow="Shop the look" title={<>Styled <em>together</em></>} />
+              <p className="mt-4 text-[16px] leading-relaxed text-[#52525B] max-w-md">Tap a number on the photo to see each piece in this look.</p>
+              <ul className="mt-8 space-y-3">
+                {pinned.map((p, i) => (
+                  <li key={p.id}>
+                    <a href={`#/product/${p.id}`} onMouseEnter={() => setPin(i)} className={`flex items-center gap-4 rounded-[14px] p-3 transition-all ${pin === i ? 'bg-white shadow-[0_18px_40px_-24px_rgba(13,36,30,0.45)]' : 'hover:bg-white/60'}`}>
+                      <span className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[12px] font-semibold ${pin === i ? 'bg-[var(--st-accent)] text-white' : 'bg-white text-[var(--st-ink)]'}`}>{i + 1}</span>
+                      <Photo src={productPhotos(p)[0]} alt="" width={200} className="w-16 h-16 rounded-[10px] object-cover shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[15.5px] text-[var(--st-ink)] truncate">{p.name}</span>
+                        <span className="block mt-0.5 text-[14px] font-medium text-[var(--st-accent)]">{inr(p.price)}</span>
+                      </span>
+                      <Icon name="arrow" size={18} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className={`${T.shell} pt-16 sm:pt-24`}>
+        <div className="flex items-end justify-between gap-4 mb-9">
+          <JadeHeading eyebrow="Collections" title={<>Find your <em>signature</em></>} />
+          <TextLink href="#/shop">All jewellery</TextLink>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          {d.categories.slice(0, 5).map((c, i) => (
+            <a key={c.id} href={shopHref({ cat: c.slug })} className={`on-dark group relative overflow-hidden rounded-[14px] bg-[var(--st-ink)] text-white aspect-[3/4] ${i === 0 ? 'col-span-2 lg:col-span-1' : ''}`}>
+              <Photo src={c.image} alt="" width={600} className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-1000 group-hover:scale-110" />
+              <span className="absolute inset-0 bg-gradient-to-t from-[var(--st-deep)]/85 to-transparent" />
+              <span className="absolute left-5 top-5 text-[12px] tracking-[0.2em] text-[var(--st-accent-light)]">0{i + 1}</span>
+              <span className="absolute left-5 right-5 bottom-5">
+                <span className="block font-display text-[20px] sm:text-[22px] leading-tight">{c.name}</span>
+                <span className="mt-2 block h-px w-8 bg-[var(--st-accent-light)] transition-all duration-500 group-hover:w-full" />
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${T.shell} pt-16 sm:pt-24`}>
+        <div className="flex items-end justify-between gap-4 mb-9">
+          <JadeHeading eyebrow="Most coveted" title={<>The <em>bestsellers</em></>} />
+          <TextLink href={shopHref({ sort: 'rating' })}>View all</TextLink>
+        </div>
+        <Grid products={d.bestsellers.slice(0, 8)} className="grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5" />
+      </section>
+
+      {deal && (
+        <section className={`${T.shell} pt-16 sm:pt-24`}>
+          <a href={`#/product/${deal.id}`} className="on-dark group grid md:grid-cols-2 overflow-hidden rounded-[18px] bg-[var(--st-ink)] text-white">
+            <span className="relative min-h-[300px] md:min-h-[440px]">
+              <Photo src={productPhotos(deal)[0]} alt="" width={1000} className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            </span>
+            <span className="relative p-8 sm:p-14 flex flex-col justify-center">
+              <span aria-hidden="true" className="atl-lattice absolute inset-0 opacity-[0.07]" />
+              <span className="relative text-[11.5px] font-medium uppercase tracking-[0.34em] text-[var(--st-accent-light)]">Today&apos;s private price · {percentOff(deal)}% off</span>
+              <span className="relative mt-4 font-display text-[30px] sm:text-[44px] leading-[1.1]">{deal.name}</span>
+              <span className="relative mt-4 text-[20px]">{inr(deal.price)} {deal.mrp && <s className="ml-2 text-[15px] text-white/50">{inr(deal.mrp)}</s>}</span>
+              <span className="relative mt-8 flex items-center gap-4 text-[12px] uppercase tracking-[0.22em] text-white/65">Ends in <Countdown className="min-w-[46px] h-12 px-2 border border-[var(--st-accent-light)]/50 text-[var(--st-accent-light)] text-[18px] flex items-center justify-center tabular-nums" /></span>
+            </span>
+          </a>
+        </section>
+      )}
+
+      {review && (
+        <section className={`${T.shell} pt-16 sm:pt-24 text-center`}>
+          <p className="text-[11.5px] font-medium uppercase tracking-[0.34em] text-[#9A8656]">In their words</p>
+          <blockquote key={review.id} className="fade mt-6 font-display text-[24px] sm:text-[36px] leading-[1.35] text-[var(--st-ink)] max-w-4xl mx-auto">“{review.text}”</blockquote>
+          <p className="mt-6 text-[13px] uppercase tracking-[0.22em] text-[#71717A]">{review.name} · {review.city}</p>
+          {REVIEWS.length > 1 && (
+            <div className="mt-7 flex justify-center gap-2">
+              {REVIEWS.map((r, i) => <button key={r.id} onClick={() => setQuote(i)} aria-label={`Show review ${i + 1}`} aria-current={i === quote} className={`h-[3px] transition-all ${i === quote ? 'w-10 bg-[var(--st-accent)]' : 'w-5 bg-[var(--st-ink)]/20'}`} />)}
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className={`${T.shell} py-16 sm:py-24`}>
+        <div className="border-t border-[var(--st-accent-line)] pt-14 grid lg:grid-cols-2 gap-8 items-end">
+          <JadeHeading eyebrow="The jade letter" title={<>Private previews, <em>first</em></>} />
+          <Subscribe render={({ email, setEmail, joined, submit }) => joined
+            ? <p role="status" className="text-[15px] text-[var(--st-accent)] flex items-center gap-2"><Icon name="check" size={18} /> Thank you, you&apos;re on the list.</p>
+            : (
+              <form onSubmit={submit} className="flex items-center gap-3 border-b border-[var(--st-ink)]/30 focus-within:border-[var(--st-accent)]">
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email address" aria-label="Email address" className="flex-1 min-w-0 h-14 bg-transparent outline-none text-[16px] text-[var(--st-ink)] placeholder:text-[#8B8B94]" />
+                <button type="submit" className="text-[12px] font-medium uppercase tracking-[0.22em] text-[var(--st-accent)] flex items-center gap-2">Join <Icon name="arrow" size={15} /></button>
+              </form>
+            )} />
+        </div>
+      </section>
+    </>
+  );
+}
+
+// =============================================================================
+// Utsav: festive maroon, marigold and gold, mandalas, toran and arches
+// =============================================================================
+
+function Mandala({ className }: { className: string }) {
+  const petals = Array.from({ length: 16 }, (_, i) => i * 22.5);
+  return (
+    <svg aria-hidden="true" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="0.8" className={className}>
+      <circle cx="100" cy="100" r="97" /><circle cx="100" cy="100" r="90" strokeDasharray="2 4" /><circle cx="100" cy="100" r="56" /><circle cx="100" cy="100" r="22" /><circle cx="100" cy="100" r="9" />
+      {petals.map((deg) => (
+        <g key={deg} transform={`rotate(${deg} 100 100)`}>
+          <path d="M100 22c10 14 10 26 0 34c-10-8-10-20 0-34Z" />
+          <path d="M100 56c6 8 6 14 0 20c-6-6-6-12 0-20Z" />
+          <circle cx="100" cy="12" r="2.2" fill="currentColor" />
+        </g>
+      ))}
+      {petals.map((deg) => <path key={`o${deg}`} transform={`rotate(${deg + 11.25} 100 100)`} d="M100 44c5 5 5 9 0 12c-5-3-5-7 0-12Z" />)}
+    </svg>
+  );
+}
+
+/** A festive bunting of marigold and kumkum flags. */
+function Toran() {
+  return (
+    <div aria-hidden="true" className="absolute inset-x-0 top-0 flex justify-center overflow-hidden z-10">
+      <span className="absolute inset-x-0 top-0 h-[3px] bg-[var(--st-accent-light)]" />
+      {Array.from({ length: 48 }, (_, i) => (
+        <span key={i} className="swing shrink-0 flex flex-col items-center" style={{ animationDelay: `${(i % 6) * 0.25}s` }}>
+          <span className="w-[30px] h-[26px] [clip-path:polygon(0_0,100%_0,50%_100%)]" style={{ background: i % 2 ? 'var(--st-accent-2)' : 'var(--st-accent)' }} />
+          <span className="-mt-1 w-2 h-2 rounded-full bg-[var(--st-accent-light)]" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function UtsavHeading({ eyebrow, title, light = false }: { eyebrow: string; title: ReactNode; light?: boolean }) {
+  return (
+    <div className="text-center">
+      <p className={`inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.28em] ${light ? 'text-[var(--st-accent-light)]' : 'text-[var(--st-accent)]'}`}>
+        <span aria-hidden="true">✦</span>{eyebrow}<span aria-hidden="true">✦</span>
+      </p>
+      <h2 className={`font-display mt-3 text-[38px] sm:text-[58px] leading-[1.02] ${light ? 'text-white' : 'text-[var(--st-ink)]'}`}>{title}</h2>
+      <span aria-hidden="true" className={`mx-auto mt-5 flex items-center justify-center gap-3 ${light ? 'text-[var(--st-accent-light)]' : 'text-[var(--st-accent-2)]'}`}>
+        <span className="w-16 h-px bg-current" /><span className="w-2.5 h-2.5 rotate-45 border border-current" /><span className="w-16 h-px bg-current" />
+      </span>
+    </div>
+  );
+}
+
+function UtsavHome() {
+  const REVIEWS = useHomeReviews();
+  const d = useHomeData();
+  const storeInfo = useStoreDetails();
+  const hero = d.featured[0];
+  const deal = d.byDiscount[0];
+  const bridal = d.categories.find((c) => c.slug === 'bridal') ?? d.categories[0];
+
+  return (
+    <>
+      <section className="on-dark relative overflow-hidden bg-[var(--st-ink)] text-white">
+        <Toran />
+        <span aria-hidden="true" className="atl-lattice absolute inset-0 opacity-[0.07]" />
+        <span aria-hidden="true" className="absolute -right-40 top-1/2 -translate-y-1/2 w-[760px] h-[760px] text-[var(--st-accent-light)] opacity-25"><Mandala className="slow-spin w-full h-full" /></span>
+        <span aria-hidden="true" className="absolute -left-28 -bottom-28 w-[340px] h-[340px] text-[var(--st-accent-light)] opacity-15"><Mandala className="slow-spin w-full h-full" /></span>
+        <span aria-hidden="true" className="absolute left-[30%] top-[20%] w-[500px] h-[500px] rounded-full bg-[var(--st-accent-2)]/20 blur-[130px]" />
+        <div className={`${T.shell} relative grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center pt-24 sm:pt-28 pb-16 sm:pb-24`}>
+          <div className="text-center lg:text-left">
+            <span className="rise inline-flex items-center gap-2 h-9 px-4 rounded-full border border-[var(--st-accent-light)]/60 text-[12px] font-semibold uppercase tracking-[0.22em] text-[var(--st-accent-light)]">✦ Festive edit {new Date().getFullYear()} ✦</span>
+            <h1 className="rise rise-1 font-display mt-7 text-[50px] sm:text-[88px] leading-[0.96]">Celebrate every moment in <em>gold</em>.</h1>
+            <p className="rise rise-2 mt-6 text-[16.5px] sm:text-[18px] leading-relaxed text-white/75 max-w-xl mx-auto lg:mx-0">{storeInfo.tagline}. Temple sets, jhumkas and bangles for weddings, poojas and every festival in between.</p>
+            <div className="rise rise-3 mt-9 flex flex-wrap justify-center lg:justify-start gap-3">
+              <Button href="#/shop" variant="accent">Shop festive <Icon name="arrow" size={16} /></Button>
+              <Button href={shopHref({ cat: bridal?.slug ?? '' })} variant="ghost">Bridal edit</Button>
+            </div>
+            <div className="mt-10 inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-4 rounded-2xl border border-[var(--st-accent-light)]/30 bg-white/5 px-5 py-4 backdrop-blur-sm">
+              <span className="text-[12.5px] font-semibold uppercase tracking-[0.18em] text-[var(--st-accent-light)]">Festive prices end in</span>
+              <Countdown className="min-w-[46px] h-11 px-2 rounded-xl bg-[var(--st-accent-light)] text-[var(--st-ink)] text-[18px] font-bold flex items-center justify-center tabular-nums" />
+            </div>
+          </div>
+          {hero && (
+            <div className="hero-right relative mx-auto w-full max-w-[440px]">
+              <a href={`#/product/${hero.id}`} aria-label={hero.name} className="group block rounded-t-full p-3 border-2 border-[var(--st-accent-light)]/70">
+                <span className="block rounded-t-full p-2 border border-[var(--st-accent-light)]/40">
+                  <span className="block aspect-[3/4] overflow-hidden rounded-t-full bg-[var(--st-ink-2)]">
+                    <Photo src={productPhotos(hero)[0]} alt="" width={800} eager className="h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-105" />
+                  </span>
+                </span>
+              </a>
+              <span className="float absolute -left-4 sm:-left-10 top-[42%] rounded-2xl bg-white text-[var(--st-ink)] px-4 py-3 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.6)] flex items-center gap-3">
+                <span className="w-10 h-10 rounded-full bg-[var(--st-accent-soft)] text-[var(--st-accent)] flex items-center justify-center"><Icon name="shield" size={18} /></span>
+                <span><span className="block text-[13.5px] font-bold">BIS Hallmarked</span><span className="block text-[12px] text-[#71717A]">Certified purity</span></span>
+              </span>
+              <span className="absolute -right-2 sm:-right-6 bottom-[10%] rounded-2xl bg-[var(--st-accent-light)] text-[var(--st-ink)] px-4 py-3 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.6)]">
+                <span className="block font-display text-[26px] leading-none">{inr(hero.price)}</span>
+                <span className="block mt-1 text-[12px] font-semibold line-clamp-1 max-w-[150px]">{hero.name}</span>
+              </span>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className={`${T.shell} pt-16 sm:pt-24`}>
+        <UtsavHeading eyebrow="Shop by category" title={<>Made for every <em>occasion</em></>} />
+        <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+          {d.categories.slice(0, 5).map((c) => (
+            <a key={c.id} href={shopHref({ cat: c.slug })} className="group text-center">
+              <span className="block rounded-t-full p-2 border-2 border-[var(--st-accent-light)] bg-white transition-shadow group-hover:shadow-[0_20px_40px_-20px_var(--st-accent)]">
+                <span className="block aspect-[3/4] overflow-hidden rounded-t-full">
+                  <Photo src={c.image} alt="" width={500} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                </span>
+              </span>
+              <span className="mt-4 block font-display text-[22px] sm:text-[24px] text-[var(--st-ink)]">{c.name}</span>
+              <span className="mt-0.5 block text-[13px] font-medium text-[var(--st-accent)]">Explore {d.countIn(c.name)} designs →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${T.shell} pt-16 sm:pt-24`}>
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-5">
+          {deal && (
+            <a href={`#/product/${deal.id}`} className="on-dark group relative overflow-hidden rounded-[30px] bg-[var(--st-ink)] text-white p-7 min-h-[300px] flex flex-col justify-between">
+              <span aria-hidden="true" className="absolute -right-24 -top-24 w-[280px] h-[280px] text-[var(--st-accent-light)] opacity-20"><Mandala className="slow-spin w-full h-full" /></span>
+              <span className="relative">
+                <span className="inline-flex h-8 px-3 rounded-full bg-[var(--st-accent-2)] text-[12px] font-bold items-center">Deal of the day · −{percentOff(deal)}%</span>
+                <span className="mt-4 block font-display text-[28px] leading-tight">{deal.name}</span>
+                <span className="mt-2 block text-[16px] font-semibold text-[var(--st-accent-light)]">{inr(deal.price)} {deal.mrp && <s className="ml-1 text-[13px] text-white/55">{inr(deal.mrp)}</s>}</span>
+              </span>
+              <span className="relative flex items-end justify-between gap-4">
+                <Countdown className="min-w-[36px] h-9 px-1.5 rounded-lg bg-white/10 border border-white/15 text-[14px] font-bold flex items-center justify-center tabular-nums" />
+                <Photo src={productPhotos(deal)[0]} alt="" width={300} className="w-24 h-24 rounded-full object-cover border-2 border-[var(--st-accent-light)] transition-transform duration-500 group-hover:scale-110" />
+              </span>
+            </a>
+          )}
+          {bridal && (
+            <a href={shopHref({ cat: bridal.slug })} className="on-dark group relative overflow-hidden rounded-[30px] min-h-[300px] text-white">
+              <Photo src={bridal.image} alt="" width={800} className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+              <span className="absolute inset-0 bg-gradient-to-t from-[var(--st-deep)]/90 via-[var(--st-deep)]/20 to-transparent" />
+              <span className="absolute left-7 right-7 bottom-7">
+                <span className="text-[12px] font-semibold uppercase tracking-[0.22em] text-[var(--st-accent-light)]">The bridal edit</span>
+                <span className="mt-2 block font-display text-[34px] leading-none">{bridal.name}</span>
+                <span className="mt-2 block text-[14px] text-white/75">{bridal.blurb}</span>
+              </span>
+            </a>
+          )}
+          <a href={shopHref({ price: 'under5k' })} className="group relative overflow-hidden rounded-[30px] bg-gradient-to-br from-[var(--st-accent-2)] to-[#F5B84A] text-[var(--st-ink)] p-7 min-h-[300px] flex flex-col justify-between">
+            <span aria-hidden="true" className="absolute -right-16 -bottom-16 w-[240px] h-[240px] text-white opacity-40"><Mandala className="slow-spin w-full h-full" /></span>
+            <span className="relative w-12 h-12 rounded-full bg-white/70 flex items-center justify-center"><Icon name="gift" size={22} /></span>
+            <span className="relative">
+              <span className="block text-[12px] font-bold uppercase tracking-[0.2em]">Festive gifting</span>
+              <span className="mt-2 block font-display text-[38px] leading-none">Under ₹5,000</span>
+              <span className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold">Find a gift <span className="transition-transform group-hover:translate-x-1"><Icon name="arrow" size={15} /></span></span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <section className={`${T.shell} pt-16 sm:pt-24`}>
+        <UtsavHeading eyebrow="Bestsellers" title={<>Loved this <em>season</em></>} />
+        <div className="mt-10"><Grid products={d.bestsellers.slice(0, 8)} className="grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5" /></div>
+        <div className="mt-10 text-center"><Button href="#/shop" variant="outline">View all jewellery <Icon name="arrow" size={16} /></Button></div>
+      </section>
+
+      <section className="on-dark mt-16 sm:mt-24 relative overflow-hidden bg-[var(--st-ink)] text-white">
+        <span aria-hidden="true" className="atl-lattice absolute inset-0 opacity-[0.06]" />
+        <div className={`${T.shell} relative grid grid-cols-2 lg:grid-cols-4 gap-8 py-14`}>
+          {[['shield', 'BIS hallmarked', 'Certified gold and silver'], ['gift', 'Festive gift box', 'Free on every order'], ['truck', 'Free delivery', `On orders over ${inr(4999)}`], ['refresh', '7-day returns', 'Simple and hassle-free']].map(([icon, title, text]) => (
+            <div key={title} className="flex flex-col items-center text-center">
+              <span className="w-14 h-14 rounded-full border border-[var(--st-accent-light)]/50 text-[var(--st-accent-light)] flex items-center justify-center"><Icon name={icon} size={22} /></span>
+              <span className="mt-4 font-display text-[22px]">{title}</span>
+              <span className="mt-1 text-[13.5px] text-white/65">{text}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {REVIEWS.length > 0 && (
+        <section className={`${T.shell} pt-16 sm:pt-24`}>
+          <UtsavHeading eyebrow="Blessings from customers" title={<>Worn with <em>love</em></>} />
+          <div className="mt-10 grid md:grid-cols-3 gap-4 sm:gap-5">
+            {REVIEWS.map((r) => (
+              <figure key={r.id} className="relative rounded-[26px] bg-white p-7 border border-[var(--st-accent-line)] border-t-4 border-t-[var(--st-accent-2)]">
+                <p className="text-[#E8A317] tracking-[0.15em]">{'★'.repeat(r.rating)}</p>
+                <blockquote className="mt-3 text-[16px] leading-relaxed text-[var(--st-ink)]">“{r.text}”</blockquote>
+                <figcaption className="mt-6 flex items-center gap-3">
+                  <span className="w-11 h-11 rounded-full bg-gradient-to-br from-[var(--st-accent)] to-[var(--st-accent-2)] text-white text-[13px] font-bold flex items-center justify-center">{initials(r.name)}</span>
+                  <span className="text-[14px] font-semibold text-[var(--st-ink)]">{r.name} <span className="block text-[12.5px] font-normal text-[#8B8B94]">{r.city}</span></span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className={`${T.shell} py-16 sm:py-24`}>
+        <div className="on-dark relative overflow-hidden rounded-[36px] bg-gradient-to-br from-[var(--st-accent)] to-[var(--st-accent-dark)] text-white px-6 py-14 sm:py-16 text-center">
+          <span aria-hidden="true" className="absolute -left-24 -top-24 w-[300px] h-[300px] text-[var(--st-accent-light)] opacity-25"><Mandala className="slow-spin w-full h-full" /></span>
+          <span aria-hidden="true" className="absolute -right-24 -bottom-24 w-[300px] h-[300px] text-[var(--st-accent-light)] opacity-25"><Mandala className="slow-spin w-full h-full" /></span>
+          <p className="relative text-[12px] font-semibold uppercase tracking-[0.28em] text-[var(--st-accent-light)]">✦ Join the family ✦</p>
+          <h2 className="relative font-display mt-4 text-[36px] sm:text-[56px] leading-[1.02]">Festive offers, <em>first</em>.</h2>
+          <Subscribe render={({ email, setEmail, joined, submit }) => joined
+            ? <p role="status" className="relative mt-8 inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--st-accent-light)]"><Icon name="check" size={18} /> Shubh ho! You&apos;re on the list.</p>
+            : (
+              <form onSubmit={submit} className="relative mt-8 max-w-md mx-auto flex flex-col sm:flex-row gap-2 sm:p-1.5 sm:rounded-full sm:bg-white/10 sm:border sm:border-white/20">
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email address" aria-label="Email address" className="flex-1 min-w-0 h-12 px-5 rounded-full bg-white/10 sm:bg-transparent border border-white/20 sm:border-0 text-[15px] text-white placeholder:text-white/60 outline-none" />
+                <button type="submit" className="h-12 px-7 rounded-full bg-[var(--st-accent-light)] text-[var(--st-ink)] text-[14px] font-bold hover:brightness-105">Subscribe</button>
+              </form>
+            )} />
         </div>
       </section>
     </>

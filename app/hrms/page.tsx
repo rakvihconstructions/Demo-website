@@ -238,7 +238,7 @@ type AdminTab =
 // Small building blocks
 // ---------------------------------------------------------------------------
 const avatarUrl = (name: string) =>
-  `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=4f46e5&color=fff&bold=true&font-size=0.4`;
+  `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=4A6B1A&color=fff&bold=true&font-size=0.4`;
 
 const formatINR = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
 
@@ -265,10 +265,10 @@ function StatusPill({ status }: { status: string }) {
     Discovery: 'bg-sky-50 text-sky-700 border-sky-200',
     Ordered: 'bg-sky-50 text-sky-700 border-sky-200',
     Prospect: 'bg-sky-50 text-sky-700 border-sky-200',
-    New: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-    Proposal: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    New: 'bg-[#F1F5E6] text-[#3F5A12] border-[#D5E0B5]',
+    Proposal: 'bg-[#F1F5E6] text-[#3F5A12] border-[#D5E0B5]',
     Development: 'bg-sky-50 text-sky-700 border-sky-200',
-    Design: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    Design: 'bg-[#F1F5E6] text-[#3F5A12] border-[#D5E0B5]',
     UAT: 'bg-amber-50 text-amber-700 border-amber-200',
     Processing: 'bg-amber-50 text-amber-700 border-amber-200',
     Pending: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -302,7 +302,7 @@ function StatusPill({ status }: { status: string }) {
 
 function SectionCard({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`bg-white border border-[#e7e7ee] rounded-[28px] shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${className}`}>
+    <div className={`bg-white border border-[#E6E6DC] rounded-[28px] shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${className}`}>
       {children}
     </div>
   );
@@ -312,8 +312,8 @@ function EmptyState({ icon, title, note }: { icon: string; title: string; note: 
   return (
     <div className="py-14 text-center">
       <div className="text-3xl mb-3">{icon}</div>
-      <p className="font-bold text-[#14141f] text-[15px]">{title}</p>
-      <p className="text-[13px] text-[#6b6b76] font-medium mt-1">{note}</p>
+      <p className="font-bold text-[#1C2111] text-[15px]">{title}</p>
+      <p className="text-[13px] text-[#6B6B60] font-medium mt-1">{note}</p>
     </div>
   );
 }
@@ -327,6 +327,9 @@ export default function HRMSPortal() {
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [loginShake, setLoginShake] = useState(false);
   const [currentUserName, setCurrentUserName] = useState('');
 
   // Nav
@@ -781,81 +784,135 @@ export default function HRMSPortal() {
   // LOGIN SCREEN
   // =======================================================================
   if (!role) {
+    const submitLogin = () => {
+      if (loggingIn) return;
+      setLoggingIn(true);
+      setTimeout(() => {
+        setLoggingIn(false);
+        const normalizedEmail = loginEmail.trim().toLowerCase();
+        const ok = ((normalizedEmail === 'ananya.reddy@demo.in' || normalizedEmail === 'employee@demo.in') && loginPassword === 'employee123') || (normalizedEmail === 'admin@demo.in' && loginPassword === 'admin123');
+        if (!ok) setLoginShake(true);
+        handleLogin();
+      }, 450);
+    };
+    const fieldIcon = 'absolute left-4 top-1/2 -translate-y-1/2 text-[#8A8A7E] pointer-events-none';
+    const field = 'w-full h-[52px] pl-12 pr-4 bg-[#F6F6F0] border border-[#E6E6DC] rounded-2xl text-[14.5px] text-[#1C2111] placeholder:text-[#A8A89C] focus:outline-none focus:bg-white focus:border-[#4A6B1A] transition-all font-semibold';
     return (
-      <div
-        className="min-h-screen bg-[#f4f5fb] flex items-center justify-center p-4 antialiased"
-        style={{ fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}
-      >
-        <div className="w-full max-w-[420px]">
-          <div className="text-center mb-7">
-            <img
-              src="/hrms-logo.png"
-              alt="Rakvih CRM"
-              className="h-16 sm:h-[72px] w-auto max-w-full mx-auto mb-3 object-contain"
-            />
-            <p className="text-[13px] text-[#6b6b76] font-medium">Sign in to your HRMS workspace</p>
+      <div className="hr-app hr-login min-h-screen bg-[#F6F6F0] flex antialiased text-[#1C2111]">
+        {/* Brand panel */}
+        <aside className="hidden lg:flex relative w-[46%] max-w-[680px] overflow-hidden bg-gradient-to-br from-[#26330F] via-[#1C2111] to-[#12160A] text-white flex-col justify-between p-12 xl:p-14">
+          <span aria-hidden="true" className="hr-drift absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-[#4A6B1A]/45 blur-[110px]" />
+          <span aria-hidden="true" className="hr-drift absolute -bottom-40 right-[-10%] w-[420px] h-[420px] rounded-full bg-[#F5B400]/20 blur-[110px]" style={{ animationDelay: '-6s' }} />
+          <span aria-hidden="true" className="absolute inset-0 opacity-[0.07] bg-[linear-gradient(rgba(255,255,255,.8)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+
+          <div className="relative hr-rise flex items-center gap-3">
+            <span className="w-12 h-12 rounded-2xl bg-[#FBFAF3] flex items-center justify-center shadow-[0_10px_30px_-10px_rgba(245,180,0,0.6)]"><img src="/hrms-favicon.png" alt="" className="w-9 h-9 object-contain" /></span>
+            <span className="leading-none">
+              <span className="block text-[21px] font-extrabold tracking-[-0.03em]">Demo Rakvih <span className="text-[#F5B400]">HRMS</span></span>
+              <span className="block mt-1.5 text-[10.5px] font-bold uppercase tracking-[0.24em] text-white/50">HRMS · People & Sales</span>
+            </span>
           </div>
 
-          <SectionCard className="p-7">
-            <div className="space-y-4">
+          <div className="relative">
+            <h1 className="hr-rise text-[44px] xl:text-[54px] font-extrabold leading-[1.02] tracking-[-0.04em]" style={{ animationDelay: '.08s' }}>
+              Your team, your sales, <span className="bg-gradient-to-r from-[#F5B400] to-[#FFDA6B] bg-clip-text text-transparent">one workspace.</span>
+            </h1>
+            <p className="hr-rise mt-5 text-[16px] leading-relaxed text-white/65 max-w-md" style={{ animationDelay: '.16s' }}>Attendance, leaves, payroll, projects and the sales pipeline, all in one place for employees and managers.</p>
+
+            <div className="relative mt-10 h-[230px]">
+              <div className="hr-float absolute left-0 top-0 w-[260px] rounded-[22px] bg-white/[0.07] backdrop-blur-md border border-white/12 p-5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">Today&apos;s attendance</p>
+                <p className="mt-2 text-[30px] font-extrabold tracking-tight">94%</p>
+                <div className="mt-3 flex items-end gap-1.5 h-12">
+                  {[60, 82, 74, 90, 68, 94, 88].map((h, i) => <span key={i} className="hr-bar flex-1 rounded-t-[4px] bg-gradient-to-t from-[#7A9A2E] to-[#B5CC6A]" style={{ height: `${h}%`, animationDelay: `${0.3 + i * 0.06}s` }} />)}
+                </div>
+              </div>
+              <div className="hr-float-late absolute right-0 top-16 w-[250px] rounded-[22px] bg-[#FBFAF3] text-[#1C2111] p-4 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.7)]">
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-full bg-[#F5B400] flex items-center justify-center text-[13px] font-extrabold">AR</span>
+                  <span className="min-w-0"><span className="block text-[13.5px] font-bold truncate">Leave approved</span><span className="block text-[12px] text-[#6B6B60]">Ananya · 2 days casual</span></span>
+                </div>
+                <div className="mt-3 flex items-center justify-between rounded-xl bg-[#F1F5E6] px-3 py-2 text-[12px] font-bold text-[#3F5A12]"><span>Checked in</span><span>09:12 AM</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative grid grid-cols-4 gap-3 text-[12px] font-semibold text-white/70">
+            {[['🕘', 'Attendance'], ['🌴', 'Leaves'], ['💳', 'Payroll'], ['📈', 'Sales CRM']].map(([icon, label]) => (
+              <div key={label} className="rounded-2xl bg-white/[0.05] border border-white/10 px-3 py-3 text-center"><span className="block text-[18px]">{icon}</span><span className="mt-1 block">{label}</span></div>
+            ))}
+          </div>
+        </aside>
+
+        {/* Form */}
+        <main className="flex-1 flex items-center justify-center p-5 sm:p-10 relative overflow-hidden">
+          <span aria-hidden="true" className="lg:hidden absolute -top-32 -right-24 w-[360px] h-[360px] rounded-full bg-[#F5B400]/15 blur-[90px]" />
+          <div className="relative w-full max-w-[440px]">
+            <img src="/hrms-logo.png" alt="Demo Rakvih HRMS" className="lg:hidden h-14 w-auto mx-auto mb-8 object-contain" />
+            <div className="hr-rise">
+              <p className="inline-flex items-center gap-2 h-8 px-3 rounded-full bg-[#F1F5E6] border border-[#D5E0B5] text-[12px] font-bold text-[#3F5A12]"><span className="w-2 h-2 rounded-full bg-[#7A9A2E] animate-pulse" /> HRMS workspace</p>
+              <h2 className="mt-5 text-[32px] sm:text-[36px] font-extrabold tracking-[-0.035em] leading-[1.05]">Welcome back 👋</h2>
+              <p className="mt-2 text-[15px] text-[#6B6B60] font-medium">Sign in with your work email to continue.</p>
+            </div>
+
+            <div className="mt-8 hr-rise" style={{ animationDelay: '.08s' }}>
+            <form
+              onSubmit={(e) => { e.preventDefault(); submitLogin(); }}
+              onAnimationEnd={(e) => { if (e.target === e.currentTarget) setLoginShake(false); }}
+              className={`space-y-4 ${loginShake ? 'hr-shake' : ''}`}
+            >
               <div>
-                <label className="block text-[11px] font-bold text-[#6b6b76] uppercase tracking-wide mb-1.5">Work email</label>
-                <input
-                  type="email"
-                  value={loginEmail}
-                  onChange={(e) => { setLoginEmail(e.target.value); setLoginError(''); }}
-                  onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
-                  placeholder="you@Demo.in"
-                  className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[14px] text-[#14141f] focus:outline-none focus:bg-white focus:border-[#4f46e5] transition-all font-medium"
-                />
+                <label htmlFor="hr-email" className="block text-[12px] font-bold text-[#4B4B40] mb-2">Work email</label>
+                <div className="relative">
+                  <span className={fieldIcon}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span>
+                  <input id="hr-email" type="email" autoComplete="username" value={loginEmail} onChange={(e) => { setLoginEmail(e.target.value); setLoginError(''); }} placeholder="you@demo.in" className={field} />
+                </div>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#6b6b76] uppercase tracking-wide mb-1.5">Password</label>
-                <input
-                  type="password"
-                  value={loginPassword}
-                  onChange={(e) => { setLoginPassword(e.target.value); setLoginError(''); }}
-                  onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[14px] text-[#14141f] focus:outline-none focus:bg-white focus:border-[#4f46e5] transition-all font-medium"
-                />
+                <label htmlFor="hr-password" className="block text-[12px] font-bold text-[#4B4B40] mb-2">Password</label>
+                <div className="relative">
+                  <span className={fieldIcon}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></span>
+                  <input id="hr-password" type={showLoginPassword ? 'text' : 'password'} autoComplete="current-password" value={loginPassword} onChange={(e) => { setLoginPassword(e.target.value); setLoginError(''); }} placeholder="••••••••" className={`${field} pr-14`} />
+                  <button type="button" onClick={() => setShowLoginPassword((v) => !v)} aria-label={showLoginPassword ? 'Hide password' : 'Show password'} className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl text-[#8A8A7E] hover:text-[#1C2111] hover:bg-[#EFEFE6] flex items-center justify-center">
+                    {showLoginPassword
+                      ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22" /></svg>
+                      : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>}
+                  </button>
+                </div>
               </div>
 
               {loginError && (
-                <p className="text-rose-600 text-[13px] font-semibold bg-rose-50 px-4 py-2.5 rounded-xl">{loginError}</p>
+                <p role="alert" className="flex items-center gap-2 text-rose-700 text-[13px] font-semibold bg-rose-50 border border-rose-200 px-4 py-3 rounded-2xl">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>{loginError}
+                </p>
               )}
 
-              <button
-                onClick={handleLogin}
-                className="w-full py-3 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[14px] rounded-xl shadow-md shadow-indigo-500/20 hover:shadow-lg hover:shadow-indigo-500/30 transition-all active:scale-[0.98]"
-              >
-                Sign in
+              <button type="submit" disabled={loggingIn} className="w-full h-[52px] bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[15px] rounded-2xl shadow-[0_16px_34px_-14px_rgba(74,107,26,0.8)] hover:brightness-110 transition-all active:scale-[0.98] flex items-center justify-center gap-2.5 disabled:opacity-90">
+                {loggingIn ? <><span className="hr-spinner" /> Signing in…</> : <>Sign in <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}
               </button>
+            </form>
             </div>
-          </SectionCard>
 
-          {/* Demo credentials */}
-          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              onClick={() => fillDemo('employee')}
-              className="text-left p-4 bg-white hover:border-[#4f46e5] border border-[#e7e7ee] rounded-2xl transition-all group"
-            >
-              <p className="text-[10px] font-extrabold text-[#4f46e5] uppercase tracking-wider mb-2">Demo — Employee Console</p>
-              <p className="text-[12px] font-semibold text-[#6b6b76]">ananya.reddy@Demo.in</p>
-              <p className="text-[12px] font-semibold text-[#6b6b76]">employee123</p>
-              <span className="text-[11px] font-bold text-[#4f46e5] mt-2 inline-block group-hover:underline">Fill this in →</span>
-            </button>
-            <button
-              onClick={() => fillDemo('admin')}
-              className="text-left p-4 bg-white hover:border-[#4f46e5] border border-[#e7e7ee] rounded-2xl transition-all group"
-            >
-              <p className="text-[10px] font-extrabold text-[#7c3aed] uppercase tracking-wider mb-2">Demo — Management Panel</p>
-              <p className="text-[12px] font-semibold text-[#6b6b76]">admin@Demo.in</p>
-              <p className="text-[12px] font-semibold text-[#6b6b76]">admin123</p>
-              <span className="text-[11px] font-bold text-[#7c3aed] mt-2 inline-block group-hover:underline">Fill this in →</span>
-            </button>
+            <div className="mt-8 hr-rise" style={{ animationDelay: '.16s' }}>
+              <div className="flex items-center gap-3 text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#8A8A7E]"><span className="flex-1 h-px bg-[#E6E6DC]" />Demo access<span className="flex-1 h-px bg-[#E6E6DC]" /></div>
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {([['employee', 'Employee console', 'ananya.reddy@demo.in', 'employee123', 'AR', 'bg-[#F5B400] text-[#1C2111]'], ['admin', 'Management panel', 'admin@demo.in', 'admin123', 'PS', 'bg-[#4A6B1A] text-white']] as const).map(([key, title, email, pass, initials, tile]) => (
+                  <button key={key} type="button" onClick={() => fillDemo(key)} className="group text-left p-4 bg-white border border-[#E6E6DC] hover:border-[#7A9A2E] hover:shadow-[0_16px_30px_-20px_rgba(28,33,17,0.45)] rounded-2xl transition-all">
+                    <span className="flex items-center gap-3">
+                      <span className={`w-10 h-10 shrink-0 rounded-xl ${tile} flex items-center justify-center text-[13px] font-extrabold`}>{initials}</span>
+                      <span className="min-w-0">
+                        <span className="block text-[13.5px] font-bold text-[#1C2111]">{title}</span>
+                        <span className="block text-[11.5px] font-medium text-[#6B6B60] truncate">{email} · {pass}</span>
+                      </span>
+                    </span>
+                    <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-[#4A6B1A] group-hover:gap-2 transition-all">Use this login <span aria-hidden="true">→</span></span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="mt-8 text-center text-[12px] font-medium text-[#8A8A7E]">© {new Date().getFullYear()} Demo Rakvih HRMS · Demo data only</p>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
@@ -920,25 +977,22 @@ export default function HRMSPortal() {
   const activeLabel = (role === 'employee' ? empNavItems : allAdminNavItems).find((n) => n.id === activeId)?.label || '';
 
   return (
-    <div
-      className="min-h-screen bg-[#f4f5fb] text-[#14141f] flex antialiased selection:bg-indigo-100 selection:text-[#4f46e5]"
-      style={{ fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}
-    >
+    <div className="hr-app min-h-screen bg-[#F6F6F0] text-[#1C2111] flex antialiased selection:bg-[#E5EDCF] selection:text-[#4A6B1A]">
       {isMobileSidebarOpen && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 md:hidden" onClick={() => setIsMobileSidebarOpen(false)} />
       )}
 
       {/* Sidebar */}
-      <aside className={`w-[270px] min-w-[270px] bg-white border-r border-[#e7e7ee] flex flex-col justify-between h-screen z-40 transition-transform duration-300 ${isMobileSidebarOpen ? 'fixed top-0 bottom-0 left-0 translate-x-0' : 'fixed top-0 bottom-0 left-0 -translate-x-full md:translate-x-0 md:sticky md:top-0'}`}>
-        <div className="overflow-y-auto px-4 pt-7 pb-4">
-          <div className="px-2 pb-6">
-            <img
-              src="/hrms-logo.png"
-              alt="Rakvih CRM"
-              className="w-full max-w-[205px] h-auto object-contain"
-            />
-            <p className="text-[11px] text-[#6b6b76] font-semibold mt-1.5 pl-0.5">{portalLabel}</p>
+      <aside className={`w-[270px] min-w-[270px] bg-gradient-to-b from-[#24300F] via-[#1C2111] to-[#141909] flex flex-col justify-between h-screen z-40 shadow-[4px_0_30px_rgba(0,0,0,0.12)] transition-transform duration-300 ${isMobileSidebarOpen ? 'fixed top-0 bottom-0 left-0 translate-x-0' : 'fixed top-0 bottom-0 left-0 -translate-x-full md:translate-x-0 md:sticky md:top-0'}`}>
+        <div className="flex-1 min-h-0 flex flex-col">
+          <div className="shrink-0 mx-4 mt-7 flex items-center gap-3 px-2 pb-5 border-b border-white/[0.08]">
+            <span className="w-11 h-11 shrink-0 rounded-2xl bg-[#FBFAF3] flex items-center justify-center shadow-[0_10px_24px_-10px_rgba(245,180,0,0.55)]"><img src="/hrms-favicon.png" alt="" className="w-8 h-8 object-contain" /></span>
+            <span className="min-w-0 leading-none">
+              <span className="block text-[16px] font-extrabold tracking-[-0.03em] text-white whitespace-nowrap">Demo Rakvih <span className="text-[#F5B400]">HRMS</span></span>
+              <span className="block mt-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">{portalLabel}</span>
+            </span>
           </div>
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-4 [mask-image:linear-gradient(to_bottom,transparent,black_12px,black_calc(100%-12px),transparent)]">
 
           {role === 'employee' ? (
             <nav className="space-y-1 text-[14px]">
@@ -946,7 +1000,7 @@ export default function HRMSPortal() {
                 <button
                   key={item.id}
                   onClick={() => setActive(item.id)}
-                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center gap-3 ${activeId === item.id ? 'bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold shadow-sm' : 'text-[#4b4b58] font-semibold hover:bg-[#f4f5fb]'}`}
+                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center gap-3 ${activeId === item.id ? 'bg-gradient-to-r from-[#F5B400] to-[#FFCB3D] text-[#1C2111] font-bold shadow-[0_10px_24px_-12px_rgba(245,180,0,0.75)]' : 'text-white/70 font-semibold hover:bg-white/[0.06] hover:text-white'}`}
                 >
                   <span className="opacity-80 flex-shrink-0">{item.icon}</span>
                   <span className="leading-tight">{item.label}</span>
@@ -959,7 +1013,7 @@ export default function HRMSPortal() {
                 <button
                   key={item.id}
                   onClick={() => setActive(item.id)}
-                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center gap-3 ${activeId === item.id ? 'bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold shadow-sm' : 'text-[#4b4b58] font-semibold hover:bg-[#f4f5fb]'}`}
+                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center gap-3 ${activeId === item.id ? 'bg-gradient-to-r from-[#F5B400] to-[#FFCB3D] text-[#1C2111] font-bold shadow-[0_10px_24px_-12px_rgba(245,180,0,0.75)]' : 'text-white/70 font-semibold hover:bg-white/[0.06] hover:text-white'}`}
                 >
                   <span className="opacity-80 flex-shrink-0">{item.icon}</span>
                   <span className="leading-tight">{item.label}</span>
@@ -970,7 +1024,7 @@ export default function HRMSPortal() {
               <div className="pt-1">
                 <button
                   onClick={() => setIsSalesOpen((prev) => !prev)}
-                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center justify-between ${isSalesTabActive ? 'bg-indigo-50 text-[#4f46e5] font-bold' : 'text-[#4b4b58] font-semibold hover:bg-[#f4f5fb]'}`}
+                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center justify-between ${isSalesTabActive ? 'bg-white/[0.08] text-[#F5B400] font-bold' : 'text-white/70 font-semibold hover:bg-white/[0.06] hover:text-white'}`}
                 >
                   <span className="flex items-center gap-3">
                     <span className="opacity-80 flex-shrink-0">
@@ -981,12 +1035,12 @@ export default function HRMSPortal() {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform duration-200 ${isSalesOpen ? 'rotate-180' : ''}`}><polyline points="6 9 12 15 18 9" /></svg>
                 </button>
                 {isSalesOpen && (
-                  <div className="mt-1 ml-5 pl-3 border-l border-[#e7e7ee] space-y-0.5 text-[13px]">
+                  <div className="mt-1 ml-5 pl-3 border-l border-white/10 space-y-0.5 text-[13px]">
                     {salesNavItems.map((item) => (
                       <button
                         key={item.id}
                         onClick={() => setActive(item.id)}
-                        className={`w-full text-left px-3 py-2 rounded-xl transition-all flex items-center gap-2.5 ${activeId === item.id ? 'bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold shadow-sm' : 'text-[#4b4b58] font-semibold hover:bg-[#f4f5fb]'}`}
+                        className={`w-full text-left px-3 py-2 rounded-xl transition-all flex items-center gap-2.5 ${activeId === item.id ? 'bg-gradient-to-r from-[#F5B400] to-[#FFCB3D] text-[#1C2111] font-bold shadow-[0_10px_24px_-12px_rgba(245,180,0,0.75)]' : 'text-white/70 font-semibold hover:bg-white/[0.06] hover:text-white'}`}
                       >
                         <span className="opacity-80 flex-shrink-0">{item.icon}</span>
                         <span className="leading-tight">{item.label}</span>
@@ -997,12 +1051,12 @@ export default function HRMSPortal() {
               </div>
 
               {/* PEOPLE group */}
-              <p className="px-4 pt-5 pb-1 text-[10px] font-extrabold text-[#8a8a95] uppercase tracking-[0.14em]">People</p>
+              <p className="px-4 pt-5 pb-1 text-[10px] font-extrabold text-white/35 uppercase tracking-[0.16em]">People</p>
               {peopleNavItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => setActive(item.id)}
-                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center gap-3 ${activeId === item.id ? 'bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold shadow-sm' : 'text-[#4b4b58] font-semibold hover:bg-[#f4f5fb]'}`}
+                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center gap-3 ${activeId === item.id ? 'bg-gradient-to-r from-[#F5B400] to-[#FFCB3D] text-[#1C2111] font-bold shadow-[0_10px_24px_-12px_rgba(245,180,0,0.75)]' : 'text-white/70 font-semibold hover:bg-white/[0.06] hover:text-white'}`}
                 >
                   <span className="opacity-80 flex-shrink-0">{item.icon}</span>
                   <span className="leading-tight">{item.label}</span>
@@ -1010,12 +1064,12 @@ export default function HRMSPortal() {
               ))}
 
               {/* ADMINISTRATION group */}
-              <p className="px-4 pt-5 pb-1 text-[10px] font-extrabold text-[#8a8a95] uppercase tracking-[0.14em]">Administration</p>
+              <p className="px-4 pt-5 pb-1 text-[10px] font-extrabold text-white/35 uppercase tracking-[0.16em]">Administration</p>
               {adminSectionNavItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => setActive(item.id)}
-                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center gap-3 ${activeId === item.id ? 'bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold shadow-sm' : 'text-[#4b4b58] font-semibold hover:bg-[#f4f5fb]'}`}
+                  className={`w-full text-left px-4 py-2.5 rounded-xl transition-all flex items-center gap-3 ${activeId === item.id ? 'bg-gradient-to-r from-[#F5B400] to-[#FFCB3D] text-[#1C2111] font-bold shadow-[0_10px_24px_-12px_rgba(245,180,0,0.75)]' : 'text-white/70 font-semibold hover:bg-white/[0.06] hover:text-white'}`}
                 >
                   <span className="opacity-80 flex-shrink-0">{item.icon}</span>
                   <span className="leading-tight">{item.label}</span>
@@ -1023,19 +1077,23 @@ export default function HRMSPortal() {
               ))}
             </nav>
           )}
+          </div>
         </div>
 
-        <div className="p-4 border-t border-[#e7e7ee]">
-          <div className="flex items-center gap-3 px-2 pb-4">
-            <img src={avatarUrl(currentUserName)} alt={currentUserName} className="w-9 h-9 rounded-full" />
+        <div className="p-4 border-t border-white/[0.08]">
+          <div className="flex items-center gap-3 p-2.5 mb-3 rounded-2xl bg-white/[0.05] border border-white/[0.07]">
+            <span className="relative shrink-0">
+              <img src={avatarUrl(currentUserName)} alt="" className="w-10 h-10 rounded-xl" />
+              <span className="absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#1C2111]" />
+            </span>
             <div className="min-w-0">
-              <p className="font-bold text-[13px] truncate">{currentUserName}</p>
-              <p className="text-[11px] text-[#6b6b76] font-medium">{role === 'employee' ? 'RKV-1042' : 'RKV-1001'}</p>
+              <p className="font-bold text-[13.5px] text-white truncate">{currentUserName}</p>
+              <p className="text-[11px] text-white/50 font-semibold">{role === 'employee' ? 'RKV-1042 · Employee' : 'RKV-1001 · HR Admin'}</p>
             </div>
           </div>
           <button
             onClick={handleLogout}
-            className="w-full py-2.5 px-4 bg-[#f4f5fb] hover:bg-rose-50 text-[#4b4b58] hover:text-rose-600 font-bold rounded-xl text-[13px] transition-all flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-4 bg-white/[0.06] hover:bg-rose-500/15 text-white/75 hover:text-rose-300 font-bold rounded-xl text-[13px] transition-all flex items-center justify-center gap-2 border border-white/[0.07]"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
             <span>Log out</span>
@@ -1047,24 +1105,30 @@ export default function HRMSPortal() {
       <main className="flex-1 p-4 pt-16 md:pt-6 md:p-9 lg:p-10 overflow-y-auto max-h-screen">
         <button
           onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
-          className="fixed top-4 left-4 z-20 md:hidden w-10 h-10 bg-white border border-[#e7e7ee] rounded-full flex items-center justify-center shadow-md"
+          className="fixed top-4 left-4 z-20 md:hidden w-10 h-10 bg-white border border-[#E6E6DC] rounded-full flex items-center justify-center shadow-md"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14141f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C2111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             {isMobileSidebarOpen ? (<><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>) : (<><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></>)}
           </svg>
         </button>
 
-        <div className="max-w-6xl mx-auto space-y-7">
-          <header className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-5 border-b border-[#e7e7ee]">
+        <div key={activeId} className="hr-view max-w-6xl mx-auto space-y-7">
+          <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#E6E6DC]">
             <div>
-              <div className="flex items-center gap-2 text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide mb-1">
-                <span>{portalLabel}</span><span>/</span><span className="text-[#4f46e5]">{activeLabel}</span>
+              <div className="flex items-center gap-2 text-[11.5px] font-bold text-[#8A8A7E] uppercase tracking-[0.12em] mb-1.5">
+                <span>{portalLabel}</span><span className="text-[#C9C9BC]">/</span><span className="text-[#4A6B1A]">{activeLabel}</span>
               </div>
-              <h1 className="text-2xl md:text-[28px] font-extrabold tracking-tight">{activeLabel}</h1>
+              <h1 className="text-[28px] md:text-[34px] font-extrabold tracking-[-0.035em] leading-tight">{activeLabel}</h1>
             </div>
-            <span className="px-3.5 py-1.5 bg-white border border-[#e7e7ee] text-[#14141f] rounded-full text-[12px] font-bold shadow-sm flex items-center gap-2 self-start">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Sep 7, 2026
-            </span>
+            <div className="flex items-center gap-2.5 self-start md:self-auto">
+              <span className="h-10 px-4 bg-white border border-[#E6E6DC] text-[#1C2111] rounded-full text-[12.5px] font-bold shadow-sm flex items-center gap-2">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7A9A2E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg> Sep 7, 2026
+              </span>
+              <span className="h-10 pl-1.5 pr-4 bg-white border border-[#E6E6DC] rounded-full shadow-sm flex items-center gap-2.5">
+                <img src={avatarUrl(currentUserName)} alt="" className="w-7 h-7 rounded-full" />
+                <span className="text-[12.5px] font-bold text-[#1C2111]">Hi, {currentUserName.split(' ')[0]}</span>
+              </span>
+            </div>
           </header>
 
           {role === 'employee' ? (
@@ -1221,11 +1285,11 @@ function EmployeeContent(props: any) {
           {stats.map((s, i) => (
             <SectionCard key={i} className="p-6">
               <div className="flex justify-between items-start mb-2">
-                <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">{s.label}</p>
-                <span className="text-lg p-2 bg-[#f4f5fb] rounded-lg">{s.icon}</span>
+                <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">{s.label}</p>
+                <span className="text-lg p-2 bg-[#F6F6F0] rounded-lg">{s.icon}</span>
               </div>
               <p className="text-[26px] font-extrabold tracking-tight">{s.value}</p>
-              <p className="text-[12px] text-[#6b6b76] font-medium mt-1.5">{s.sub}</p>
+              <p className="text-[12px] text-[#6B6B60] font-medium mt-1.5">{s.sub}</p>
             </SectionCard>
           ))}
         </div>
@@ -1234,20 +1298,20 @@ function EmployeeContent(props: any) {
           <div className="flex justify-between items-end mb-6">
             <div>
               <h3 className="text-lg font-bold tracking-tight">Your recent attendance</h3>
-              <p className="text-[12px] text-[#6b6b76] font-medium mt-0.5">Hours logged from your recent check-in history</p>
+              <p className="text-[12px] text-[#6B6B60] font-medium mt-0.5">Hours logged from your recent check-in history</p>
             </div>
           </div>
           <div className="h-52 flex items-end justify-between gap-2 px-1">
             {chartRows.map((row: AttendanceDay) => {
               const h = parseHours(row);
               return (
-                <div key={row.id} title={`${row.date}: ${row.hours || row.status}`} className="w-full bg-[#f4f5fb] rounded-t-lg relative h-full flex items-end">
-                  <div className="w-full bg-gradient-to-t from-[#4f46e5] to-[#7c3aed] rounded-t-lg opacity-85" style={{ height: `${Math.min(100, (h / 9.5) * 100)}%` }} />
+                <div key={row.id} title={`${row.date}: ${row.hours || row.status}`} className="w-full bg-[#F6F6F0] rounded-t-lg relative h-full flex items-end">
+                  <div className="w-full bg-gradient-to-t from-[#4A6B1A] to-[#7A9A2E] rounded-t-lg opacity-85" style={{ height: `${Math.min(100, (h / 9.5) * 100)}%` }} />
                 </div>
               );
             })}
           </div>
-          <div className="flex justify-between mt-3 text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide px-1">
+          <div className="flex justify-between mt-3 text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide px-1">
             {chartRows.map((row: AttendanceDay) => (
               <span key={row.id} className="flex-1 text-center truncate">{row.date === 'Today' ? 'Today' : row.date.slice(5)}</span>
             ))}
@@ -1259,13 +1323,13 @@ function EmployeeContent(props: any) {
             <h3 className="text-lg font-bold tracking-tight mb-4">Your projects</h3>
             <div className="space-y-3">
               {projects.slice(0, 3).map((p: ProjectItem) => (
-                <div key={p.id} className="p-4 bg-[#f4f5fb] rounded-2xl">
+                <div key={p.id} className="p-4 bg-[#F6F6F0] rounded-2xl">
                   <div className="flex justify-between items-center mb-2">
                     <span className="font-bold text-[13px]">{p.name}</span>
                     <StatusPill status={p.status} />
                   </div>
-                  <div className="w-full bg-white rounded-full h-2 overflow-hidden border border-[#e7e7ee]">
-                    <div className="h-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] rounded-full" style={{ width: `${p.progress}%` }} />
+                  <div className="w-full bg-white rounded-full h-2 overflow-hidden border border-[#E6E6DC]">
+                    <div className="h-full bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] rounded-full" style={{ width: `${p.progress}%` }} />
                   </div>
                 </div>
               ))}
@@ -1275,13 +1339,13 @@ function EmployeeContent(props: any) {
           <SectionCard className="p-7">
             <h3 className="text-lg font-bold tracking-tight mb-4">Upcoming holiday</h3>
             {holidays.length > 0 ? (
-              <div className="p-5 bg-gradient-to-br from-[#4f46e5] to-[#7c3aed] rounded-2xl text-white">
+              <div className="p-5 bg-gradient-to-br from-[#4A6B1A] to-[#7A9A2E] rounded-2xl text-white">
                 <p className="text-[11px] font-bold uppercase tracking-wide opacity-80">{holidays[0].type} Holiday</p>
                 <p className="text-xl font-extrabold mt-1">{holidays[0].name}</p>
                 <p className="text-[13px] font-medium opacity-90 mt-1">{holidays[0].date} · {holidays[0].day}</p>
               </div>
             ) : <EmptyState icon="🌴" title="No holidays scheduled" note="Check back later." />}
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-4">Reminder: leave requests need at least a week's notice — plan ahead of long weekends.</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-4">Reminder: leave requests need at least a week's notice — plan ahead of long weekends.</p>
           </SectionCard>
         </div>
       </div>
@@ -1293,20 +1357,20 @@ function EmployeeContent(props: any) {
       <div className="space-y-6">
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-1">Send a document to the company</h3>
-          <p className="text-[13px] text-[#6b6b76] font-medium mb-5">Upload ID proofs, certificates, or letters requested by HR.</p>
+          <p className="text-[13px] text-[#6B6B60] font-medium mb-5">Upload ID proofs, certificates, or letters requested by HR.</p>
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px_auto] gap-3">
-            <input type="text" value={newDocName} onChange={(e) => setNewDocName(e.target.value)} placeholder="Document name (e.g. Passport Copy)" className="px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[14px] font-medium focus:outline-none focus:bg-white focus:border-[#4f46e5]" />
-            <select value={newDocCategory} onChange={(e) => setNewDocCategory(e.target.value)} className="px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[14px] font-semibold focus:outline-none focus:bg-white focus:border-[#4f46e5]">
+            <input type="text" value={newDocName} onChange={(e) => setNewDocName(e.target.value)} placeholder="Document name (e.g. Passport Copy)" className="px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[14px] font-medium focus:outline-none focus:bg-white focus:border-[#4A6B1A]" />
+            <select value={newDocCategory} onChange={(e) => setNewDocCategory(e.target.value)} className="px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[14px] font-semibold focus:outline-none focus:bg-white focus:border-[#4A6B1A]">
               {['ID Proof', 'Address Proof', 'Education', 'Experience Letter', 'Other'].map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <button onClick={handleAddDocument} className="px-6 py-3 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md">Upload & Submit</button>
+            <button onClick={handleAddDocument} className="px-6 py-3 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md">Upload & Submit</button>
           </div>
         </SectionCard>
 
         <SectionCard className="p-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[14px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Document</th>
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Category</th>
@@ -1314,12 +1378,12 @@ function EmployeeContent(props: any) {
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {documents.map((d: DocItem) => (
-                  <tr key={d.id} className="hover:bg-[#f4f5fb]/60">
+                  <tr key={d.id} className="hover:bg-[#F6F6F0]/60">
                     <td className="py-3.5 px-3 font-bold">{d.name}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{d.category}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{d.uploadedOn || '—'}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{d.category}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{d.uploadedOn || '—'}</td>
                     <td className="py-3.5 px-3"><StatusPill status={d.status} /></td>
                   </tr>
                 ))}
@@ -1339,24 +1403,24 @@ function EmployeeContent(props: any) {
             <div className="flex justify-between items-start mb-3">
               <div>
                 <h4 className="font-bold text-[16px] leading-snug">{p.name}</h4>
-                <p className="text-[12px] text-[#6b6b76] font-medium mt-0.5">Client: {p.client}</p>
+                <p className="text-[12px] text-[#6B6B60] font-medium mt-0.5">Client: {p.client}</p>
               </div>
               <StatusPill status={p.status} />
             </div>
-            <p className="text-[13px] text-[#4b4b58] font-medium leading-relaxed mb-4">{p.description}</p>
+            <p className="text-[13px] text-[#4B4B40] font-medium leading-relaxed mb-4">{p.description}</p>
             <div className="mb-3">
               <div className="flex justify-between text-[12px] font-bold mb-1.5">
-                <span className="text-[#6b6b76]">Progress</span><span className="text-[#4f46e5]">{p.progress}%</span>
+                <span className="text-[#6B6B60]">Progress</span><span className="text-[#4A6B1A]">{p.progress}%</span>
               </div>
-              <div className="w-full bg-[#f4f5fb] rounded-full h-2.5 overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] rounded-full" style={{ width: `${p.progress}%` }} />
+              <div className="w-full bg-[#F6F6F0] rounded-full h-2.5 overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] rounded-full" style={{ width: `${p.progress}%` }} />
               </div>
             </div>
-            <div className="flex justify-between items-center pt-3 border-t border-[#f0f0f5]">
+            <div className="flex justify-between items-center pt-3 border-t border-[#EFEFE6]">
               <div className="flex -space-x-2">
                 {p.team.map((t) => <img key={t} src={avatarUrl(t)} alt={t} title={t} className="w-7 h-7 rounded-full border-2 border-white" />)}
               </div>
-              <span className="text-[12px] font-bold text-[#6b6b76]">Due {p.deadline}</span>
+              <span className="text-[12px] font-bold text-[#6B6B60]">Due {p.deadline}</span>
             </div>
           </SectionCard>
         ))}
@@ -1370,13 +1434,13 @@ function EmployeeContent(props: any) {
         <SectionCard className="lg:col-span-2 p-7 space-y-5">
           <div>
             <h3 className="text-lg font-bold tracking-tight">Today — Sep 7, 2026</h3>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-0.5">Check in with a photo, then log what you worked on.</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-0.5">Check in with a photo, then log what you worked on.</p>
           </div>
 
-          <div className="h-44 bg-[#14141f] rounded-2xl relative overflow-hidden flex flex-col items-center justify-center text-white border-2 border-dashed border-[#4f46e5]/50">
+          <div className="h-44 bg-[#1C2111] rounded-2xl relative overflow-hidden flex flex-col items-center justify-center text-white border-2 border-dashed border-[#4A6B1A]/50">
             {captureStage === 'capturing' ? (
               <div className="flex flex-col items-center gap-3">
-                <div className="w-9 h-9 border-4 border-[#7c3aed] border-t-transparent rounded-full animate-spin" />
+                <div className="w-9 h-9 border-4 border-[#7A9A2E] border-t-transparent rounded-full animate-spin" />
                 <span className="text-[12px] font-bold text-violet-300">Capturing photo…</span>
               </div>
             ) : captureStage === 'captured' ? (
@@ -1390,15 +1454,15 @@ function EmployeeContent(props: any) {
           </div>
 
           {checkInState === 'idle' && (
-            <button onClick={handleCheckIn} className="w-full py-3.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[14px] rounded-xl shadow-md">Check In with Photo</button>
+            <button onClick={handleCheckIn} className="w-full py-3.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[14px] rounded-xl shadow-md">Check In with Photo</button>
           )}
           {checkInState === 'checked-in' && (
             <>
-              <div className="p-3.5 bg-[#f4f5fb] rounded-xl flex justify-between text-[13px] font-semibold">
-                <span className="text-[#6b6b76]">Checked in</span><span className="text-[#14141f] font-bold">{checkInTime}</span>
+              <div className="p-3.5 bg-[#F6F6F0] rounded-xl flex justify-between text-[13px] font-semibold">
+                <span className="text-[#6B6B60]">Checked in</span><span className="text-[#1C2111] font-bold">{checkInTime}</span>
               </div>
-              <textarea rows={3} value={todayWorkNote} onChange={(e) => setTodayWorkNote(e.target.value)} placeholder="What are you working on today?" className="w-full p-4 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium focus:outline-none focus:bg-white focus:border-[#4f46e5] resize-none" />
-              <button onClick={handleCheckOut} className="w-full py-3.5 bg-[#14141f] hover:bg-black text-white font-bold text-[14px] rounded-xl shadow-md">Check Out</button>
+              <textarea rows={3} value={todayWorkNote} onChange={(e) => setTodayWorkNote(e.target.value)} placeholder="What are you working on today?" className="w-full p-4 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium focus:outline-none focus:bg-white focus:border-[#4A6B1A] resize-none" />
+              <button onClick={handleCheckOut} className="w-full py-3.5 bg-[#1C2111] hover:bg-black text-white font-bold text-[14px] rounded-xl shadow-md">Check Out</button>
             </>
           )}
           {checkInState === 'checked-out' && (
@@ -1413,7 +1477,7 @@ function EmployeeContent(props: any) {
           <h3 className="text-lg font-bold tracking-tight mb-4 px-1">Recent history</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[10px] tracking-wide">Date</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[10px] tracking-wide">In / Out</th>
@@ -1421,12 +1485,12 @@ function EmployeeContent(props: any) {
                   <th className="pb-3 px-3 font-bold uppercase text-[10px] tracking-wide">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {attendanceHistory.map((a: AttendanceDay) => (
                   <tr key={a.id}>
                     <td className="py-3 px-3 font-bold whitespace-nowrap">{a.date}</td>
-                    <td className="py-3 px-3 text-[#6b6b76] font-medium whitespace-nowrap">{a.checkIn ? `${a.checkIn} – ${a.checkOut}` : '—'}</td>
-                    <td className="py-3 px-3 text-[#4b4b58] font-medium max-w-xs">{a.workSummary}</td>
+                    <td className="py-3 px-3 text-[#6B6B60] font-medium whitespace-nowrap">{a.checkIn ? `${a.checkIn} – ${a.checkOut}` : '—'}</td>
+                    <td className="py-3 px-3 text-[#4B4B40] font-medium max-w-xs">{a.workSummary}</td>
                     <td className="py-3 px-3"><StatusPill status={a.status} /></td>
                   </tr>
                 ))}
@@ -1443,30 +1507,30 @@ function EmployeeContent(props: any) {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         <SectionCard className="lg:col-span-2 p-7">
           <h3 className="text-lg font-bold tracking-tight mb-1">Apply for leave</h3>
-          <p className="text-[12px] text-[#6b6b76] font-medium mb-5">Must be submitted at least 7 days before the start date.</p>
+          <p className="text-[12px] text-[#6B6B60] font-medium mb-5">Must be submitted at least 7 days before the start date.</p>
           <form onSubmit={handleApplyLeave} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide mb-1.5">Leave type</label>
-              <select value={leaveType} onChange={(e) => setLeaveType(e.target.value)} className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold focus:outline-none focus:bg-white focus:border-[#4f46e5]">
+              <label className="block text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide mb-1.5">Leave type</label>
+              <select value={leaveType} onChange={(e) => setLeaveType(e.target.value)} className="w-full px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold focus:outline-none focus:bg-white focus:border-[#4A6B1A]">
                 {['Casual Leave', 'Sick Leave', 'Earned Leave', 'Unpaid Leave'].map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide mb-1.5">From</label>
-                <input type="date" value={leaveFrom} onChange={(e) => setLeaveFrom(e.target.value)} className="w-full px-3 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold focus:outline-none focus:bg-white focus:border-[#4f46e5]" />
+                <label className="block text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide mb-1.5">From</label>
+                <input type="date" value={leaveFrom} onChange={(e) => setLeaveFrom(e.target.value)} className="w-full px-3 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold focus:outline-none focus:bg-white focus:border-[#4A6B1A]" />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide mb-1.5">To</label>
-                <input type="date" value={leaveTo} onChange={(e) => setLeaveTo(e.target.value)} className="w-full px-3 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold focus:outline-none focus:bg-white focus:border-[#4f46e5]" />
+                <label className="block text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide mb-1.5">To</label>
+                <input type="date" value={leaveTo} onChange={(e) => setLeaveTo(e.target.value)} className="w-full px-3 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold focus:outline-none focus:bg-white focus:border-[#4A6B1A]" />
               </div>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide mb-1.5">Reason</label>
-              <textarea rows={3} value={leaveReason} onChange={(e) => setLeaveReason(e.target.value)} placeholder="Briefly explain the reason for your leave" className="w-full p-4 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium focus:outline-none focus:bg-white focus:border-[#4f46e5] resize-none" />
+              <label className="block text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide mb-1.5">Reason</label>
+              <textarea rows={3} value={leaveReason} onChange={(e) => setLeaveReason(e.target.value)} placeholder="Briefly explain the reason for your leave" className="w-full p-4 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium focus:outline-none focus:bg-white focus:border-[#4A6B1A] resize-none" />
             </div>
             {leaveFormError && <p className="text-rose-600 text-[12px] font-semibold bg-rose-50 px-4 py-2.5 rounded-xl">{leaveFormError}</p>}
-            <button type="submit" className="w-full py-3.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[14px] rounded-xl shadow-md">Submit Request</button>
+            <button type="submit" className="w-full py-3.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[14px] rounded-xl shadow-md">Submit Request</button>
           </form>
         </SectionCard>
 
@@ -1475,11 +1539,11 @@ function EmployeeContent(props: any) {
           {leaveRequests.length === 0 ? <EmptyState icon="🌴" title="No leave requests yet" note="Requests you submit will appear here." /> : (
             <div className="space-y-3">
               {leaveRequests.map((l: LeaveRequest) => (
-                <div key={l.id} className="p-4 bg-[#f4f5fb] rounded-2xl flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                <div key={l.id} className="p-4 bg-[#F6F6F0] rounded-2xl flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
                   <div>
                     <span className="font-bold text-[13px]">{l.type}</span>
-                    <p className="text-[12px] text-[#6b6b76] font-medium mt-0.5">{l.fromDate} → {l.toDate} · {l.days} day(s)</p>
-                    <p className="text-[12px] text-[#4b4b58] font-medium mt-1 max-w-md">{l.reason}</p>
+                    <p className="text-[12px] text-[#6B6B60] font-medium mt-0.5">{l.fromDate} → {l.toDate} · {l.days} day(s)</p>
+                    <p className="text-[12px] text-[#4B4B40] font-medium mt-1 max-w-md">{l.reason}</p>
                   </div>
                   <StatusPill status={l.status} />
                 </div>
@@ -1496,7 +1560,7 @@ function EmployeeContent(props: any) {
       <SectionCard className="p-6">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[14px]">
-            <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+            <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
               <tr>
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Holiday</th>
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Date</th>
@@ -1504,12 +1568,12 @@ function EmployeeContent(props: any) {
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Type</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f0f0f5]">
+            <tbody className="divide-y divide-[#EFEFE6]">
               {holidays.map((h: Holiday) => (
-                <tr key={h.id} className="hover:bg-[#f4f5fb]/60">
+                <tr key={h.id} className="hover:bg-[#F6F6F0]/60">
                   <td className="py-3.5 px-3 font-bold">{h.name}</td>
-                  <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{h.date}</td>
-                  <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{h.day}</td>
+                  <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{h.date}</td>
+                  <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{h.day}</td>
                   <td className="py-3.5 px-3"><StatusPill status={h.type} /></td>
                 </tr>
               ))}
@@ -1529,14 +1593,14 @@ function EmployeeContent(props: any) {
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h4 className="font-bold text-[17px]">{p.month} {p.year}</h4>
-                  <p className="text-[12px] text-[#6b6b76] font-medium mt-0.5">{p.status === 'Paid' ? `Paid on ${p.paidOn}` : 'Processing this month'}</p>
+                  <p className="text-[12px] text-[#6B6B60] font-medium mt-0.5">{p.status === 'Paid' ? `Paid on ${p.paidOn}` : 'Processing this month'}</p>
                 </div>
                 <StatusPill status={p.status} />
               </div>
-              <p className="text-[28px] font-extrabold tracking-tight text-[#4f46e5]">₹{p.netPay.toLocaleString()}</p>
-              <p className="text-[12px] text-[#6b6b76] font-medium mt-1">Net pay</p>
+              <p className="text-[28px] font-extrabold tracking-tight text-[#4A6B1A]">₹{p.netPay.toLocaleString()}</p>
+              <p className="text-[12px] text-[#6B6B60] font-medium mt-1">Net pay</p>
             </div>
-            <button onClick={() => setSelectedPayslip(p)} className="mt-5 w-full py-3 bg-[#f4f5fb] hover:bg-[#e9e9f4] text-[#4f46e5] font-bold text-[13px] rounded-xl transition-all">View Breakdown</button>
+            <button onClick={() => setSelectedPayslip(p)} className="mt-5 w-full py-3 bg-[#F6F6F0] hover:bg-[#ECEFE0] text-[#4A6B1A] font-bold text-[13px] rounded-xl transition-all">View Breakdown</button>
           </SectionCard>
         ))}
 
@@ -1545,16 +1609,16 @@ function EmployeeContent(props: any) {
             <div className="bg-white rounded-[28px] p-8 max-w-sm w-full shadow-2xl space-y-5" onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-bold">{selectedPayslip.month} {selectedPayslip.year} Payslip</h3>
-                <button onClick={() => setSelectedPayslip(null)} className="w-8 h-8 rounded-full bg-[#f4f5fb] hover:bg-[#e7e7ee] flex items-center justify-center font-bold">✕</button>
+                <button onClick={() => setSelectedPayslip(null)} className="w-8 h-8 rounded-full bg-[#F6F6F0] hover:bg-[#E6E6DC] flex items-center justify-center font-bold">✕</button>
               </div>
               <div className="space-y-2.5 text-[13px] font-semibold">
-                <div className="flex justify-between"><span className="text-[#6b6b76]">Basic Pay</span><span>₹{selectedPayslip.basic.toLocaleString()}</span></div>
-                <div className="flex justify-between"><span className="text-[#6b6b76]">HRA</span><span>₹{selectedPayslip.hra.toLocaleString()}</span></div>
-                <div className="flex justify-between"><span className="text-[#6b6b76]">Allowances</span><span>₹{selectedPayslip.allowances.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span className="text-[#6B6B60]">Basic Pay</span><span>₹{selectedPayslip.basic.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span className="text-[#6B6B60]">HRA</span><span>₹{selectedPayslip.hra.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span className="text-[#6B6B60]">Allowances</span><span>₹{selectedPayslip.allowances.toLocaleString()}</span></div>
                 <div className="flex justify-between text-rose-600"><span>Deductions</span><span>−₹{selectedPayslip.deductions.toLocaleString()}</span></div>
-                <div className="pt-3 border-t border-[#e7e7ee] flex justify-between text-[16px] font-extrabold"><span>Net Pay</span><span className="text-[#4f46e5]">₹{selectedPayslip.netPay.toLocaleString()}</span></div>
+                <div className="pt-3 border-t border-[#E6E6DC] flex justify-between text-[16px] font-extrabold"><span>Net Pay</span><span className="text-[#4A6B1A]">₹{selectedPayslip.netPay.toLocaleString()}</span></div>
               </div>
-              <button onClick={() => setSelectedPayslip(null)} className="w-full py-3 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl">Close</button>
+              <button onClick={() => setSelectedPayslip(null)} className="w-full py-3 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl">Close</button>
             </div>
           </div>
         )}
@@ -1596,11 +1660,11 @@ function AdminContent(props: any) {
           {stats.map((s, i) => (
             <SectionCard key={i} className="p-6">
               <div className="flex justify-between items-start mb-2">
-                <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">{s.label}</p>
-                <span className="text-lg p-2 bg-[#f4f5fb] rounded-lg">{s.icon}</span>
+                <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">{s.label}</p>
+                <span className="text-lg p-2 bg-[#F6F6F0] rounded-lg">{s.icon}</span>
               </div>
               <p className="text-[26px] font-extrabold tracking-tight">{s.value}</p>
-              <p className="text-[12px] text-[#6b6b76] font-medium mt-1.5">{s.sub}</p>
+              <p className="text-[12px] text-[#6B6B60] font-medium mt-1.5">{s.sub}</p>
             </SectionCard>
           ))}
         </div>
@@ -1609,17 +1673,17 @@ function AdminContent(props: any) {
           <div className="flex justify-between items-end mb-6">
             <div>
               <h3 className="text-lg font-bold tracking-tight">Attendance across the company</h3>
-              <p className="text-[12px] text-[#6b6b76] font-medium mt-0.5">Present days this month, out of 22 working days</p>
+              <p className="text-[12px] text-[#6B6B60] font-medium mt-0.5">Present days this month, out of 22 working days</p>
             </div>
           </div>
           <div className="space-y-3">
             {attendanceSummary.map((row: AttendanceSummaryRow) => (
               <div key={row.empId} className="flex items-center gap-4">
                 <div className="w-36 text-[13px] font-bold truncate">{row.name}</div>
-                <div className="flex-1 bg-[#f4f5fb] rounded-full h-3 overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] rounded-full" style={{ width: `${(row.present / row.workingDays) * 100}%` }} />
+                <div className="flex-1 bg-[#F6F6F0] rounded-full h-3 overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] rounded-full" style={{ width: `${(row.present / row.workingDays) * 100}%` }} />
                 </div>
-                <div className="w-20 text-right text-[12px] font-extrabold text-[#4f46e5]">{row.present}/{row.workingDays}</div>
+                <div className="w-20 text-right text-[12px] font-extrabold text-[#4A6B1A]">{row.present}/{row.workingDays}</div>
               </div>
             ))}
           </div>
@@ -1630,10 +1694,10 @@ function AdminContent(props: any) {
             <h3 className="text-lg font-bold tracking-tight mb-4">Leave requests awaiting review</h3>
             <div className="space-y-3">
               {leaveRequests.filter((l: LeaveRequest) => l.status === 'Pending').slice(0, 3).map((l: LeaveRequest) => (
-                <div key={l.id} className="p-4 bg-[#f4f5fb] rounded-2xl flex justify-between items-center">
+                <div key={l.id} className="p-4 bg-[#F6F6F0] rounded-2xl flex justify-between items-center">
                   <div>
                     <span className="font-bold text-[13px]">{l.employeeName}</span>
-                    <p className="text-[12px] text-[#6b6b76] font-medium">{l.type} · {l.days} day(s)</p>
+                    <p className="text-[12px] text-[#6B6B60] font-medium">{l.type} · {l.days} day(s)</p>
                   </div>
                   <StatusPill status={l.status} />
                 </div>
@@ -1644,12 +1708,12 @@ function AdminContent(props: any) {
             <h3 className="text-lg font-bold tracking-tight mb-4">Recently sent emails</h3>
             <div className="space-y-3">
               {emails.slice(0, 3).map((em: EmailRecord) => (
-                <div key={em.id} className="p-4 bg-[#f4f5fb] rounded-2xl">
+                <div key={em.id} className="p-4 bg-[#F6F6F0] rounded-2xl">
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-[13px] truncate max-w-[70%]">{em.subject}</span>
                     <StatusPill status={em.status} />
                   </div>
-                  <p className="text-[12px] text-[#6b6b76] font-medium mt-1">To {em.to}</p>
+                  <p className="text-[12px] text-[#6B6B60] font-medium mt-1">To {em.to}</p>
                 </div>
               ))}
             </div>
@@ -1664,14 +1728,14 @@ function AdminContent(props: any) {
       <div className="space-y-6">
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-1">Create a role</h3>
-          <p className="text-[12px] text-[#6b6b76] font-medium mb-5">Define what each role can access in the portal.</p>
+          <p className="text-[12px] text-[#6B6B60] font-medium mb-5">Define what each role can access in the portal.</p>
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 mb-4">
-            <input type="text" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} placeholder="Role name (e.g. Product Manager)" className="px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[14px] font-medium focus:outline-none focus:bg-white focus:border-[#4f46e5]" />
-            <button onClick={handleAddRole} className="px-6 py-3 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md">Create Role</button>
+            <input type="text" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} placeholder="Role name (e.g. Product Manager)" className="px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[14px] font-medium focus:outline-none focus:bg-white focus:border-[#4A6B1A]" />
+            <button onClick={handleAddRole} className="px-6 py-3 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md">Create Role</button>
           </div>
           <div className="flex flex-wrap gap-2">
             {allPermissions.map((perm: string) => (
-              <button key={perm} onClick={() => setNewRolePerms((prev: string[]) => prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm])} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border transition-all ${newRolePerms.includes(perm) ? 'bg-[#4f46e5] text-white border-transparent' : 'bg-[#f4f5fb] text-[#6b6b76] border-[#e7e7ee]'}`}>{perm}</button>
+              <button key={perm} onClick={() => setNewRolePerms((prev: string[]) => prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm])} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border transition-all ${newRolePerms.includes(perm) ? 'bg-[#4A6B1A] text-white border-transparent' : 'bg-[#F6F6F0] text-[#6B6B60] border-[#E6E6DC]'}`}>{perm}</button>
             ))}
           </div>
         </SectionCard>
@@ -1684,9 +1748,9 @@ function AdminContent(props: any) {
             return (
               <SectionCard key={r.id} className="p-6">
                 <h4 className="font-bold text-[15px] mb-1">{r.name}</h4>
-                <p className="text-[12px] text-[#6b6b76] font-medium mb-3">{liveCount} employee(s)</p>
+                <p className="text-[12px] text-[#6B6B60] font-medium mb-3">{liveCount} employee(s)</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {r.permissions.map((p) => <span key={p} className="px-2.5 py-1 bg-[#f4f5fb] text-[#4b4b58] rounded-full text-[11px] font-bold">{p}</span>)}
+                  {r.permissions.map((p) => <span key={p} className="px-2.5 py-1 bg-[#F6F6F0] text-[#4B4B40] rounded-full text-[11px] font-bold">{p}</span>)}
                 </div>
               </SectionCard>
             );
@@ -1700,18 +1764,18 @@ function AdminContent(props: any) {
     const employeeNames = employees.filter((e: Employee) => e.role === 'Employee').map((e: Employee) => e.name);
     return (
       <div className="space-y-6">
-        <div className="flex justify-between items-center bg-white p-5 rounded-[24px] border border-[#e7e7ee]">
+        <div className="flex justify-between items-center bg-white p-5 rounded-[24px] border border-[#E6E6DC]">
           <div>
             <h3 className="text-lg font-bold tracking-tight">Project List</h3>
-            <p className="text-[12px] text-[#6b6b76] font-medium">{projects.length} projects on file</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium">{projects.length} projects on file</p>
           </div>
-          <button onClick={() => setIsAddProjectModalOpen(true)} className="px-5 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white rounded-full text-[13px] font-bold shadow-md">+ New Project</button>
+          <button onClick={() => setIsAddProjectModalOpen(true)} className="px-5 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white rounded-full text-[13px] font-bold shadow-md">+ New Project</button>
         </div>
 
         <SectionCard className="p-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[14px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Project</th>
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Client</th>
@@ -1720,15 +1784,15 @@ function AdminContent(props: any) {
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {projects.map((p: ProjectItem) => (
-                  <tr key={p.id} className="hover:bg-[#f4f5fb]/60">
+                  <tr key={p.id} className="hover:bg-[#F6F6F0]/60">
                     <td className="py-3.5 px-3 font-bold">{p.name}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{p.client}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{p.client}</td>
                     <td className="py-3.5 px-3">
                       <div className="flex -space-x-2">{p.team.map((t) => <img key={t} src={avatarUrl(t)} title={t} className="w-7 h-7 rounded-full border-2 border-white" />)}</div>
                     </td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{p.deadline}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{p.deadline}</td>
                     <td className="py-3.5 px-3"><StatusPill status={p.status} /></td>
                   </tr>
                 ))}
@@ -1742,17 +1806,17 @@ function AdminContent(props: any) {
             <div className="bg-white rounded-[28px] p-8 max-w-md w-full shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-bold">Allocate a new project</h3>
-                <button onClick={() => setIsAddProjectModalOpen(false)} className="w-8 h-8 rounded-full bg-[#f4f5fb] hover:bg-[#e7e7ee] flex items-center justify-center font-bold">✕</button>
+                <button onClick={() => setIsAddProjectModalOpen(false)} className="w-8 h-8 rounded-full bg-[#F6F6F0] hover:bg-[#E6E6DC] flex items-center justify-center font-bold">✕</button>
               </div>
-              <input type="text" value={newProjName} onChange={(e) => setNewProjName(e.target.value)} placeholder="Project name" className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-              <input type="text" value={newProjClient} onChange={(e) => setNewProjClient(e.target.value)} placeholder="Client name" className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-              <input type="date" value={newProjDeadline} onChange={(e) => setNewProjDeadline(e.target.value)} className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
+              <input type="text" value={newProjName} onChange={(e) => setNewProjName(e.target.value)} placeholder="Project name" className="w-full px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+              <input type="text" value={newProjClient} onChange={(e) => setNewProjClient(e.target.value)} placeholder="Client name" className="w-full px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+              <input type="date" value={newProjDeadline} onChange={(e) => setNewProjDeadline(e.target.value)} className="w-full px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
               <div className="flex flex-wrap gap-2">
                 {employeeNames.map((n: string) => (
-                  <button key={n} onClick={() => setNewProjTeam((prev: string[]) => prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n])} className={`px-3 py-1.5 rounded-full text-[12px] font-bold border ${newProjTeam.includes(n) ? 'bg-[#4f46e5] text-white border-transparent' : 'bg-[#f4f5fb] text-[#6b6b76] border-[#e7e7ee]'}`}>{n}</button>
+                  <button key={n} onClick={() => setNewProjTeam((prev: string[]) => prev.includes(n) ? prev.filter((x) => x !== n) : [...prev, n])} className={`px-3 py-1.5 rounded-full text-[12px] font-bold border ${newProjTeam.includes(n) ? 'bg-[#4A6B1A] text-white border-transparent' : 'bg-[#F6F6F0] text-[#6B6B60] border-[#E6E6DC]'}`}>{n}</button>
                 ))}
               </div>
-              <button onClick={handleAddProject} className="w-full py-3.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md">Allocate Project</button>
+              <button onClick={handleAddProject} className="w-full py-3.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md">Allocate Project</button>
             </div>
           </div>
         )}
@@ -1763,18 +1827,18 @@ function AdminContent(props: any) {
   if (tab === 'employees') {
     return (
       <div className="space-y-6">
-        <div className="flex justify-between items-center bg-white p-5 rounded-[24px] border border-[#e7e7ee]">
+        <div className="flex justify-between items-center bg-white p-5 rounded-[24px] border border-[#E6E6DC]">
           <div>
             <h3 className="text-lg font-bold tracking-tight">Employee List</h3>
-            <p className="text-[12px] text-[#6b6b76] font-medium">{employees.length} people on record</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium">{employees.length} people on record</p>
           </div>
-          <button onClick={() => setIsAddEmployeeModalOpen(true)} className="px-5 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white rounded-full text-[13px] font-bold shadow-md">+ Add Employee</button>
+          <button onClick={() => setIsAddEmployeeModalOpen(true)} className="px-5 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white rounded-full text-[13px] font-bold shadow-md">+ Add Employee</button>
         </div>
 
         <SectionCard className="p-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[14px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Employee</th>
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">ID</th>
@@ -1783,21 +1847,21 @@ function AdminContent(props: any) {
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {employees.map((e: Employee) => (
-                  <tr key={e.id} className="hover:bg-[#f4f5fb]/60">
+                  <tr key={e.id} className="hover:bg-[#F6F6F0]/60">
                     <td className="py-3.5 px-3">
                       <div className="flex items-center gap-3">
                         <img src={avatarUrl(e.name)} className="w-9 h-9 rounded-full" />
                         <div>
                           <span className="font-bold block">{e.name}</span>
-                          <span className="text-[11px] text-[#8a8a95] font-medium">{e.designation}</span>
+                          <span className="text-[11px] text-[#8A8A7E] font-medium">{e.designation}</span>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-3 font-mono font-bold text-[#4f46e5] text-[12px]">{e.empId}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{e.department}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{e.joinDate}</td>
+                    <td className="py-3.5 px-3 font-mono font-bold text-[#4A6B1A] text-[12px]">{e.empId}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{e.department}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{e.joinDate}</td>
                     <td className="py-3.5 px-3"><StatusPill status={e.status} /></td>
                   </tr>
                 ))}
@@ -1811,15 +1875,15 @@ function AdminContent(props: any) {
             <div className="bg-white rounded-[28px] p-8 max-w-md w-full shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-bold">Add employee</h3>
-                <button onClick={() => setIsAddEmployeeModalOpen(false)} className="w-8 h-8 rounded-full bg-[#f4f5fb] hover:bg-[#e7e7ee] flex items-center justify-center font-bold">✕</button>
+                <button onClick={() => setIsAddEmployeeModalOpen(false)} className="w-8 h-8 rounded-full bg-[#F6F6F0] hover:bg-[#E6E6DC] flex items-center justify-center font-bold">✕</button>
               </div>
-              <input type="text" value={newEmpName} onChange={(e) => setNewEmpName(e.target.value)} placeholder="Full name" className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-              <input type="email" value={newEmpEmail} onChange={(e) => setNewEmpEmail(e.target.value)} placeholder="Work email" className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-              <select value={newEmpDept} onChange={(e) => setNewEmpDept(e.target.value)} className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+              <input type="text" value={newEmpName} onChange={(e) => setNewEmpName(e.target.value)} placeholder="Full name" className="w-full px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+              <input type="email" value={newEmpEmail} onChange={(e) => setNewEmpEmail(e.target.value)} placeholder="Work email" className="w-full px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+              <select value={newEmpDept} onChange={(e) => setNewEmpDept(e.target.value)} className="w-full px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
                 {['Engineering', 'Design', 'QA', 'HR', 'Management'].map((d) => <option key={d} value={d}>{d}</option>)}
               </select>
-              <input type="text" value={newEmpDesignation} onChange={(e) => setNewEmpDesignation(e.target.value)} placeholder="Designation" className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-              <button onClick={handleAddEmployee} className="w-full py-3.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md">Add to Roster</button>
+              <input type="text" value={newEmpDesignation} onChange={(e) => setNewEmpDesignation(e.target.value)} placeholder="Designation" className="w-full px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+              <button onClick={handleAddEmployee} className="w-full py-3.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md">Add to Roster</button>
             </div>
           </div>
         )}
@@ -1833,22 +1897,22 @@ function AdminContent(props: any) {
         <SectionCard className="lg:col-span-2 p-7">
           <h3 className="text-lg font-bold tracking-tight mb-5">Compose email</h3>
           <div className="space-y-4">
-            <input type="text" value={composeTo} onChange={(e) => setComposeTo(e.target.value)} placeholder="To (employee email or 'all-employees@Demo.in')" className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="text" value={composeSubject} onChange={(e) => setComposeSubject(e.target.value)} placeholder="Subject" className="w-full px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <textarea rows={6} value={composeBody} onChange={(e) => setComposeBody(e.target.value)} placeholder="Write your message…" className="w-full p-4 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium resize-none" />
-            <button onClick={handleSendEmail} className="w-full py-3.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[14px] rounded-xl shadow-md">Send Email</button>
+            <input type="text" value={composeTo} onChange={(e) => setComposeTo(e.target.value)} placeholder="To (employee email or 'all-employees@Demo.in')" className="w-full px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="text" value={composeSubject} onChange={(e) => setComposeSubject(e.target.value)} placeholder="Subject" className="w-full px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <textarea rows={6} value={composeBody} onChange={(e) => setComposeBody(e.target.value)} placeholder="Write your message…" className="w-full p-4 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium resize-none" />
+            <button onClick={handleSendEmail} className="w-full py-3.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[14px] rounded-xl shadow-md">Send Email</button>
           </div>
         </SectionCard>
         <SectionCard className="lg:col-span-3 p-6">
           <h3 className="text-lg font-bold tracking-tight mb-4 px-1">Recently sent</h3>
           <div className="space-y-3">
             {emails.slice(0, 5).map((em: EmailRecord) => (
-              <div key={em.id} className="p-4 bg-[#f4f5fb] rounded-2xl">
+              <div key={em.id} className="p-4 bg-[#F6F6F0] rounded-2xl">
                 <div className="flex justify-between items-start">
                   <span className="font-bold text-[13px]">{em.subject}</span>
                   <StatusPill status={em.status} />
                 </div>
-                <p className="text-[12px] text-[#6b6b76] font-medium mt-1">To {em.to} · {em.sentOn}</p>
+                <p className="text-[12px] text-[#6B6B60] font-medium mt-1">To {em.to} · {em.sentOn}</p>
               </div>
             ))}
           </div>
@@ -1862,7 +1926,7 @@ function AdminContent(props: any) {
       <SectionCard className="p-6">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[14px]">
-            <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+            <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
               <tr>
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Subject</th>
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Recipient</th>
@@ -1871,12 +1935,12 @@ function AdminContent(props: any) {
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f0f0f5]">
+            <tbody className="divide-y divide-[#EFEFE6]">
               {emails.map((em: EmailRecord) => (
-                <tr key={em.id} className="hover:bg-[#f4f5fb]/60">
+                <tr key={em.id} className="hover:bg-[#F6F6F0]/60">
                   <td className="py-3.5 px-3 font-bold">{em.subject}</td>
-                  <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{em.to}</td>
-                  <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{em.sentOn}</td>
+                  <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{em.to}</td>
+                  <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{em.sentOn}</td>
                   <td className="py-3.5 px-3 font-bold">{em.opens}</td>
                   <td className="py-3.5 px-3"><StatusPill status={em.status} /></td>
                 </tr>
@@ -1893,11 +1957,11 @@ function AdminContent(props: any) {
       <SectionCard className="p-6">
         <div className="flex justify-between items-center mb-4 px-1">
           <h3 className="text-lg font-bold tracking-tight">Monthly attendance — September 2026</h3>
-          <span className="px-3.5 py-1.5 bg-[#f4f5fb] text-[#4f46e5] rounded-full text-[12px] font-bold">22 working days</span>
+          <span className="px-3.5 py-1.5 bg-[#F6F6F0] text-[#4A6B1A] rounded-full text-[12px] font-bold">22 working days</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[14px]">
-            <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+            <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
               <tr>
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Employee</th>
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Department</th>
@@ -1906,16 +1970,16 @@ function AdminContent(props: any) {
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Attendance %</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f0f0f5]">
+            <tbody className="divide-y divide-[#EFEFE6]">
               {attendanceSummary.map((row: AttendanceSummaryRow) => (
-                <tr key={row.empId} className="hover:bg-[#f4f5fb]/60">
+                <tr key={row.empId} className="hover:bg-[#F6F6F0]/60">
                   <td className="py-3.5 px-3 font-bold">{row.name}</td>
-                  <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{row.department}</td>
+                  <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{row.department}</td>
                   <td className="py-3.5 px-3 font-bold text-emerald-600">{row.present}</td>
                   <td className="py-3.5 px-3 font-bold text-rose-600">{row.absent}</td>
                   <td className="py-3.5 px-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-24 bg-[#f4f5fb] rounded-full h-2 overflow-hidden"><div className="h-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] rounded-full" style={{ width: `${(row.present / row.workingDays) * 100}%` }} /></div>
+                      <div className="w-24 bg-[#F6F6F0] rounded-full h-2 overflow-hidden"><div className="h-full bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] rounded-full" style={{ width: `${(row.present / row.workingDays) * 100}%` }} /></div>
                       <span className="font-bold text-[12px]">{Math.round((row.present / row.workingDays) * 100)}%</span>
                     </div>
                   </td>
@@ -1933,7 +1997,7 @@ function AdminContent(props: any) {
       <SectionCard className="p-6">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[14px]">
-            <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+            <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
               <tr>
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Employee</th>
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Type</th>
@@ -1943,16 +2007,16 @@ function AdminContent(props: any) {
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f0f0f5]">
+            <tbody className="divide-y divide-[#EFEFE6]">
               {leaveRequests.map((l: LeaveRequest) => (
-                <tr key={l.id} className="hover:bg-[#f4f5fb]/60">
+                <tr key={l.id} className="hover:bg-[#F6F6F0]/60">
                   <td className="py-3.5 px-3">
                     <span className="font-bold block">{l.employeeName}</span>
-                    <span className="text-[11px] text-[#8a8a95] font-medium">{l.empId}</span>
+                    <span className="text-[11px] text-[#8A8A7E] font-medium">{l.empId}</span>
                   </td>
-                  <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{l.type}</td>
-                  <td className="py-3.5 px-3 text-[#6b6b76] font-medium whitespace-nowrap">{l.fromDate} → {l.toDate}</td>
-                  <td className="py-3.5 px-3 text-[#4b4b58] font-medium max-w-xs">{l.reason}</td>
+                  <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{l.type}</td>
+                  <td className="py-3.5 px-3 text-[#6B6B60] font-medium whitespace-nowrap">{l.fromDate} → {l.toDate}</td>
+                  <td className="py-3.5 px-3 text-[#4B4B40] font-medium max-w-xs">{l.reason}</td>
                   <td className="py-3.5 px-3"><StatusPill status={l.status} /></td>
                   <td className="py-3.5 px-3 text-right">
                     {l.status === 'Pending' ? (
@@ -1960,7 +2024,7 @@ function AdminContent(props: any) {
                         <button onClick={() => handleLeaveDecision(l.id, 'Approved')} className="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-full text-[12px] font-bold">Approve</button>
                         <button onClick={() => handleLeaveDecision(l.id, 'Rejected')} className="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-full text-[12px] font-bold">Reject</button>
                       </div>
-                    ) : <span className="text-[12px] text-[#8a8a95] font-medium">Decided</span>}
+                    ) : <span className="text-[12px] text-[#8A8A7E] font-medium">Decided</span>}
                   </td>
                 </tr>
               ))}
@@ -1976,21 +2040,21 @@ function AdminContent(props: any) {
       <div className="space-y-6">
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-1">Add a holiday</h3>
-          <p className="text-[12px] text-[#6b6b76] font-medium mb-5">Published holidays appear on every employee's calendar.</p>
+          <p className="text-[12px] text-[#6B6B60] font-medium mb-5">Published holidays appear on every employee's calendar.</p>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <input type="text" value={newHolidayName} onChange={(e) => setNewHolidayName(e.target.value)} placeholder="Holiday name" className="px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="date" value={newHolidayDate} onChange={(e) => setNewHolidayDate(e.target.value)} className="px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <select value={newHolidayType} onChange={(e) => setNewHolidayType(e.target.value)} className="px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <input type="text" value={newHolidayName} onChange={(e) => setNewHolidayName(e.target.value)} placeholder="Holiday name" className="px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="date" value={newHolidayDate} onChange={(e) => setNewHolidayDate(e.target.value)} className="px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <select value={newHolidayType} onChange={(e) => setNewHolidayType(e.target.value)} className="px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {['National', 'Festival', 'Optional'].map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
-            <button onClick={handleAddHoliday} className="px-6 py-3 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md">Add Holiday</button>
+            <button onClick={handleAddHoliday} className="px-6 py-3 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md">Add Holiday</button>
           </div>
         </SectionCard>
 
         <SectionCard className="p-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[14px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Holiday</th>
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Date</th>
@@ -1998,11 +2062,11 @@ function AdminContent(props: any) {
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {holidays.map((h: Holiday) => (
-                  <tr key={h.id} className="hover:bg-[#f4f5fb]/60">
+                  <tr key={h.id} className="hover:bg-[#F6F6F0]/60">
                     <td className="py-3.5 px-3 font-bold">{h.name}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{h.date} · {h.day}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{h.date} · {h.day}</td>
                     <td className="py-3.5 px-3"><StatusPill status={h.type} /></td>
                     <td className="py-3.5 px-3 text-right">
                       <button onClick={() => setHolidays((prev: Holiday[]) => prev.filter((x) => x.id !== h.id))} className="text-rose-500 hover:text-rose-700 text-[12px] font-bold">Delete</button>
@@ -2021,12 +2085,12 @@ function AdminContent(props: any) {
     const activeStaff = employees.filter((e: Employee) => e.role === 'Employee' && e.status === 'Active');
     return (
       <div className="space-y-6">
-        <div className="flex justify-between items-center bg-white p-5 rounded-[24px] border border-[#e7e7ee]">
+        <div className="flex justify-between items-center bg-white p-5 rounded-[24px] border border-[#E6E6DC]">
           <div>
             <h3 className="text-lg font-bold tracking-tight">Payroll & Salary</h3>
-            <p className="text-[12px] text-[#6b6b76] font-medium">Active staff ({activeStaff.length}) · Total ₹{totalMonthlyPayroll.toLocaleString()}</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium">Active staff ({activeStaff.length}) · Total ₹{totalMonthlyPayroll.toLocaleString()}</p>
           </div>
-          <select value={payrollMonth} onChange={(e) => { setPayrollMonth(e.target.value); setPayrollNotice(''); }} className="px-4 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-full text-[13px] font-bold">
+          <select value={payrollMonth} onChange={(e) => { setPayrollMonth(e.target.value); setPayrollNotice(''); }} className="px-4 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-full text-[13px] font-bold">
             {['September 2026', 'August 2026', 'July 2026'].map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </div>
@@ -2041,7 +2105,7 @@ function AdminContent(props: any) {
         <SectionCard className="p-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[14px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Employee</th>
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Department</th>
@@ -2049,24 +2113,24 @@ function AdminContent(props: any) {
                   <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {activeStaff.map((e: Employee) => {
                   const key = `${payrollMonth}-${e.id}`;
                   const value = payrollUpdates[key] ?? 63800;
                   return (
-                    <tr key={e.id} className="hover:bg-[#f4f5fb]/60">
+                    <tr key={e.id} className="hover:bg-[#F6F6F0]/60">
                       <td className="py-3.5 px-3 font-bold">{e.name}</td>
-                      <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{e.department}</td>
+                      <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{e.department}</td>
                       <td className="py-3.5 px-3">
                         <input
                           type="number"
                           value={value}
                           onChange={(ev) => setPayrollUpdates((prev: Record<string, number>) => ({ ...prev, [key]: parseFloat(ev.target.value) || 0 }))}
-                          className="w-28 px-3 py-1.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-lg text-[13px] font-bold"
+                          className="w-28 px-3 py-1.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-lg text-[13px] font-bold"
                         />
                       </td>
                       <td className="py-3.5 px-3 text-right">
-                        <button onClick={() => handleReleasePayslip(e, value)} className="px-4 py-1.5 bg-[#f4f5fb] hover:bg-[#e9e9f4] text-[#4f46e5] rounded-full text-[12px] font-bold">Release Payslip</button>
+                        <button onClick={() => handleReleasePayslip(e, value)} className="px-4 py-1.5 bg-[#F6F6F0] hover:bg-[#ECEFE0] text-[#4A6B1A] rounded-full text-[12px] font-bold">Release Payslip</button>
                       </td>
                     </tr>
                   );
@@ -2084,7 +2148,7 @@ function AdminContent(props: any) {
       <SectionCard className="p-6">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[14px]">
-            <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+            <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
               <tr>
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Employee</th>
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Login Email</th>
@@ -2093,13 +2157,13 @@ function AdminContent(props: any) {
                 <th className="pb-3 pt-1 px-3 font-bold uppercase text-[11px] tracking-wide">Access</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f0f0f5]">
+            <tbody className="divide-y divide-[#EFEFE6]">
               {credentials.map((c: CredentialRow) => (
-                <tr key={c.empId} className="hover:bg-[#f4f5fb]/60">
-                  <td className="py-3.5 px-3 font-bold">{c.name} <span className="text-[11px] text-[#8a8a95] font-medium">({c.empId})</span></td>
-                  <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{c.email}</td>
+                <tr key={c.empId} className="hover:bg-[#F6F6F0]/60">
+                  <td className="py-3.5 px-3 font-bold">{c.name} <span className="text-[11px] text-[#8A8A7E] font-medium">({c.empId})</span></td>
+                  <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{c.email}</td>
                   <td className="py-3.5 px-3 font-mono font-bold text-[12px]">{c.tempPassword}</td>
-                  <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{c.lastLogin}</td>
+                  <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{c.lastLogin}</td>
                   <td className="py-3.5 px-3">
                     <button onClick={() => toggleAccess(c.empId)} className="flex items-center gap-2">
                       <StatusPill status={c.access} />
@@ -2119,14 +2183,14 @@ function AdminContent(props: any) {
       <div className="space-y-6">
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-1">Create sub admin</h3>
-          <p className="text-[12px] text-[#6b6b76] font-medium mb-5">Sub admins get scoped access to specific modules only.</p>
+          <p className="text-[12px] text-[#6B6B60] font-medium mb-5">Sub admins get scoped access to specific modules only.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-            <input type="text" value={newSubAdminName} onChange={(e) => setNewSubAdminName(e.target.value)} placeholder="Full name" className="px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="email" value={newSubAdminEmail} onChange={(e) => setNewSubAdminEmail(e.target.value)} placeholder="Work email" className="px-4 py-3 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
+            <input type="text" value={newSubAdminName} onChange={(e) => setNewSubAdminName(e.target.value)} placeholder="Full name" className="px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="email" value={newSubAdminEmail} onChange={(e) => setNewSubAdminEmail(e.target.value)} placeholder="Work email" className="px-4 py-3 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
           </div>
           <div className="flex flex-wrap gap-2 mb-4">
             {allPermissions.map((perm: string) => (
-              <button key={perm} onClick={() => setNewSubAdminPerms((prev: string[]) => prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm])} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border ${newSubAdminPerms.includes(perm) ? 'bg-[#4f46e5] text-white border-transparent' : 'bg-[#f4f5fb] text-[#6b6b76] border-[#e7e7ee]'}`}>{perm}</button>
+              <button key={perm} onClick={() => setNewSubAdminPerms((prev: string[]) => prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm])} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border ${newSubAdminPerms.includes(perm) ? 'bg-[#4A6B1A] text-white border-transparent' : 'bg-[#F6F6F0] text-[#6B6B60] border-[#E6E6DC]'}`}>{perm}</button>
             ))}
           </div>
           <button
@@ -2135,7 +2199,7 @@ function AdminContent(props: any) {
               setSubAdmins((prev: SubAdminItem[]) => [...prev, { id: `sa-${Date.now()}`, name: newSubAdminName, email: newSubAdminEmail, permissions: newSubAdminPerms, status: 'Active' }]);
               setNewSubAdminName(''); setNewSubAdminEmail(''); setNewSubAdminPerms([]);
             }}
-            className="px-6 py-3 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md"
+            className="px-6 py-3 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md"
           >
             Create Sub Admin
           </button>
@@ -2149,17 +2213,17 @@ function AdminContent(props: any) {
                   <img src={avatarUrl(sa.name)} className="w-10 h-10 rounded-full" />
                   <div>
                     <p className="font-bold text-[14px]">{sa.name}</p>
-                    <p className="text-[11px] text-[#8a8a95] font-medium">{sa.email}</p>
+                    <p className="text-[11px] text-[#8A8A7E] font-medium">{sa.email}</p>
                   </div>
                 </div>
                 <StatusPill status={sa.status} />
               </div>
               <div className="flex flex-wrap gap-1.5 mb-4">
-                {sa.permissions.map((p) => <span key={p} className="px-2.5 py-1 bg-[#f4f5fb] text-[#4b4b58] rounded-full text-[11px] font-bold">{p}</span>)}
+                {sa.permissions.map((p) => <span key={p} className="px-2.5 py-1 bg-[#F6F6F0] text-[#4B4B40] rounded-full text-[11px] font-bold">{p}</span>)}
               </div>
               <button
                 onClick={() => setSubAdmins((prev: SubAdminItem[]) => prev.map((x) => x.id === sa.id ? { ...x, status: x.status === 'Active' ? 'Suspended' : 'Active' } : x))}
-                className="w-full py-2.5 bg-[#f4f5fb] hover:bg-[#e9e9f4] text-[#4b4b58] font-bold text-[12px] rounded-xl"
+                className="w-full py-2.5 bg-[#F6F6F0] hover:bg-[#ECEFE0] text-[#4B4B40] font-bold text-[12px] rounded-xl"
               >
                 {sa.status === 'Active' ? 'Suspend Access' : 'Reactivate Access'}
               </button>
@@ -2321,38 +2385,38 @@ function ProjectRegisterAndSalesContent(props: {
       <div className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Registered Projects</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Registered Projects</p>
             <p className="text-[26px] font-extrabold tracking-tight mt-2">{enriched.length}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">Synced with Projects</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">Synced with Projects</p>
           </SectionCard>
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Total Budget</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Total Budget</p>
             <p className="text-[26px] font-extrabold tracking-tight mt-2">{formatINR(totalBudget)}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">Approved contract value</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">Approved contract value</p>
           </SectionCard>
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Total Billed</p>
-            <p className="text-[26px] font-extrabold tracking-tight text-[#4f46e5] mt-2">{formatINR(totalBilled)}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">{totalBudget ? Math.round((totalBilled / totalBudget) * 100) : 0}% of budget billed</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Total Billed</p>
+            <p className="text-[26px] font-extrabold tracking-tight text-[#4A6B1A] mt-2">{formatINR(totalBilled)}</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">{totalBudget ? Math.round((totalBilled / totalBudget) * 100) : 0}% of budget billed</p>
           </SectionCard>
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">At Risk / Delayed</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">At Risk / Delayed</p>
             <p className="text-[26px] font-extrabold tracking-tight mt-2">{atRiskCount}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">Needs PM attention</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">Needs PM attention</p>
           </SectionCard>
         </div>
 
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-1">Register a new project</h3>
-          <p className="text-[12px] text-[#6b6b76] font-medium mb-4">Entries added here automatically appear in Projects as well.</p>
+          <p className="text-[12px] text-[#6B6B60] font-medium mb-4">Entries added here automatically appear in Projects as well.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <input type="text" value={regName} onChange={(e) => setRegName(e.target.value)} placeholder="Project name" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium lg:col-span-2" />
-            <input type="text" value={regClient} onChange={(e) => setRegClient(e.target.value)} placeholder="Client" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <select value={regManager} onChange={(e) => setRegManager(e.target.value)} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <input type="text" value={regName} onChange={(e) => setRegName(e.target.value)} placeholder="Project name" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium lg:col-span-2" />
+            <input type="text" value={regClient} onChange={(e) => setRegClient(e.target.value)} placeholder="Client" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <select value={regManager} onChange={(e) => setRegManager(e.target.value)} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {(staffNames.length ? staffNames : ['Priya Sharma']).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
-            <input type="number" value={regBudget} onChange={(e) => setRegBudget(e.target.value)} placeholder="Budget (₹)" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="date" value={regDeadline} onChange={(e) => setRegDeadline(e.target.value)} className="w-full px-3 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
+            <input type="number" value={regBudget} onChange={(e) => setRegBudget(e.target.value)} placeholder="Budget (₹)" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="date" value={regDeadline} onChange={(e) => setRegDeadline(e.target.value)} className="w-full px-3 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
           </div>
           <div className="mt-3 flex justify-end">
             <button
@@ -2370,7 +2434,7 @@ function ProjectRegisterAndSalesContent(props: {
                 }));
                 setRegName(''); setRegClient(''); setRegBudget(''); setRegDeadline('');
               }}
-              className="px-6 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md"
+              className="px-6 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md"
             >
               + Register Project
             </button>
@@ -2379,16 +2443,16 @@ function ProjectRegisterAndSalesContent(props: {
 
         <SectionCard className="p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 px-1">
-            <input type="text" value={regSearch} onChange={(e) => setRegSearch(e.target.value)} placeholder="Search code, project, or client…" className="px-4 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium w-full sm:w-72" />
+            <input type="text" value={regSearch} onChange={(e) => setRegSearch(e.target.value)} placeholder="Search code, project, or client…" className="px-4 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium w-full sm:w-72" />
             <div className="flex gap-2 flex-wrap">
               {['All', 'On Track', 'At Risk', 'Delayed'].map((h) => (
-                <button key={h} onClick={() => setRegHealthFilter(h)} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border ${regHealthFilter === h ? 'bg-[#4f46e5] text-white border-transparent' : 'bg-[#f4f5fb] text-[#6b6b76] border-[#e7e7ee]'}`}>{h}</button>
+                <button key={h} onClick={() => setRegHealthFilter(h)} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border ${regHealthFilter === h ? 'bg-[#4A6B1A] text-white border-transparent' : 'bg-[#F6F6F0] text-[#6B6B60] border-[#E6E6DC]'}`}>{h}</button>
               ))}
             </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Code</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Project / Client</th>
@@ -2399,30 +2463,30 @@ function ProjectRegisterAndSalesContent(props: {
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Deadline</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {filtered.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#f4f5fb]/60">
-                    <td className="py-3.5 px-3 font-mono font-bold text-[#4f46e5] text-[12px] whitespace-nowrap">{p.meta.code}</td>
+                  <tr key={p.id} className="hover:bg-[#F6F6F0]/60">
+                    <td className="py-3.5 px-3 font-mono font-bold text-[#4A6B1A] text-[12px] whitespace-nowrap">{p.meta.code}</td>
                     <td className="py-3.5 px-3">
-                      <p className="font-bold text-[#14141f]">{p.name}</p>
-                      <p className="text-[11px] text-[#8a8a95] font-medium">{p.client}</p>
+                      <p className="font-bold text-[#1C2111]">{p.name}</p>
+                      <p className="text-[11px] text-[#8A8A7E] font-medium">{p.client}</p>
                     </td>
-                    <td className="py-3.5 px-3 text-[#4b4b58] font-medium">{p.meta.manager}</td>
+                    <td className="py-3.5 px-3 text-[#4B4B40] font-medium">{p.meta.manager}</td>
                     <td className="py-3.5 px-3">
                       <select
                         value={p.meta.phase}
                         onChange={(e) => setProjectRegisterMeta((prev) => ({ ...prev, [p.id]: { ...p.meta, phase: e.target.value as ProjectRegisterMeta['phase'] } }))}
-                        className="px-2.5 py-1 bg-[#f4f5fb] border border-[#e7e7ee] rounded-lg text-[12px] font-semibold"
+                        className="px-2.5 py-1 bg-[#F6F6F0] border border-[#E6E6DC] rounded-lg text-[12px] font-semibold"
                       >
                         {['Discovery', 'Design', 'Development', 'UAT', 'Delivered'].map((ph) => <option key={ph} value={ph}>{ph}</option>)}
                       </select>
                     </td>
                     <td className="py-3.5 px-3 whitespace-nowrap">
                       <p className="font-bold">{formatINR(p.meta.budget)}</p>
-                      <p className="text-[11px] text-[#6b6b76] font-medium">Billed: {formatINR(p.meta.billed)}</p>
+                      <p className="text-[11px] text-[#6B6B60] font-medium">Billed: {formatINR(p.meta.billed)}</p>
                     </td>
                     <td className="py-3.5 px-3"><StatusPill status={p.meta.health} /></td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium whitespace-nowrap">{p.deadline}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium whitespace-nowrap">{p.deadline}</td>
                   </tr>
                 ))}
               </tbody>
@@ -2447,24 +2511,24 @@ function ProjectRegisterAndSalesContent(props: {
       <div className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Open Pipeline</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Open Pipeline</p>
             <p className="text-[26px] font-extrabold tracking-tight mt-2">{formatINR(pipelineValue)}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">{openDeals.length} active deals</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">{openDeals.length} active deals</p>
           </SectionCard>
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Weighted Forecast</p>
-            <p className="text-[26px] font-extrabold tracking-tight text-[#4f46e5] mt-2">{formatINR(weightedForecast)}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">Based on stage probability</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Weighted Forecast</p>
+            <p className="text-[26px] font-extrabold tracking-tight text-[#4A6B1A] mt-2">{formatINR(weightedForecast)}</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">Based on stage probability</p>
           </SectionCard>
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Collected Revenue</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Collected Revenue</p>
             <p className="text-[26px] font-extrabold tracking-tight mt-2">{formatINR(collectedRevenue)}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">{wonDeals.length} deal(s) won · {salesInvoices.filter((i) => i.status === 'Paid').length} paid invoice(s)</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">{wonDeals.length} deal(s) won · {salesInvoices.filter((i) => i.status === 'Paid').length} paid invoice(s)</p>
           </SectionCard>
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Receivables Due</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Receivables Due</p>
             <p className="text-[26px] font-extrabold tracking-tight mt-2">{formatINR(outstandingReceivables)}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">{salesInvoices.filter((i) => i.status === 'Overdue').length} overdue invoice(s)</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">{salesInvoices.filter((i) => i.status === 'Overdue').length} overdue invoice(s)</p>
           </SectionCard>
         </div>
 
@@ -2472,18 +2536,18 @@ function ProjectRegisterAndSalesContent(props: {
           <div className="flex justify-between items-center mb-5">
             <div>
               <h3 className="text-lg font-bold tracking-tight">Pipeline by stage</h3>
-              <p className="text-[12px] text-[#6b6b76] font-medium mt-0.5">Live totals from Deals ({salesDeals.length} total)</p>
+              <p className="text-[12px] text-[#6B6B60] font-medium mt-0.5">Live totals from Deals ({salesDeals.length} total)</p>
             </div>
-            <button onClick={() => setAdminTab('sales-deals')} className="px-4 py-2 bg-[#f4f5fb] hover:bg-[#e9e9f4] text-[#4f46e5] rounded-full text-[12px] font-bold">View Deals →</button>
+            <button onClick={() => setAdminTab('sales-deals')} className="px-4 py-2 bg-[#F6F6F0] hover:bg-[#ECEFE0] text-[#4A6B1A] rounded-full text-[12px] font-bold">View Deals →</button>
           </div>
           <div className="space-y-4">
             {stageTotals.map((st) => (
               <div key={st.stage} className="flex items-center gap-4">
                 <div className="w-28 text-[13px] font-bold">{st.stage}</div>
-                <div className="flex-1 bg-[#f4f5fb] rounded-full h-3.5 overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] rounded-full" style={{ width: `${(st.total / maxStageTotal) * 100}%` }} />
+                <div className="flex-1 bg-[#F6F6F0] rounded-full h-3.5 overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] rounded-full" style={{ width: `${(st.total / maxStageTotal) * 100}%` }} />
                 </div>
-                <div className="w-36 text-right text-[12px] font-extrabold text-[#14141f]">{formatINR(st.total)} <span className="text-[#8a8a95] font-semibold">({st.count})</span></div>
+                <div className="w-36 text-right text-[12px] font-extrabold text-[#1C2111]">{formatINR(st.total)} <span className="text-[#8A8A7E] font-semibold">({st.count})</span></div>
               </div>
             ))}
           </div>
@@ -2493,14 +2557,14 @@ function ProjectRegisterAndSalesContent(props: {
           <SectionCard className="p-7">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-bold tracking-tight">Active leads</h3>
-              <button onClick={() => setAdminTab('sales-leads')} className="text-[12px] font-bold text-[#4f46e5] hover:underline">Manage →</button>
+              <button onClick={() => setAdminTab('sales-leads')} className="text-[12px] font-bold text-[#4A6B1A] hover:underline">Manage →</button>
             </div>
             <div className="space-y-3">
               {salesLeads.slice(0, 4).map((l) => (
-                <div key={l.id} className="p-4 bg-[#f4f5fb] rounded-2xl flex justify-between items-center">
+                <div key={l.id} className="p-4 bg-[#F6F6F0] rounded-2xl flex justify-between items-center">
                   <div>
-                    <p className="font-bold text-[13px]">{l.name} <span className="text-[#8a8a95] font-medium">· {l.company}</span></p>
-                    <p className="text-[12px] text-[#6b6b76] font-medium">{l.source} · {formatINR(l.value)}</p>
+                    <p className="font-bold text-[13px]">{l.name} <span className="text-[#8A8A7E] font-medium">· {l.company}</span></p>
+                    <p className="text-[12px] text-[#6B6B60] font-medium">{l.source} · {formatINR(l.value)}</p>
                   </div>
                   <StatusPill status={l.status} />
                 </div>
@@ -2510,14 +2574,14 @@ function ProjectRegisterAndSalesContent(props: {
           <SectionCard className="p-7">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-bold tracking-tight">Recent invoices</h3>
-              <button onClick={() => setAdminTab('sales-invoices')} className="text-[12px] font-bold text-[#4f46e5] hover:underline">View all →</button>
+              <button onClick={() => setAdminTab('sales-invoices')} className="text-[12px] font-bold text-[#4A6B1A] hover:underline">View all →</button>
             </div>
             <div className="space-y-3">
               {salesInvoices.slice(0, 4).map((inv) => (
-                <div key={inv.id} className="p-4 bg-[#f4f5fb] rounded-2xl flex justify-between items-center">
+                <div key={inv.id} className="p-4 bg-[#F6F6F0] rounded-2xl flex justify-between items-center">
                   <div>
-                    <p className="font-bold text-[13px]">{inv.invoiceNo} <span className="text-[#8a8a95] font-medium">· {inv.account}</span></p>
-                    <p className="text-[12px] text-[#6b6b76] font-medium">Due {inv.dueDate} · {formatINR(inv.amount)}</p>
+                    <p className="font-bold text-[13px]">{inv.invoiceNo} <span className="text-[#8A8A7E] font-medium">· {inv.account}</span></p>
+                    <p className="text-[12px] text-[#6B6B60] font-medium">Due {inv.dueDate} · {formatINR(inv.amount)}</p>
                   </div>
                   <StatusPill status={inv.status} />
                 </div>
@@ -2538,13 +2602,13 @@ function ProjectRegisterAndSalesContent(props: {
       <div className="space-y-6">
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-1">Add a lead</h3>
-          <p className="text-[12px] text-[#6b6b76] font-medium mb-4">Capture new prospects and convert qualified leads directly into Deals.</p>
+          <p className="text-[12px] text-[#6B6B60] font-medium mb-4">Capture new prospects and convert qualified leads directly into Deals.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <input type="text" value={leadName} onChange={(e) => setLeadName(e.target.value)} placeholder="Contact name" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="text" value={leadCompany} onChange={(e) => setLeadCompany(e.target.value)} placeholder="Company" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="email" value={leadEmail} onChange={(e) => setLeadEmail(e.target.value)} placeholder="Email" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="number" value={leadValue} onChange={(e) => setLeadValue(e.target.value)} placeholder="Est. value (₹)" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <select value={leadSource} onChange={(e) => setLeadSource(e.target.value as SalesLead['source'])} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <input type="text" value={leadName} onChange={(e) => setLeadName(e.target.value)} placeholder="Contact name" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="text" value={leadCompany} onChange={(e) => setLeadCompany(e.target.value)} placeholder="Company" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="email" value={leadEmail} onChange={(e) => setLeadEmail(e.target.value)} placeholder="Email" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="number" value={leadValue} onChange={(e) => setLeadValue(e.target.value)} placeholder="Est. value (₹)" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <select value={leadSource} onChange={(e) => setLeadSource(e.target.value as SalesLead['source'])} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {['Website', 'Referral', 'LinkedIn', 'Inbound', 'Event'].map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
             <button
@@ -2553,7 +2617,7 @@ function ProjectRegisterAndSalesContent(props: {
                 setSalesLeads((prev) => [{ id: `ld-${Date.now()}`, name: leadName.trim(), company: leadCompany.trim(), email: leadEmail.trim() || 'contact@demo.in', phone: '+91 98450 00000', source: leadSource, value: Number(leadValue) || 200000, owner: 'Priya Sharma', status: 'New' }, ...prev]);
                 setLeadName(''); setLeadCompany(''); setLeadEmail(''); setLeadValue('');
               }}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md"
             >
               + Add Lead
             </button>
@@ -2563,12 +2627,12 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-6">
           <div className="flex gap-2 flex-wrap mb-4 px-1">
             {['All', 'New', 'Contacted', 'Qualified', 'Converted', 'Lost'].map((st) => (
-              <button key={st} onClick={() => setLeadFilter(st)} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border ${leadFilter === st ? 'bg-[#4f46e5] text-white border-transparent' : 'bg-[#f4f5fb] text-[#6b6b76] border-[#e7e7ee]'}`}>{st}</button>
+              <button key={st} onClick={() => setLeadFilter(st)} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border ${leadFilter === st ? 'bg-[#4A6B1A] text-white border-transparent' : 'bg-[#F6F6F0] text-[#6B6B60] border-[#E6E6DC]'}`}>{st}</button>
             ))}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Lead</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Source</th>
@@ -2578,21 +2642,21 @@ function ProjectRegisterAndSalesContent(props: {
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {filtered.map((l) => (
-                  <tr key={l.id} className="hover:bg-[#f4f5fb]/60">
+                  <tr key={l.id} className="hover:bg-[#F6F6F0]/60">
                     <td className="py-3.5 px-3">
                       <p className="font-bold">{l.name}</p>
-                      <p className="text-[11px] text-[#8a8a95] font-medium">{l.company} · {l.email}</p>
+                      <p className="text-[11px] text-[#8A8A7E] font-medium">{l.company} · {l.email}</p>
                     </td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{l.source}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{l.source}</td>
                     <td className="py-3.5 px-3 font-bold">{formatINR(l.value)}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{l.owner}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{l.owner}</td>
                     <td className="py-3.5 px-3">
                       <select
                         value={l.status}
                         onChange={(e) => setSalesLeads((prev) => prev.map((x) => x.id === l.id ? { ...x, status: e.target.value as SalesLead['status'] } : x))}
-                        className="px-2.5 py-1 bg-[#f4f5fb] border border-[#e7e7ee] rounded-lg text-[12px] font-semibold"
+                        className="px-2.5 py-1 bg-[#F6F6F0] border border-[#E6E6DC] rounded-lg text-[12px] font-semibold"
                       >
                         {['New', 'Contacted', 'Qualified', 'Converted', 'Lost'].map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
@@ -2607,11 +2671,11 @@ function ProjectRegisterAndSalesContent(props: {
                               setSalesAccounts((prev) => [...prev, { id: `acc-${Date.now()}`, name: l.company, industry: 'Technology', city: 'Bengaluru', owner: l.owner, tier: 'Startup', status: 'Prospect' }]);
                             }
                           }}
-                          className="px-3 py-1.5 bg-[#f4f5fb] hover:bg-indigo-50 text-[#4f46e5] rounded-full text-[12px] font-bold"
+                          className="px-3 py-1.5 bg-[#F6F6F0] hover:bg-[#F1F5E6] text-[#4A6B1A] rounded-full text-[12px] font-bold"
                         >
                           Convert → Deal
                         </button>
-                      ) : <span className="text-[12px] text-[#8a8a95] font-medium">—</span>}
+                      ) : <span className="text-[12px] text-[#8A8A7E] font-medium">—</span>}
                     </td>
                   </tr>
                 ))}
@@ -2638,20 +2702,20 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-4">Add contact</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <input type="text" value={ctName} onChange={(e) => setCtName(e.target.value)} placeholder="Full name" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <select value={ctAccount} onChange={(e) => setCtAccount(e.target.value)} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <input type="text" value={ctName} onChange={(e) => setCtName(e.target.value)} placeholder="Full name" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <select value={ctAccount} onChange={(e) => setCtAccount(e.target.value)} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {salesAccounts.map((a) => <option key={a.id} value={a.name}>{a.name}</option>)}
             </select>
-            <input type="text" value={ctTitle} onChange={(e) => setCtTitle(e.target.value)} placeholder="Job title" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="email" value={ctEmail} onChange={(e) => setCtEmail(e.target.value)} placeholder="Email" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="text" value={ctPhone} onChange={(e) => setCtPhone(e.target.value)} placeholder="Phone" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
+            <input type="text" value={ctTitle} onChange={(e) => setCtTitle(e.target.value)} placeholder="Job title" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="email" value={ctEmail} onChange={(e) => setCtEmail(e.target.value)} placeholder="Email" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="text" value={ctPhone} onChange={(e) => setCtPhone(e.target.value)} placeholder="Phone" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
             <button
               onClick={() => {
                 if (!ctName.trim() || !ctEmail.trim()) return;
                 setSalesContacts((prev) => [{ id: `ct-${Date.now()}`, name: ctName.trim(), account: ctAccount, title: ctTitle.trim() || 'Decision Maker', email: ctEmail.trim(), phone: ctPhone.trim() || '+91 98450 00000', status: 'Active' }, ...prev]);
                 setCtName(''); setCtTitle(''); setCtEmail(''); setCtPhone('');
               }}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md"
             >
               + Add Contact
             </button>
@@ -2660,11 +2724,11 @@ function ProjectRegisterAndSalesContent(props: {
 
         <SectionCard className="p-6">
           <div className="mb-4 px-1">
-            <input type="text" value={contactSearch} onChange={(e) => setContactSearch(e.target.value)} placeholder="Search contacts by name, account, or email…" className="px-4 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium w-full sm:w-80" />
+            <input type="text" value={contactSearch} onChange={(e) => setContactSearch(e.target.value)} placeholder="Search contacts by name, account, or email…" className="px-4 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium w-full sm:w-80" />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Name</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Account</th>
@@ -2673,21 +2737,21 @@ function ProjectRegisterAndSalesContent(props: {
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {filtered.map((c) => (
-                  <tr key={c.id} className="hover:bg-[#f4f5fb]/60">
+                  <tr key={c.id} className="hover:bg-[#F6F6F0]/60">
                     <td className="py-3.5 px-3">
                       <div className="flex items-center gap-3">
                         <img src={avatarUrl(c.name)} className="w-8 h-8 rounded-full" />
                         <div>
                           <p className="font-bold">{c.name}</p>
-                          <p className="text-[11px] text-[#8a8a95] font-medium">{c.title}</p>
+                          <p className="text-[11px] text-[#8A8A7E] font-medium">{c.title}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-3 font-semibold text-[#4f46e5]">{c.account}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{c.email}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium whitespace-nowrap">{c.phone}</td>
+                    <td className="py-3.5 px-3 font-semibold text-[#4A6B1A]">{c.account}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{c.email}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium whitespace-nowrap">{c.phone}</td>
                     <td className="py-3.5 px-3"><StatusPill status={c.status} /></td>
                   </tr>
                 ))}
@@ -2708,10 +2772,10 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-4">Add account</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <input type="text" value={accName} onChange={(e) => setAccName(e.target.value)} placeholder="Account / company name" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="text" value={accIndustry} onChange={(e) => setAccIndustry(e.target.value)} placeholder="Industry" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="text" value={accCity} onChange={(e) => setAccCity(e.target.value)} placeholder="City" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <select value={accTier} onChange={(e) => setAccTier(e.target.value as SalesAccount['tier'])} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <input type="text" value={accName} onChange={(e) => setAccName(e.target.value)} placeholder="Account / company name" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="text" value={accIndustry} onChange={(e) => setAccIndustry(e.target.value)} placeholder="Industry" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="text" value={accCity} onChange={(e) => setAccCity(e.target.value)} placeholder="City" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <select value={accTier} onChange={(e) => setAccTier(e.target.value as SalesAccount['tier'])} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {['Enterprise', 'Mid-Market', 'Startup'].map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
             <button
@@ -2720,7 +2784,7 @@ function ProjectRegisterAndSalesContent(props: {
                 setSalesAccounts((prev) => [{ id: `acc-${Date.now()}`, name: accName.trim(), industry: accIndustry.trim() || 'Technology', city: accCity.trim() || 'Bengaluru', owner: 'Priya Sharma', tier: accTier, status: 'Prospect' }, ...prev]);
                 setAccName(''); setAccIndustry(''); setAccCity('');
               }}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md"
             >
               + Add Account
             </button>
@@ -2730,7 +2794,7 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Account</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Tier</th>
@@ -2740,20 +2804,20 @@ function ProjectRegisterAndSalesContent(props: {
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {salesAccounts.map((a) => {
                   const cCount = salesContacts.filter((c) => c.account === a.name).length;
                   const pipe = salesDeals.filter((d) => d.account === a.name && d.stage !== 'Lost').reduce((s, d) => s + d.amount, 0);
                   const rev = salesInvoices.filter((i) => i.account === a.name && i.status === 'Paid').reduce((s, i) => s + i.amount, 0);
                   return (
-                    <tr key={a.id} className="hover:bg-[#f4f5fb]/60">
+                    <tr key={a.id} className="hover:bg-[#F6F6F0]/60">
                       <td className="py-3.5 px-3">
                         <p className="font-bold">{a.name}</p>
-                        <p className="text-[11px] text-[#8a8a95] font-medium">{a.industry} · {a.city}</p>
+                        <p className="text-[11px] text-[#8A8A7E] font-medium">{a.industry} · {a.city}</p>
                       </td>
-                      <td className="py-3.5 px-3 text-[#6b6b76] font-semibold">{a.tier}</td>
+                      <td className="py-3.5 px-3 text-[#6B6B60] font-semibold">{a.tier}</td>
                       <td className="py-3.5 px-3 font-bold">{cCount}</td>
-                      <td className="py-3.5 px-3 font-bold text-[#4f46e5]">{formatINR(pipe)}</td>
+                      <td className="py-3.5 px-3 font-bold text-[#4A6B1A]">{formatINR(pipe)}</td>
                       <td className="py-3.5 px-3 font-bold">{formatINR(rev)}</td>
                       <td className="py-3.5 px-3"><StatusPill status={a.status} /></td>
                     </tr>
@@ -2776,14 +2840,14 @@ function ProjectRegisterAndSalesContent(props: {
       <div className="space-y-6">
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-1">Add deal</h3>
-          <p className="text-[12px] text-[#6b6b76] font-medium mb-4">Updating deal stages recalculates Sales overview and Forecasts automatically.</p>
+          <p className="text-[12px] text-[#6B6B60] font-medium mb-4">Updating deal stages recalculates Sales overview and Forecasts automatically.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <input type="text" value={dealTitle} onChange={(e) => setDealTitle(e.target.value)} placeholder="Deal title" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium lg:col-span-2" />
-            <select value={dealAccount} onChange={(e) => setDealAccount(e.target.value)} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <input type="text" value={dealTitle} onChange={(e) => setDealTitle(e.target.value)} placeholder="Deal title" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium lg:col-span-2" />
+            <select value={dealAccount} onChange={(e) => setDealAccount(e.target.value)} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {salesAccounts.map((a) => <option key={a.id} value={a.name}>{a.name}</option>)}
             </select>
-            <input type="number" value={dealAmount} onChange={(e) => setDealAmount(e.target.value)} placeholder="Amount (₹)" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <select value={dealStage} onChange={(e) => setDealStage(e.target.value as SalesDeal['stage'])} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <input type="number" value={dealAmount} onChange={(e) => setDealAmount(e.target.value)} placeholder="Amount (₹)" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <select value={dealStage} onChange={(e) => setDealStage(e.target.value as SalesDeal['stage'])} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {['Discovery', 'Proposal', 'Negotiation', 'Won', 'Lost'].map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
             <button
@@ -2792,7 +2856,7 @@ function ProjectRegisterAndSalesContent(props: {
                 setSalesDeals((prev) => [{ id: `dl-${Date.now()}`, title: dealTitle.trim(), account: dealAccount, stage: dealStage, amount: Number(dealAmount) || 300000, probability: stageProbability[dealStage], closeDate: dealCloseDate || '2026-11-30', owner: 'Priya Sharma' }, ...prev]);
                 setDealTitle(''); setDealAmount(''); setDealCloseDate('');
               }}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md"
             >
               + Add Deal
             </button>
@@ -2802,12 +2866,12 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-6">
           <div className="flex gap-2 flex-wrap mb-4 px-1">
             {['All', 'Discovery', 'Proposal', 'Negotiation', 'Won', 'Lost'].map((st) => (
-              <button key={st} onClick={() => setDealStageFilter(st)} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border ${dealStageFilter === st ? 'bg-[#4f46e5] text-white border-transparent' : 'bg-[#f4f5fb] text-[#6b6b76] border-[#e7e7ee]'}`}>{st}</button>
+              <button key={st} onClick={() => setDealStageFilter(st)} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border ${dealStageFilter === st ? 'bg-[#4A6B1A] text-white border-transparent' : 'bg-[#F6F6F0] text-[#6B6B60] border-[#E6E6DC]'}`}>{st}</button>
             ))}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Deal</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Stage</th>
@@ -2816,12 +2880,12 @@ function ProjectRegisterAndSalesContent(props: {
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Close Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {filtered.map((d) => (
-                  <tr key={d.id} className="hover:bg-[#f4f5fb]/60">
+                  <tr key={d.id} className="hover:bg-[#F6F6F0]/60">
                     <td className="py-3.5 px-3">
                       <p className="font-bold">{d.title}</p>
-                      <p className="text-[11px] text-[#8a8a95] font-medium">{d.account} · {d.owner}</p>
+                      <p className="text-[11px] text-[#8A8A7E] font-medium">{d.account} · {d.owner}</p>
                     </td>
                     <td className="py-3.5 px-3">
                       <select
@@ -2830,14 +2894,14 @@ function ProjectRegisterAndSalesContent(props: {
                           const nextStage = e.target.value as SalesDeal['stage'];
                           setSalesDeals((prev) => prev.map((x) => x.id === d.id ? { ...x, stage: nextStage, probability: stageProbability[nextStage] } : x));
                         }}
-                        className="px-2.5 py-1 bg-[#f4f5fb] border border-[#e7e7ee] rounded-lg text-[12px] font-semibold"
+                        className="px-2.5 py-1 bg-[#F6F6F0] border border-[#E6E6DC] rounded-lg text-[12px] font-semibold"
                       >
                         {['Discovery', 'Proposal', 'Negotiation', 'Won', 'Lost'].map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
                     </td>
                     <td className="py-3.5 px-3 font-bold">{formatINR(d.amount)}</td>
-                    <td className="py-3.5 px-3 text-[#4f46e5] font-bold">{formatINR(Math.round((d.amount * d.probability) / 100))} <span className="text-[11px] text-[#8a8a95]">({d.probability}%)</span></td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium whitespace-nowrap">{d.closeDate}</td>
+                    <td className="py-3.5 px-3 text-[#4A6B1A] font-bold">{formatINR(Math.round((d.amount * d.probability) / 100))} <span className="text-[11px] text-[#8A8A7E]">({d.probability}%)</span></td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium whitespace-nowrap">{d.closeDate}</td>
                   </tr>
                 ))}
               </tbody>
@@ -2857,27 +2921,27 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-4">Add product or service</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <input type="text" value={prodName} onChange={(e) => setProdName(e.target.value)} placeholder="Product name" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium lg:col-span-2" />
-            <input type="text" value={prodSku} onChange={(e) => setProdSku(e.target.value)} placeholder="SKU" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <select value={prodCat} onChange={(e) => setProdCat(e.target.value as SalesProduct['category'])} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <input type="text" value={prodName} onChange={(e) => setProdName(e.target.value)} placeholder="Product name" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium lg:col-span-2" />
+            <input type="text" value={prodSku} onChange={(e) => setProdSku(e.target.value)} placeholder="SKU" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <select value={prodCat} onChange={(e) => setProdCat(e.target.value as SalesProduct['category'])} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {['Software', 'Service', 'Retainer', 'Hardware'].map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <input type="number" value={prodPrice} onChange={(e) => setProdPrice(e.target.value)} placeholder="Price (₹)" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
+            <input type="number" value={prodPrice} onChange={(e) => setProdPrice(e.target.value)} placeholder="Price (₹)" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
             <button
               onClick={() => {
                 if (!prodName.trim()) return;
                 setSalesProducts((prev) => [{ id: `pr-${Date.now()}`, sku: prodSku.trim() || `RKV-${prev.length + 10}`, name: prodName.trim(), category: prodCat, price: Number(prodPrice) || 50000, billing: prodBilling, stock: 25, status: 'Active' }, ...prev]);
                 setProdName(''); setProdSku(''); setProdPrice('');
               }}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md"
             >
               + Add Product
             </button>
           </div>
-          <div className="mt-3 flex gap-2 items-center text-[12px] text-[#6b6b76] font-medium">
+          <div className="mt-3 flex gap-2 items-center text-[12px] text-[#6B6B60] font-medium">
             <span>Billing cycle:</span>
             {(['One-Time', 'Monthly', 'Annual'] as SalesProduct['billing'][]).map((b) => (
-              <button key={b} onClick={() => setProdBilling(b)} className={`px-3 py-1 rounded-full font-bold border ${prodBilling === b ? 'bg-[#4f46e5] text-white border-transparent' : 'bg-[#f4f5fb] text-[#6b6b76] border-[#e7e7ee]'}`}>{b}</button>
+              <button key={b} onClick={() => setProdBilling(b)} className={`px-3 py-1 rounded-full font-bold border ${prodBilling === b ? 'bg-[#4A6B1A] text-white border-transparent' : 'bg-[#F6F6F0] text-[#6B6B60] border-[#E6E6DC]'}`}>{b}</button>
             ))}
           </div>
         </SectionCard>
@@ -2885,7 +2949,7 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">SKU</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Product</th>
@@ -2895,14 +2959,14 @@ function ProjectRegisterAndSalesContent(props: {
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {salesProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#f4f5fb]/60">
-                    <td className="py-3.5 px-3 font-mono font-bold text-[#4f46e5] text-[12px]">{p.sku}</td>
+                  <tr key={p.id} className="hover:bg-[#F6F6F0]/60">
+                    <td className="py-3.5 px-3 font-mono font-bold text-[#4A6B1A] text-[12px]">{p.sku}</td>
                     <td className="py-3.5 px-3 font-bold">{p.name}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{p.category}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{p.category}</td>
                     <td className="py-3.5 px-3 font-bold">{formatINR(p.price)}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{p.billing}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{p.billing}</td>
                     <td className="py-3.5 px-3"><StatusPill status={p.status} /></td>
                   </tr>
                 ))}
@@ -2927,36 +2991,36 @@ function ProjectRegisterAndSalesContent(props: {
       <div className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Q3 Target</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Q3 Target</p>
             <p className="text-[26px] font-extrabold tracking-tight mt-2">{formatINR(quarterlyTarget)}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">Jul – Sep 2026</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">Jul – Sep 2026</p>
           </SectionCard>
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Closed Won</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Closed Won</p>
             <p className="text-[26px] font-extrabold tracking-tight text-emerald-600 mt-2">{formatINR(closedWonTotal)}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">{wonDeals.length} deal(s)</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">{wonDeals.length} deal(s)</p>
           </SectionCard>
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Weighted Open</p>
-            <p className="text-[26px] font-extrabold tracking-tight text-[#4f46e5] mt-2">{formatINR(weightedForecast)}</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">{openDeals.length} open deal(s)</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Weighted Open</p>
+            <p className="text-[26px] font-extrabold tracking-tight text-[#4A6B1A] mt-2">{formatINR(weightedForecast)}</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">{openDeals.length} open deal(s)</p>
           </SectionCard>
           <SectionCard className="p-6">
-            <p className="text-[11px] font-bold text-[#8a8a95] uppercase tracking-wide">Projected Attainment</p>
+            <p className="text-[11px] font-bold text-[#8A8A7E] uppercase tracking-wide">Projected Attainment</p>
             <p className="text-[26px] font-extrabold tracking-tight mt-2">{attainmentPct}%</p>
-            <p className="text-[12px] text-[#6b6b76] font-medium mt-1">{formatINR(projectedTotal)} projected</p>
+            <p className="text-[12px] text-[#6B6B60] font-medium mt-1">{formatINR(projectedTotal)} projected</p>
           </SectionCard>
         </div>
 
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-2">Target attainment</h3>
-          <p className="text-[12px] text-[#6b6b76] font-medium mb-4">Live sum of Closed Won + probability-weighted open deals vs Q3 target.</p>
-          <div className="w-full bg-[#f4f5fb] rounded-full h-4 overflow-hidden border border-[#e7e7ee]">
-            <div className="h-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] rounded-full transition-all" style={{ width: `${attainmentPct}%` }} />
+          <p className="text-[12px] text-[#6B6B60] font-medium mb-4">Live sum of Closed Won + probability-weighted open deals vs Q3 target.</p>
+          <div className="w-full bg-[#F6F6F0] rounded-full h-4 overflow-hidden border border-[#E6E6DC]">
+            <div className="h-full bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] rounded-full transition-all" style={{ width: `${attainmentPct}%` }} />
           </div>
-          <div className="flex justify-between text-[12px] font-bold text-[#6b6b76] mt-2">
+          <div className="flex justify-between text-[12px] font-bold text-[#6B6B60] mt-2">
             <span>0%</span>
-            <span className="text-[#4f46e5]">{formatINR(projectedTotal)} / {formatINR(quarterlyTarget)}</span>
+            <span className="text-[#4A6B1A]">{formatINR(projectedTotal)} / {formatINR(quarterlyTarget)}</span>
           </div>
         </SectionCard>
 
@@ -2964,7 +3028,7 @@ function ProjectRegisterAndSalesContent(props: {
           <h3 className="text-lg font-bold tracking-tight mb-4 px-1">Deal-by-deal weighted breakdown</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Deal</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Stage</th>
@@ -2973,17 +3037,17 @@ function ProjectRegisterAndSalesContent(props: {
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Weighted Value</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {salesDeals.filter((d) => d.stage !== 'Lost').map((d) => (
-                  <tr key={d.id} className="hover:bg-[#f4f5fb]/60">
+                  <tr key={d.id} className="hover:bg-[#F6F6F0]/60">
                     <td className="py-3.5 px-3">
                       <p className="font-bold">{d.title}</p>
-                      <p className="text-[11px] text-[#8a8a95] font-medium">{d.account}</p>
+                      <p className="text-[11px] text-[#8A8A7E] font-medium">{d.account}</p>
                     </td>
                     <td className="py-3.5 px-3"><StatusPill status={d.stage} /></td>
                     <td className="py-3.5 px-3 font-bold">{formatINR(d.amount)}</td>
-                    <td className="py-3.5 px-3 font-bold text-[#6b6b76]">{d.probability}%</td>
-                    <td className="py-3.5 px-3 font-extrabold text-[#4f46e5]">{formatINR(Math.round((d.amount * d.probability) / 100))}</td>
+                    <td className="py-3.5 px-3 font-bold text-[#6B6B60]">{d.probability}%</td>
+                    <td className="py-3.5 px-3 font-extrabold text-[#4A6B1A]">{formatINR(Math.round((d.amount * d.probability) / 100))}</td>
                   </tr>
                 ))}
               </tbody>
@@ -3003,21 +3067,21 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-4">Add sales document</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <input type="text" value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder="Document title" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <select value={docAccount} onChange={(e) => setDocAccount(e.target.value)} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <input type="text" value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder="Document title" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <select value={docAccount} onChange={(e) => setDocAccount(e.target.value)} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {salesAccounts.map((a) => <option key={a.id} value={a.name}>{a.name}</option>)}
             </select>
-            <select value={docType} onChange={(e) => setDocType(e.target.value as SalesDocument['type'])} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <select value={docType} onChange={(e) => setDocType(e.target.value as SalesDocument['type'])} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {['Proposal', 'SOW', 'NDA', 'MSA', 'Quote'].map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
-            <input type="number" value={docValue} onChange={(e) => setDocValue(e.target.value)} placeholder="Value (₹)" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
+            <input type="number" value={docValue} onChange={(e) => setDocValue(e.target.value)} placeholder="Value (₹)" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
             <button
               onClick={() => {
                 if (!docTitle.trim()) return;
                 setSalesDocuments((prev) => [{ id: `sd-${Date.now()}`, title: docTitle.trim(), account: docAccount, type: docType, owner: 'Priya Sharma', updatedOn: '2026-09-07', value: Number(docValue) || 0, status: 'Draft' }, ...prev]);
                 setDocTitle(''); setDocValue('');
               }}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md"
             >
               + Add Document
             </button>
@@ -3027,7 +3091,7 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Title</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Account</th>
@@ -3037,19 +3101,19 @@ function ProjectRegisterAndSalesContent(props: {
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {salesDocuments.map((d) => (
-                  <tr key={d.id} className="hover:bg-[#f4f5fb]/60">
+                  <tr key={d.id} className="hover:bg-[#F6F6F0]/60">
                     <td className="py-3.5 px-3 font-bold">{d.title}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{d.account}</td>
-                    <td className="py-3.5 px-3 font-semibold text-[#4f46e5]">{d.type}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{d.account}</td>
+                    <td className="py-3.5 px-3 font-semibold text-[#4A6B1A]">{d.type}</td>
                     <td className="py-3.5 px-3 font-bold">{d.value ? formatINR(d.value) : '—'}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium whitespace-nowrap">{d.updatedOn}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium whitespace-nowrap">{d.updatedOn}</td>
                     <td className="py-3.5 px-3">
                       <select
                         value={d.status}
                         onChange={(e) => setSalesDocuments((prev) => prev.map((x) => x.id === d.id ? { ...x, status: e.target.value as SalesDocument['status'] } : x))}
-                        className="px-2.5 py-1 bg-[#f4f5fb] border border-[#e7e7ee] rounded-lg text-[12px] font-semibold"
+                        className="px-2.5 py-1 bg-[#F6F6F0] border border-[#E6E6DC] rounded-lg text-[12px] font-semibold"
                       >
                         {['Draft', 'Sent', 'Signed', 'Expired'].map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
@@ -3074,16 +3138,16 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-7">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-bold tracking-tight">Add purchase order item</h3>
-            <span className="px-3.5 py-1.5 bg-[#f4f5fb] text-[#4f46e5] rounded-full text-[12px] font-bold">Total Spend: {formatINR(totalSpend)}</span>
+            <span className="px-3.5 py-1.5 bg-[#F6F6F0] text-[#4A6B1A] rounded-full text-[12px] font-bold">Total Spend: {formatINR(totalSpend)}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <input type="text" value={poItem} onChange={(e) => setPoItem(e.target.value)} placeholder="Item description" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="text" value={poVendor} onChange={(e) => setPoVendor(e.target.value)} placeholder="Vendor" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <select value={poCat} onChange={(e) => setPoCat(e.target.value as PurchaseItem['category'])} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <input type="text" value={poItem} onChange={(e) => setPoItem(e.target.value)} placeholder="Item description" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="text" value={poVendor} onChange={(e) => setPoVendor(e.target.value)} placeholder="Vendor" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <select value={poCat} onChange={(e) => setPoCat(e.target.value as PurchaseItem['category'])} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {['Cloud', 'License', 'Hardware', 'Subcontract'].map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <input type="number" min={1} value={poQty} onChange={(e) => setPoQty(e.target.value)} placeholder="Qty" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="number" value={poUnitCost} onChange={(e) => setPoUnitCost(e.target.value)} placeholder="Unit cost (₹)" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
+            <input type="number" min={1} value={poQty} onChange={(e) => setPoQty(e.target.value)} placeholder="Qty" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="number" value={poUnitCost} onChange={(e) => setPoUnitCost(e.target.value)} placeholder="Unit cost (₹)" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
             <button
               onClick={() => {
                 if (!poItem.trim() || !poVendor.trim()) return;
@@ -3091,7 +3155,7 @@ function ProjectRegisterAndSalesContent(props: {
                 setPurchaseItems((prev) => [{ id: `pi-${Date.now()}`, poNumber, item: poItem.trim(), vendor: poVendor.trim(), category: poCat, qty: Math.max(1, Number(poQty) || 1), unitCost: Number(poUnitCost) || 10000, orderedOn: '2026-09-07', status: 'Pending' }, ...prev]);
                 setPoItem(''); setPoVendor(''); setPoQty('1'); setPoUnitCost('');
               }}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md"
             >
               + Add PO Item
             </button>
@@ -3101,7 +3165,7 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-6">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">PO #</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Item / Vendor</th>
@@ -3111,22 +3175,22 @@ function ProjectRegisterAndSalesContent(props: {
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {purchaseItems.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#f4f5fb]/60">
-                    <td className="py-3.5 px-3 font-mono font-bold text-[#4f46e5] text-[12px] whitespace-nowrap">{p.poNumber}</td>
+                  <tr key={p.id} className="hover:bg-[#F6F6F0]/60">
+                    <td className="py-3.5 px-3 font-mono font-bold text-[#4A6B1A] text-[12px] whitespace-nowrap">{p.poNumber}</td>
                     <td className="py-3.5 px-3">
                       <p className="font-bold">{p.item}</p>
-                      <p className="text-[11px] text-[#8a8a95] font-medium">{p.vendor} · {p.orderedOn}</p>
+                      <p className="text-[11px] text-[#8A8A7E] font-medium">{p.vendor} · {p.orderedOn}</p>
                     </td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium">{p.category}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium whitespace-nowrap">{p.qty} × {formatINR(p.unitCost)}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium">{p.category}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium whitespace-nowrap">{p.qty} × {formatINR(p.unitCost)}</td>
                     <td className="py-3.5 px-3 font-bold whitespace-nowrap">{formatINR(p.qty * p.unitCost)}</td>
                     <td className="py-3.5 px-3">
                       <select
                         value={p.status}
                         onChange={(e) => setPurchaseItems((prev) => prev.map((x) => x.id === p.id ? { ...x, status: e.target.value as PurchaseItem['status'] } : x))}
-                        className="px-2.5 py-1 bg-[#f4f5fb] border border-[#e7e7ee] rounded-lg text-[12px] font-semibold"
+                        className="px-2.5 py-1 bg-[#F6F6F0] border border-[#E6E6DC] rounded-lg text-[12px] font-semibold"
                       >
                         {['Pending', 'Ordered', 'Received'].map((s) => <option key={s} value={s}>{s}</option>)}
                       </select>
@@ -3150,13 +3214,13 @@ function ProjectRegisterAndSalesContent(props: {
       <div className="space-y-6">
         <SectionCard className="p-7">
           <h3 className="text-lg font-bold tracking-tight mb-1">Create invoice</h3>
-          <p className="text-[12px] text-[#6b6b76] font-medium mb-4">Marking invoices Paid updates Collected Revenue and Receivables in Sales overview.</p>
+          <p className="text-[12px] text-[#6B6B60] font-medium mb-4">Marking invoices Paid updates Collected Revenue and Receivables in Sales overview.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <select value={invAccount} onChange={(e) => setInvAccount(e.target.value)} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-semibold">
+            <select value={invAccount} onChange={(e) => setInvAccount(e.target.value)} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-semibold">
               {salesAccounts.map((a) => <option key={a.id} value={a.name}>{a.name}</option>)}
             </select>
-            <input type="number" value={invAmount} onChange={(e) => setInvAmount(e.target.value)} placeholder="Amount (₹)" className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
-            <input type="date" value={invDueDate} onChange={(e) => setInvDueDate(e.target.value)} className="px-3.5 py-2.5 bg-[#f4f5fb] border border-[#e7e7ee] rounded-xl text-[13px] font-medium" />
+            <input type="number" value={invAmount} onChange={(e) => setInvAmount(e.target.value)} placeholder="Amount (₹)" className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
+            <input type="date" value={invDueDate} onChange={(e) => setInvDueDate(e.target.value)} className="px-3.5 py-2.5 bg-[#F6F6F0] border border-[#E6E6DC] rounded-xl text-[13px] font-medium" />
             <button
               onClick={() => {
                 if (!invAmount) return;
@@ -3164,7 +3228,7 @@ function ProjectRegisterAndSalesContent(props: {
                 setSalesInvoices((prev) => [{ id: `inv-${Date.now()}`, invoiceNo, account: invAccount, issuedOn: '2026-09-07', dueDate: invDueDate || '2026-09-22', amount: Number(invAmount) || 0, status: 'Pending' }, ...prev]);
                 setInvAmount(''); setInvDueDate('');
               }}
-              className="px-4 py-2.5 bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] text-white font-bold text-[13px] rounded-xl shadow-md"
+              className="px-4 py-2.5 bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] text-white font-bold text-[13px] rounded-xl shadow-md"
             >
               + Issue Invoice
             </button>
@@ -3174,12 +3238,12 @@ function ProjectRegisterAndSalesContent(props: {
         <SectionCard className="p-6">
           <div className="flex gap-2 flex-wrap mb-4 px-1">
             {['All', 'Paid', 'Pending', 'Overdue', 'Draft'].map((st) => (
-              <button key={st} onClick={() => setInvFilter(st)} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border ${invFilter === st ? 'bg-[#4f46e5] text-white border-transparent' : 'bg-[#f4f5fb] text-[#6b6b76] border-[#e7e7ee]'}`}>{st}</button>
+              <button key={st} onClick={() => setInvFilter(st)} className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold border ${invFilter === st ? 'bg-[#4A6B1A] text-white border-transparent' : 'bg-[#F6F6F0] text-[#6B6B60] border-[#E6E6DC]'}`}>{st}</button>
             ))}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="text-[#8a8a95] border-b border-[#e7e7ee]">
+              <thead className="text-[#8A8A7E] border-b border-[#E6E6DC]">
                 <tr>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Invoice #</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide">Account</th>
@@ -3189,12 +3253,12 @@ function ProjectRegisterAndSalesContent(props: {
                   <th className="pb-3 px-3 font-bold uppercase text-[11px] tracking-wide text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0f0f5]">
+              <tbody className="divide-y divide-[#EFEFE6]">
                 {filtered.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-[#f4f5fb]/60">
-                    <td className="py-3.5 px-3 font-mono font-bold text-[#4f46e5] text-[12px] whitespace-nowrap">{inv.invoiceNo}</td>
+                  <tr key={inv.id} className="hover:bg-[#F6F6F0]/60">
+                    <td className="py-3.5 px-3 font-mono font-bold text-[#4A6B1A] text-[12px] whitespace-nowrap">{inv.invoiceNo}</td>
                     <td className="py-3.5 px-3 font-bold">{inv.account}</td>
-                    <td className="py-3.5 px-3 text-[#6b6b76] font-medium whitespace-nowrap">{inv.issuedOn} → {inv.dueDate}</td>
+                    <td className="py-3.5 px-3 text-[#6B6B60] font-medium whitespace-nowrap">{inv.issuedOn} → {inv.dueDate}</td>
                     <td className="py-3.5 px-3 font-bold">{formatINR(inv.amount)}</td>
                     <td className="py-3.5 px-3"><StatusPill status={inv.status} /></td>
                     <td className="py-3.5 px-3 text-right">
@@ -3205,7 +3269,7 @@ function ProjectRegisterAndSalesContent(props: {
                         >
                           Mark Paid
                         </button>
-                      ) : <span className="text-[12px] text-[#8a8a95] font-medium">Settled</span>}
+                      ) : <span className="text-[12px] text-[#8A8A7E] font-medium">Settled</span>}
                     </td>
                   </tr>
                 ))}

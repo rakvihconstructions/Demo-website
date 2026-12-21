@@ -28,6 +28,10 @@ export interface LayoutStyle {
 
 export const LAYOUT_STYLES: Record<ThemeLayout, LayoutStyle> = {
   signature: { header: 'overlay', card: 'signature', shape: 'round', body: 'var(--font-manrope)', display: 'var(--font-manrope)', displayWeight: 700, displayTracking: '-0.04em', displayCase: 'none' },
+  maison: { header: 'slim', card: 'showcase', shape: 'round', body: 'var(--font-jakarta)', display: 'var(--font-playfair)', displayWeight: 500, displayTracking: '-0.025em', displayCase: 'none' },
+  pearl: { header: 'inline', card: 'soft', shape: 'round', body: 'var(--font-inter)', display: 'var(--font-jakarta)', displayWeight: 700, displayTracking: '-0.045em', displayCase: 'none' },
+  jade: { header: 'overlay', card: 'signature', shape: 'soft', body: 'var(--font-jost)', display: 'var(--font-jost)', displayWeight: 300, displayTracking: '0.01em', displayCase: 'uppercase' },
+  utsav: { header: 'centered', card: 'showcase', shape: 'round', body: 'var(--font-poppins)', display: 'var(--font-cormorant)', displayWeight: 700, displayTracking: '-0.01em', displayCase: 'none' },
   marketplace: { header: 'market', card: 'market', shape: 'soft', body: 'var(--font-inter)', display: 'var(--font-inter)', displayWeight: 700, displayTracking: '-0.03em', displayCase: 'none' },
   lifestyle: { header: 'inline', card: 'soft', shape: 'round', body: 'var(--font-poppins)', display: 'var(--font-poppins)', displayWeight: 700, displayTracking: '-0.035em', displayCase: 'none' },
   boutique: { header: 'centered', card: 'minimal', shape: 'sharp', body: 'var(--font-jost)', display: 'var(--font-playfair)', displayWeight: 500, displayTracking: '-0.015em', displayCase: 'none' },
@@ -97,6 +101,27 @@ export const STORE_CSS = `
         .atl-spin { animation: atl-spin 120s linear infinite; }
         @keyframes atl-spin { to { transform: rotate(360deg); } }
         .store-root[data-layout="aurora"] .st-btn { font-weight: 600; }
+        /* Maison: rose-gold italic accents, engraved-caps buttons, a slowly turning seal. */
+        .store-root[data-layout="maison"] em { font-style: italic; font-weight: 400; background-image: linear-gradient(100deg, var(--st-accent-dark) 0%, var(--st-accent-2) 100%); }
+        .store-root[data-layout="maison"] .on-dark em { background-image: linear-gradient(100deg, var(--st-accent-light) 0%, #FFF3EE 100%); }
+        .store-root[data-layout="maison"] .st-btn { text-transform: uppercase; letter-spacing: 0.16em; font-size: 12px; font-weight: 600; box-shadow: none !important; }
+        /* Pearl: a clean blue-to-sky accent word, pill buttons without heavy shadows. */
+        .store-root[data-layout="pearl"] em { background-image: linear-gradient(100deg, var(--st-accent) 0%, #8B5CF6 100%); }
+        .store-root[data-layout="pearl"] .st-btn { font-weight: 600; box-shadow: none !important; }
+        .pearl-glow { animation: pearl-glow 6s ease-in-out infinite; }
+        @keyframes pearl-glow { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.06); } }
+        /* Jade: light, wide capitals; gold italic accents; hotspot pulses. */
+        .store-root[data-layout="jade"] em { font-style: normal; font-weight: 500; background: none; color: var(--st-accent); }
+        .store-root[data-layout="jade"] .on-dark em { color: var(--st-accent-light); }
+        .store-root[data-layout="jade"] .st-btn { text-transform: uppercase; letter-spacing: 0.18em; font-size: 12px; font-weight: 500; box-shadow: none !important; }
+        .jade-ping { animation: map-ping 2s ease-out infinite; transform-origin: center; }
+        /* Utsav: marigold-to-kumkum accents and a turning mandala. */
+        .store-root[data-layout="utsav"] em { font-style: italic; background-image: linear-gradient(100deg, var(--st-accent) 0%, var(--st-accent-2) 100%); }
+        .store-root[data-layout="utsav"] .on-dark em { background-image: linear-gradient(100deg, var(--st-accent-light) 0%, #FFE7B0 100%); }
+        .store-root[data-layout="utsav"] .st-btn { font-weight: 600; letter-spacing: 0.02em; }
+        .slow-spin { animation: atl-spin 90s linear infinite; }
+        .swing { transform-origin: top center; animation: swing 4s ease-in-out infinite; }
+        @keyframes swing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
         .aurora-a { animation: aurora-a 18s ease-in-out infinite alternate; }
         .aurora-b { animation: aurora-b 22s ease-in-out infinite alternate; }
         .aurora-c { animation: aurora-c 26s ease-in-out infinite alternate; }
@@ -107,7 +132,7 @@ export const STORE_CSS = `
         .modal-in { animation: modal-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
         @keyframes modal-in { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
         @keyframes drawer-right { from { transform: translateX(100%); } to { transform: none; } }
-        @media (prefers-reduced-motion: reduce) { .rise, .kenburns, .progress, .fade, .drop, .drawer, .drawer-right, .float, .modal-in, .hero-left, .hero-right, .hero-pop, .drift, .progress-7, .aurora-a, .aurora-b, .aurora-c, .atl-spin { animation: none; } .marquee { animation-duration: 120s; } }
+        @media (prefers-reduced-motion: reduce) { .rise, .kenburns, .progress, .fade, .drop, .drawer, .drawer-right, .float, .modal-in, .hero-left, .hero-right, .hero-pop, .drift, .progress-7, .aurora-a, .aurora-b, .aurora-c, .atl-spin, .slow-spin, .swing, .pearl-glow, .jade-ping { animation: none; } .marquee { animation-duration: 120s; } }
 `;
 
 /** The live theme and the design rules of its layout. */
@@ -132,14 +157,14 @@ export const layoutVars = (style: LayoutStyle) => ({
 export const T = {
   page: 'bg-[var(--st-page)]',
   ink: 'text-[var(--st-ink)]',
-  muted: 'text-[#5B6B80]',
-  faint: 'text-[#8A97A8]',
-  line: 'border-[#E3E8EF]',
-  sand: 'bg-[#EDF1F6]',
+  muted: 'text-[#52525B]',
+  faint: 'text-[#8B8B94]',
+  line: 'border-[#E7E5E4]',
+  sand: 'bg-[#F0EFED]',
   paper: 'bg-[#FFFFFF]',
   // Headline style (weight, tight tracking) lives in the page's <style>, so it wins over size utilities' defaults.
   display: 'font-display',
-  eyebrow: 'text-[11.5px] uppercase tracking-[0.26em] font-semibold text-[#6F7E92]',
+  eyebrow: 'text-[11.5px] uppercase tracking-[0.26em] font-semibold text-[#71717A]',
   shell: 'max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12',
 };
 
@@ -371,7 +396,7 @@ export function Icon({ name, size = 20, filled = false, stroke = 1.5 }: { name: 
 
 export function Photo({ src, alt, width = 900, eager = false, className = '' }: { src: string; alt: string; width?: number; eager?: boolean; className?: string }) {
   const [failedSrc, setFailedSrc] = useState('');
-  if (!src || failedSrc === src) return <div role="img" aria-label={alt} className={`bg-gradient-to-br from-[#EDF1F6] to-[#D5DEE8] ${className}`} />;
+  if (!src || failedSrc === src) return <div role="img" aria-label={alt} className={`bg-gradient-to-br from-[#F0EFED] to-[#D5DEE8] ${className}`} />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={photoUrl(src, width)} alt={alt} loading={eager ? 'eager' : 'lazy'} onError={() => setFailedSrc(src)} className={className} />
@@ -380,8 +405,8 @@ export function Photo({ src, alt, width = 900, eager = false, className = '' }: 
 
 export function Stars({ rating, reviews }: { rating: number; reviews?: number }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[#5B6B80]" aria-label={`Rated ${rating} out of 5${reviews ? ` from ${reviews} reviews` : ''}`}>
-      <span aria-hidden="true" className="tracking-[0.12em] text-[#F5B000]">{'★★★★★'.slice(0, Math.round(rating))}<span className="text-[#CFD8E3]">{'★★★★★'.slice(Math.round(rating))}</span></span>
+    <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[#52525B]" aria-label={`Rated ${rating} out of 5${reviews ? ` from ${reviews} reviews` : ''}`}>
+      <span aria-hidden="true" className="tracking-[0.12em] text-[#F5B000]">{'★★★★★'.slice(0, Math.round(rating))}<span className="text-[#D6D3D1]">{'★★★★★'.slice(Math.round(rating))}</span></span>
       <span className="font-medium text-[var(--st-ink)]">{rating.toFixed(1)}</span>
       {reviews !== undefined && reviews > 0 && <span>({reviews.toLocaleString('en-IN')})</span>}
     </span>
@@ -392,13 +417,13 @@ type ButtonVariant = 'ink' | 'light' | 'outline' | 'accent' | 'ghost';
 
 export function Button({ href, onClick, children, variant = 'ink', disabled = false, type = 'button', className = '' }: { href?: string; onClick?: (e: MouseEvent) => void; children: ReactNode; variant?: ButtonVariant; disabled?: boolean; type?: 'button' | 'submit'; className?: string }) {
   const looks: Record<ButtonVariant, string> = {
-    ink: 'bg-[var(--st-ink)] text-white hover:bg-[var(--st-ink-3)] shadow-[0_12px_30px_-14px_rgba(14,26,43,0.7)]',
-    light: 'bg-white text-[var(--st-ink)] hover:bg-[#EDF1F6] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.5)]',
-    outline: 'border border-[#CFD8E3] text-[var(--st-ink)] hover:border-[var(--st-ink)] bg-white/60',
+    ink: 'bg-[var(--st-ink)] text-white hover:bg-[var(--st-ink-3)] shadow-[0_12px_30px_-14px_rgba(24,24,27,0.7)]',
+    light: 'bg-white text-[var(--st-ink)] hover:bg-[#F0EFED] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.5)]',
+    outline: 'border border-[#D6D3D1] text-[var(--st-ink)] hover:border-[var(--st-ink)] bg-white/60',
     accent: 'bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white hover:brightness-110 shadow-[0_14px_34px_-12px_color-mix(in_srgb,var(--st-accent)_65%,transparent)]',
     ghost: 'border border-white/30 text-white bg-white/5 backdrop-blur-md hover:bg-white hover:text-[var(--st-ink)]',
   };
-  const classes = `st-btn inline-flex items-center justify-center gap-2.5 px-8 h-[52px] rounded-full text-[14px] font-semibold tracking-[-0.005em] transition-all duration-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--st-accent)] ${disabled ? 'bg-[#E3E8EF] text-[#8A97A8] cursor-not-allowed' : looks[variant]} ${className}`;
+  const classes = `st-btn inline-flex items-center justify-center gap-2.5 px-8 h-[52px] rounded-full text-[14px] font-semibold tracking-[-0.005em] transition-all duration-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--st-accent)] ${disabled ? 'bg-[#E7E5E4] text-[#8B8B94] cursor-not-allowed' : looks[variant]} ${className}`;
   if (href && !disabled) return <a href={href} className={classes}>{children}</a>;
   return <button type={type} disabled={disabled} onClick={onClick} className={classes}>{children}</button>;
 }
@@ -470,7 +495,7 @@ export function SectionHeading({ eyebrow, title, text, action, center = false }:
       <div className={center ? 'max-w-2xl' : 'max-w-2xl'}>
         <p className={`${T.eyebrow} mb-4`}>{eyebrow}</p>
         <h2 className={`${T.display} text-[38px] sm:text-[54px] leading-[1.02]`}>{title}</h2>
-        {text && <p className="mt-4 text-[16px] leading-relaxed text-[#5B6B80]">{text}</p>}
+        {text && <p className="mt-4 text-[16px] leading-relaxed text-[#52525B]">{text}</p>}
       </div>
       {action && <TextLink href={action.href}>{action.label}</TextLink>}
     </div>
@@ -492,10 +517,10 @@ export function PageTitle({ eyebrow, title, text, image }: { eyebrow: string; ti
     );
   }
   return (
-    <header className="pt-14 sm:pt-20 pb-10 sm:pb-14 border-b border-[#E3E8EF] mb-6 sm:mb-8">
+    <header className="pt-14 sm:pt-20 pb-10 sm:pb-14 border-b border-[#E7E5E4] mb-6 sm:mb-8">
       <p className={`rise ${T.eyebrow} mb-5`}>{eyebrow}</p>
       <h1 className={`rise rise-1 ${T.display} text-[44px] sm:text-[68px] leading-[1]`}>{title}</h1>
-      {text && <p className="rise rise-2 mt-6 text-[16.5px] leading-relaxed text-[#5B6B80] max-w-2xl">{text}</p>}
+      {text && <p className="rise rise-2 mt-6 text-[16.5px] leading-relaxed text-[#52525B] max-w-2xl">{text}</p>}
     </header>
   );
 }
@@ -505,9 +530,9 @@ export function Swatches({ product, colorHex, max = 5 }: { product: Product; col
   return (
     <span className="flex items-center gap-1.5" aria-label={`Colors: ${product.colors.join(', ')}`}>
       {product.colors.slice(0, max).map((color) => (
-        <span key={color} title={color} className="w-3.5 h-3.5 rounded-full ring-1 ring-black/10 ring-offset-1 ring-offset-[var(--st-page)]" style={{ backgroundColor: colorHex[color] ?? '#C9D2DD' }} />
+        <span key={color} title={color} className="w-3.5 h-3.5 rounded-full ring-1 ring-black/10 ring-offset-1 ring-offset-[var(--st-page)]" style={{ backgroundColor: colorHex[color] ?? '#D4D4D8' }} />
       ))}
-      {product.colors.length > max && <span className="text-[11px] text-[#8A97A8]">+{product.colors.length - max}</span>}
+      {product.colors.length > max && <span className="text-[11px] text-[#8B8B94]">+{product.colors.length - max}</span>}
     </span>
   );
 }
@@ -519,7 +544,7 @@ export function Price({ product, large = false }: { product: Product; large?: bo
       <span className={large ? 'text-[30px] font-bold tracking-[-0.03em]' : 'text-[15.5px] font-bold tracking-[-0.01em]'}>{inr(product.price)}</span>
       {off > 0 && product.mrp && (
         <>
-          <s className={`${large ? 'text-[15px]' : 'text-[12.5px]'} text-[#8A97A8]`}>{inr(product.mrp)}</s>
+          <s className={`${large ? 'text-[15px]' : 'text-[12.5px]'} text-[#8B8B94]`}>{inr(product.mrp)}</s>
           <span className={`${large ? 'text-[12.5px] px-2.5 py-1' : 'text-[11px] px-2 py-0.5'} rounded-full bg-[var(--st-accent)]/10 text-[var(--st-accent)] font-bold`}>{off}% off</span>
         </>
       )}
@@ -627,7 +652,7 @@ function GlassCard({ product, category }: CardProps) {
           <div className="mt-auto pt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[17px] sm:text-[18px] font-bold tracking-[-0.02em] text-[var(--st-ink)]">{inr(product.price)}</p>
-              {m.off > 0 && product.mrp && <p className="text-[12px] text-[#8A97A8]"><s>{inr(product.mrp)}</s> <span className="font-semibold text-emerald-600">−{m.off}%</span></p>}
+              {m.off > 0 && product.mrp && <p className="text-[12px] text-[#8B8B94]"><s>{inr(product.mrp)}</s> <span className="font-semibold text-emerald-600">−{m.off}%</span></p>}
             </div>
             <button onClick={m.quickAdd} disabled={m.soldOut} aria-label={m.addLabel} className="shrink-0 h-10 pl-4 pr-3 rounded-full bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-[0_10px_24px_-12px_var(--st-accent-2)] transition-all hover:brightness-110 hover:shadow-[0_14px_30px_-12px_var(--st-accent-2)] disabled:opacity-40">
               {m.soldOut ? 'Sold out' : m.choices ? 'Options' : 'Add'} <Icon name={m.choices ? 'arrow' : 'plus'} size={15} stroke={2} />
@@ -644,29 +669,29 @@ function GlassCard({ product, category }: CardProps) {
 function MarketCard({ product, category }: CardProps) {
   const m = useCardModel(product);
   return (
-    <article className="group relative flex flex-col h-full bg-white border border-[#E3E8EF] rounded-[10px] overflow-hidden transition-all duration-300 hover:border-[var(--st-accent)]/50 hover:shadow-[0_16px_34px_-20px_rgba(15,23,42,0.45)]">
+    <article className="group relative flex flex-col h-full bg-white border border-[#E7E5E4] rounded-[10px] overflow-hidden transition-all duration-300 hover:border-[var(--st-accent)]/50 hover:shadow-[0_16px_34px_-20px_rgba(15,23,42,0.45)]">
       <a href={m.href} aria-label={product.name} className="relative block aspect-square overflow-hidden bg-white p-2.5">
         <Photo src={m.photos[0]} alt="" width={500} className={`h-full w-full object-cover rounded-[6px] transition-transform duration-500 group-hover:scale-[1.05] ${m.soldOut ? 'opacity-45 grayscale' : ''}`} />
         {m.off > 0 && !m.soldOut && <span className="absolute top-2.5 left-2.5 px-2 py-1 rounded-[4px] bg-[#D23B3B] text-white text-[11px] font-bold">-{m.off}%</span>}
         {m.soldOut && <span className="absolute inset-x-2.5 top-1/2 -translate-y-1/2 py-1.5 bg-[var(--st-ink)]/85 text-white text-center text-[12px] font-bold">Out of stock</span>}
       </a>
-      <button onClick={() => toggleWishlist(product)} aria-label={m.wishLabel} aria-pressed={m.saved} className={`absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white shadow-[0_2px_8px_rgba(15,23,42,0.15)] flex items-center justify-center ${m.saved ? 'text-[#D23B3B]' : 'text-[#8A97A8] hover:text-[#D23B3B]'}`}>
+      <button onClick={() => toggleWishlist(product)} aria-label={m.wishLabel} aria-pressed={m.saved} className={`absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white shadow-[0_2px_8px_rgba(15,23,42,0.15)] flex items-center justify-center ${m.saved ? 'text-[#D23B3B]' : 'text-[#8B8B94] hover:text-[#D23B3B]'}`}>
         <Icon name="heart" size={15} filled={m.saved} />
       </button>
       <div className="flex flex-col flex-1 px-3 pb-3">
-        <p className="text-[11px] text-[#8A97A8] truncate">{category?.name ?? product.category}</p>
+        <p className="text-[11px] text-[#8B8B94] truncate">{category?.name ?? product.category}</p>
         <a href={m.href} className="mt-1 text-[13.5px] font-medium leading-snug text-[var(--st-ink)] line-clamp-2 min-h-[36px] hover:text-[var(--st-accent)]">{product.name}</a>
-        <p className="mt-1.5 flex items-center gap-1 text-[12px] text-[#6F7E92]" aria-label={`Rated ${product.rating.toFixed(1)} out of 5`}>
-          <span aria-hidden="true" className="text-[#F5B000] tracking-[0.05em]">{'★★★★★'.slice(0, Math.round(product.rating))}<span className="text-[#CFD8E3]">{'★★★★★'.slice(Math.round(product.rating))}</span></span>
+        <p className="mt-1.5 flex items-center gap-1 text-[12px] text-[#71717A]" aria-label={`Rated ${product.rating.toFixed(1)} out of 5`}>
+          <span aria-hidden="true" className="text-[#F5B000] tracking-[0.05em]">{'★★★★★'.slice(0, Math.round(product.rating))}<span className="text-[#D6D3D1]">{'★★★★★'.slice(Math.round(product.rating))}</span></span>
           ({product.reviews.toLocaleString('en-IN')})
         </p>
         <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
           <span className="text-[16px] font-bold text-[var(--st-accent)]">{inr(product.price)}</span>
-          {m.off > 0 && product.mrp && <s className="text-[12px] text-[#8A97A8]">{inr(product.mrp)}</s>}
+          {m.off > 0 && product.mrp && <s className="text-[12px] text-[#8B8B94]">{inr(product.mrp)}</s>}
         </p>
         {m.lowStock && <p className="mt-0.5 text-[11.5px] font-semibold text-[#D23B3B]">Only {product.stock} left</p>}
         <div className="mt-auto pt-3">
-          <button onClick={m.quickAdd} disabled={m.soldOut} aria-label={m.addLabel} className="w-full h-9 rounded-[6px] border border-[var(--st-accent)] text-[var(--st-accent)] text-[13px] font-semibold transition-colors hover:bg-[var(--st-accent)] hover:text-white disabled:border-[#E3E8EF] disabled:text-[#A9B4C2] disabled:hover:bg-transparent">
+          <button onClick={m.quickAdd} disabled={m.soldOut} aria-label={m.addLabel} className="w-full h-9 rounded-[6px] border border-[var(--st-accent)] text-[var(--st-accent)] text-[13px] font-semibold transition-colors hover:bg-[var(--st-accent)] hover:text-white disabled:border-[#E7E5E4] disabled:text-[#A1A1AA] disabled:hover:bg-transparent">
             {m.soldOut ? 'Sold out' : m.choices ? 'Choose options' : 'Add to cart'}
           </button>
         </div>
@@ -693,12 +718,12 @@ function SoftCard({ product, colorHex }: CardProps) {
         <a href={m.href} className="text-[15px] font-semibold leading-snug text-[var(--st-ink)] line-clamp-2 min-h-[40px] hover:text-[var(--st-accent)]">{product.name}</a>
         <div className="mt-2 flex items-center justify-between gap-2">
           <Swatches product={product} colorHex={colorHex} max={4} />
-          <span className="text-[12px] font-semibold text-[#6F7E92]">★ {product.rating.toFixed(1)}</span>
+          <span className="text-[12px] font-semibold text-[#71717A]">★ {product.rating.toFixed(1)}</span>
         </div>
         <div className="mt-auto pt-3 flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[17px] font-bold text-[var(--st-ink)]">{inr(product.price)}</p>
-            {m.off > 0 && product.mrp && <p className="text-[12px] text-[#8A97A8]"><s>{inr(product.mrp)}</s> <span className="font-semibold text-[var(--st-accent)]">{m.off}% off</span></p>}
+            {m.off > 0 && product.mrp && <p className="text-[12px] text-[#8B8B94]"><s>{inr(product.mrp)}</s> <span className="font-semibold text-[var(--st-accent)]">{m.off}% off</span></p>}
           </div>
           <button onClick={m.quickAdd} disabled={m.soldOut} aria-label={m.addLabel} className="shrink-0 w-11 h-11 rounded-full bg-gradient-to-br from-[var(--st-accent)] to-[var(--st-accent-2)] text-white flex items-center justify-center shadow-[0_10px_22px_-10px_rgba(123,92,250,0.9)] transition-transform hover:scale-110 disabled:opacity-40 disabled:hover:scale-100">
             <Icon name={m.choices ? 'arrow' : 'plus'} size={18} stroke={2} />
@@ -732,15 +757,15 @@ function MinimalCard({ product, category }: CardProps) {
         )}
       </div>
       <div className={`flex flex-col flex-1 pt-4 ${centered ? 'text-center items-center' : ''}`}>
-        <p className="text-[10.5px] uppercase tracking-[0.22em] text-[#8A97A8]">{category?.name ?? product.category}</p>
+        <p className="text-[10.5px] uppercase tracking-[0.22em] text-[#8B8B94]">{category?.name ?? product.category}</p>
         <div className={`mt-1.5 flex gap-3 ${centered ? 'flex-col items-center gap-1.5' : 'items-baseline justify-between w-full'}`}>
           <a href={m.href} className={`${centered ? 'font-display text-[18px]' : 'text-[15px] font-normal'} leading-snug text-[var(--st-ink)] line-clamp-2 hover:opacity-70`}>{product.name}</a>
           <p className="shrink-0 text-[14px] text-[var(--st-ink)]">
-            {m.off > 0 && product.mrp && <s className="mr-2 text-[#8A97A8]">{inr(product.mrp)}</s>}
+            {m.off > 0 && product.mrp && <s className="mr-2 text-[#8B8B94]">{inr(product.mrp)}</s>}
             {inr(product.price)}
           </p>
         </div>
-        {m.soldOut ? <p className="mt-1 text-[12px] text-[#8A97A8]">Sold out</p> : m.lowStock && <p className="mt-1 text-[12px] text-[var(--st-accent)]">Only {product.stock} left</p>}
+        {m.soldOut ? <p className="mt-1 text-[12px] text-[#8B8B94]">Sold out</p> : m.lowStock && <p className="mt-1 text-[12px] text-[var(--st-accent)]">Only {product.stock} left</p>}
       </div>
     </article>
   );
@@ -766,7 +791,7 @@ function BoldCard({ product, category }: CardProps) {
         <div className="mt-auto pt-4 flex items-end justify-between gap-2">
           <p className="min-w-0">
             <span className="block text-[22px] font-bold leading-none tracking-[-0.03em]">{inr(product.price)}</span>
-            {m.off > 0 && product.mrp && <s className="text-[12px] text-[#6F7E92]">{inr(product.mrp)}</s>}
+            {m.off > 0 && product.mrp && <s className="text-[12px] text-[#71717A]">{inr(product.mrp)}</s>}
           </p>
           <button onClick={m.quickAdd} disabled={m.soldOut} aria-label={m.addLabel} className="shrink-0 h-11 px-4 bg-[var(--st-ink)] text-white text-[12px] font-bold uppercase tracking-[0.06em] transition-colors hover:bg-[var(--st-accent)] disabled:opacity-40">
             {m.soldOut ? 'Sold out' : m.choices ? 'Options' : 'Add +'}
@@ -794,9 +819,9 @@ function SignatureCard({ product, colorHex, category }: CardProps) {
   };
 
   return (
-    <article className="group relative flex flex-col h-full rounded-[26px] bg-white p-2.5 ring-1 ring-[var(--st-ink)]/[0.06] shadow-[0_1px_2px_rgba(14,26,43,0.04)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-[var(--st-accent)]/25 hover:shadow-[0_36px_70px_-34px_rgba(14,26,43,0.45)]">
+    <article className="group relative flex flex-col h-full rounded-[26px] bg-white p-2.5 ring-1 ring-[var(--st-ink)]/[0.06] shadow-[0_1px_2px_rgba(24,24,27,0.04)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-[var(--st-accent)]/25 hover:shadow-[0_36px_70px_-34px_rgba(24,24,27,0.45)]">
       {/* Photo stage */}
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-gradient-to-b from-[#F3F6FA] to-[#E4EAF3]">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-gradient-to-b from-[#F5F5F3] to-[#E4EAF3]">
         <a href={`#/product/${product.id}`} aria-label={product.name} className="block h-full">
           <Photo src={photos[0]} alt="" width={700} className={`absolute inset-0 h-full w-full object-cover transition-all duration-[1100ms] ease-out group-hover:scale-[1.06] ${alternate ? 'group-hover:opacity-0' : ''} ${soldOut ? 'opacity-45 grayscale' : ''}`} />
           {alternate && <Photo src={alternate} alt="" width={700} className="absolute inset-0 h-full w-full object-cover opacity-0 scale-[1.06] transition-opacity duration-[1100ms] group-hover:opacity-100" />}
@@ -828,18 +853,18 @@ function SignatureCard({ product, colorHex, category }: CardProps) {
       {/* Details */}
       <div className="flex flex-col flex-1 px-2 pt-4 pb-1.5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[11px] uppercase tracking-[0.14em] font-bold text-[#8A97A8] truncate">{category?.name ?? product.category}</p>
+          <p className="text-[11px] uppercase tracking-[0.14em] font-bold text-[#8B8B94] truncate">{category?.name ?? product.category}</p>
           <span className="flex items-center gap-1 text-[12px] font-semibold text-[var(--st-ink)] shrink-0" aria-label={`Rated ${product.rating.toFixed(1)} out of 5`}>
             <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="#F5B000"><path d="m12 2.8 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9L12 2.8Z" /></svg>
             {product.rating.toFixed(1)}
-            {product.reviews > 0 && <span className="text-[#8A97A8] font-medium">({product.reviews >= 1000 ? `${(product.reviews / 1000).toFixed(1)}k` : product.reviews})</span>}
+            {product.reviews > 0 && <span className="text-[#8B8B94] font-medium">({product.reviews >= 1000 ? `${(product.reviews / 1000).toFixed(1)}k` : product.reviews})</span>}
           </span>
         </div>
         <a href={`#/product/${product.id}`} className="mt-2 text-[16px] font-bold leading-[1.3] tracking-[-0.02em] text-[var(--st-ink)] hover:text-[var(--st-accent)] transition-colors line-clamp-2 min-h-[42px]">{product.name}</a>
         <div className="mt-2.5 flex items-center gap-2 min-h-[18px]">
           <Swatches product={product} colorHex={colorHex} max={4} />
-          {product.colors.length > 0 && <span className="text-[12px] text-[#8A97A8]">{product.colors.length} {product.colors.length === 1 ? 'colour' : 'colours'}</span>}
-          {product.sizes.length > 0 && <span className="text-[12px] text-[#8A97A8]">· {product.sizes.length} sizes</span>}
+          {product.colors.length > 0 && <span className="text-[12px] text-[#8B8B94]">{product.colors.length} {product.colors.length === 1 ? 'colour' : 'colours'}</span>}
+          {product.sizes.length > 0 && <span className="text-[12px] text-[#8B8B94]">· {product.sizes.length} sizes</span>}
         </div>
         <div className="mt-auto pt-4 flex items-end justify-between gap-3">
           <div className="min-w-0">
@@ -847,7 +872,7 @@ function SignatureCard({ product, colorHex, category }: CardProps) {
             {lowStock && <p className="mt-1 text-[11.5px] font-semibold text-[#D23B3B]">Only {product.stock} left</p>}
           </div>
           {soldOut ? (
-            <span className="shrink-0 px-3 h-10 rounded-full bg-[#EDF1F6] text-[#8A97A8] text-[12px] font-bold flex items-center">Sold out</span>
+            <span className="shrink-0 px-3 h-10 rounded-full bg-[#F0EFED] text-[#8B8B94] text-[12px] font-bold flex items-center">Sold out</span>
           ) : (
             <button
               onClick={quickAdd}
@@ -879,18 +904,18 @@ export function ProductGrid({ products, colorHex, categoryOf, columns = 4 }: { p
 export function EmptyState({ icon, title, text, action }: { icon: string; title: string; text: string; action: { label: string; href: string } }) {
   return (
     <div className="max-w-md mx-auto text-center py-14">
-      <div className="w-20 h-20 mx-auto mb-8 rounded-full bg-[#EDF1F6] flex items-center justify-center text-[var(--st-ink)]"><Icon name={icon} size={26} stroke={1.3} /></div>
+      <div className="w-20 h-20 mx-auto mb-8 rounded-full bg-[#F0EFED] flex items-center justify-center text-[var(--st-ink)]"><Icon name={icon} size={26} stroke={1.3} /></div>
       <h1 className={`${T.display} text-[34px] leading-tight mb-3`}>{title}</h1>
-      <p className="text-[15px] text-[#5B6B80] mb-9 leading-relaxed">{text}</p>
+      <p className="text-[15px] text-[#52525B] mb-9 leading-relaxed">{text}</p>
       <Button href={action.href}>{action.label}</Button>
     </div>
   );
 }
 
 export function QtyStepper({ qty, max, onChange, label }: { qty: number; max: number; onChange: (qty: number) => void; label: string }) {
-  const step = 'w-11 h-11 rounded-full flex items-center justify-center hover:bg-[#EDF1F6] transition-colors disabled:opacity-30 disabled:hover:bg-transparent';
+  const step = 'w-11 h-11 rounded-full flex items-center justify-center hover:bg-[#F0EFED] transition-colors disabled:opacity-30 disabled:hover:bg-transparent';
   return (
-    <div role="group" aria-label={`Quantity of ${label}`} className="inline-flex items-center border border-[#CFD8E3] rounded-full p-0.5">
+    <div role="group" aria-label={`Quantity of ${label}`} className="inline-flex items-center border border-[#D6D3D1] rounded-full p-0.5">
       <button onClick={() => onChange(qty - 1)} aria-label="Decrease quantity" className={step}><Icon name="minus" size={14} /></button>
       <span aria-live="polite" className="w-9 text-center text-[14px] tabular-nums">{qty}</span>
       <button onClick={() => onChange(qty + 1)} disabled={qty >= max} aria-label="Increase quantity" className={step}><Icon name="plus" size={14} /></button>
@@ -899,13 +924,13 @@ export function QtyStepper({ qty, max, onChange, label }: { qty: number; max: nu
 }
 
 export function TotalsList({ totals, promo }: { totals: { subtotal: number; discount: number; delivery: number; total: number }; promo: string }) {
-  const row = 'flex justify-between gap-4 text-[14px] text-[#5B6B80]';
+  const row = 'flex justify-between gap-4 text-[14px] text-[#52525B]';
   return (
     <dl className="space-y-3.5">
       <div className={row}><dt>Subtotal</dt><dd className="tabular-nums text-[var(--st-ink)]">{inr(totals.subtotal)}</dd></div>
       {totals.discount > 0 && <div className={row}><dt>Promo <span className="font-mono text-[12.5px]">{promo}</span></dt><dd className="tabular-nums text-[#0F8A5F]">−{inr(totals.discount)}</dd></div>}
       <div className={row}><dt>Delivery</dt><dd className={`tabular-nums ${totals.delivery ? 'text-[var(--st-ink)]' : 'text-[#0F8A5F]'}`}>{totals.delivery ? inr(totals.delivery) : 'Complimentary'}</dd></div>
-      <div className="flex justify-between gap-4 pt-5 mt-2 border-t border-[#E3E8EF]">
+      <div className="flex justify-between gap-4 pt-5 mt-2 border-t border-[#E7E5E4]">
         <dt className="text-[17px] font-bold">Total</dt>
         <dd className="text-[22px] font-extrabold tracking-[-0.02em] tabular-nums">{inr(totals.total)}</dd>
       </div>
