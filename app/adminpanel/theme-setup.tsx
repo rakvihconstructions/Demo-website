@@ -2,7 +2,7 @@
 
 import { useRef, useState, type CSSProperties } from 'react';
 import {
-  useStore, themeSettingsStore, allThemes, BUILT_IN_THEMES, THEME_COLOR_KEYS, THEME_LAYOUTS, themeVars, type StoreTheme, type ThemeColors, type ThemeLayout,
+  useStore, themeSettingsStore, allThemes, activeTheme, CLASSIC_THEME, DEFAULT_THEME_ID, THEME_COLOR_KEYS, THEME_LAYOUTS, themeVars, type StoreTheme, type ThemeColors, type ThemeLayout,
 } from './demo-data';
 import { HomePage } from './store/catalog-pages';
 import { ThemedHomePage } from './store/theme-homes';
@@ -52,7 +52,7 @@ function parseThemeFile(text: string): StoreTheme {
   if (bad.length) throw new Error(`These colours aren't 6-digit hex codes: ${bad.join(', ')}.`);
   const given = colors as Partial<ThemeColors>;
   const accent = given.accent!;
-  const ink = given.ink ?? BUILT_IN_THEMES[0].colors.ink;
+  const ink = given.ink ?? CLASSIC_THEME.colors.ink;
   const merged: ThemeColors = {
     accent,
     accent2: given.accent2 ?? mix(accent, '#FFFFFF', 0.3),
@@ -64,7 +64,7 @@ function parseThemeFile(text: string): StoreTheme {
     ink2: given.ink2 ?? mix(ink, '#FFFFFF', 0.07),
     ink3: given.ink3 ?? mix(ink, '#FFFFFF', 0.16),
     deep: given.deep ?? mix(ink, '#000000', 0.3),
-    page: given.page ?? BUILT_IN_THEMES[0].colors.page,
+    page: given.page ?? CLASSIC_THEME.colors.page,
   };
   return {
     id: `custom-${Date.now()}`,
@@ -78,7 +78,7 @@ function parseThemeFile(text: string): StoreTheme {
 }
 
 function downloadSample() {
-  const { colors } = BUILT_IN_THEMES[0];
+  const { colors } = CLASSIC_THEME;
   const sample = { name: 'My Theme', version: '1.0', tagline: 'Describe the look in a few words', layout: 'boutique', colors };
   const url = URL.createObjectURL(new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' }));
   const link = document.createElement('a');
@@ -118,7 +118,7 @@ const SWATCHES: { key: keyof ThemeColors; label: string }[] = [
 export function ThemeSetup({ notify }: { notify: (message: string) => void }) {
   const settings = useStore(themeSettingsStore);
   const themes = allThemes(settings);
-  const live = themes.find((theme) => theme.id === settings.activeId) ?? BUILT_IN_THEMES[0];
+  const live = themes.find((theme) => theme.id === settings.activeId) ?? activeTheme(settings);
   const fileInput = useRef<HTMLInputElement>(null);
   const [staged, setStaged] = useState<{ fileName: string; theme: StoreTheme } | null>(null);
   const [error, setError] = useState('');
@@ -160,8 +160,8 @@ export function ThemeSetup({ notify }: { notify: (message: string) => void }) {
   const remove = (theme: StoreTheme) => {
     if (!window.confirm(`Delete ${theme.name}? This can't be undone.`)) return;
     const wasLive = theme.id === settings.activeId;
-    themeSettingsStore.set({ activeId: wasLive ? 'default' : settings.activeId, custom: settings.custom.filter((t) => t.id !== theme.id) });
-    notify(wasLive ? `${theme.name} deleted. The store is back on the Default Theme.` : `${theme.name} deleted.`);
+    themeSettingsStore.set({ activeId: wasLive ? DEFAULT_THEME_ID : settings.activeId, custom: settings.custom.filter((t) => t.id !== theme.id) });
+    notify(wasLive ? `${theme.name} deleted. The store is back on the Maison Theme.` : `${theme.name} deleted.`);
   };
 
   return (

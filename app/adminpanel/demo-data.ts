@@ -1033,14 +1033,14 @@ export const THEME_COLOR_KEYS: (keyof ThemeColors)[] = ['accent', 'accent2', 'ac
 
 export const BUILT_IN_THEMES: StoreTheme[] = [
   {
-    id: 'default', name: 'Default Theme', version: '3.0', layout: 'signature',
-    tagline: 'A polished photo hero, bento collections and soft product cards',
-    colors: { accent: '#FF6B4A', accent2: '#FF9466', accentDark: '#E8502E', accentLight: '#FFB39E', accentSoft: '#FFF0EB', accentLine: '#FFD9CC', ink: '#18181B', ink2: '#232328', ink3: '#3F3F46', deep: '#111113', page: '#F7F7F5' },
-  },
-  {
     id: 'maison', name: 'Maison Theme', version: '1.0', layout: 'maison',
     tagline: 'Plum-black luxe with rose gold, arched photos and a spinning seal',
     colors: { accent: '#B76E79', accent2: '#D9A0A0', accentDark: '#94545E', accentLight: '#EAC6BA', accentSoft: '#F8EEEC', accentLine: '#EBD3CF', ink: '#1E1418', ink2: '#2A1C22', ink3: '#3D2A32', deep: '#140D10', page: '#FBF8F6' },
+  },
+  {
+    id: 'default', name: 'Classic Theme', version: '3.0', layout: 'signature',
+    tagline: 'A polished photo hero, bento collections and soft product cards',
+    colors: { accent: '#FF6B4A', accent2: '#FF9466', accentDark: '#E8502E', accentLight: '#FFB39E', accentSoft: '#FFF0EB', accentLine: '#FFD9CC', ink: '#18181B', ink2: '#232328', ink3: '#3F3F46', deep: '#111113', page: '#F7F7F5' },
   },
   {
     id: 'pearl', name: 'Pearl Theme', version: '1.0', layout: 'pearl',
@@ -1097,9 +1097,29 @@ export const BUILT_IN_THEMES: StoreTheme[] = [
 export const isThemeColors = (value: unknown): value is ThemeColors =>
   typeof value === 'object' && value !== null && THEME_COLOR_KEYS.every((key) => /^#[0-9A-Fa-f]{6}$/.test(String((value as Record<string, unknown>)[key])));
 
+/** The theme a new store opens with, and the one it falls back to. */
+export const DEFAULT_THEME_ID = 'maison';
+/** The coral theme: the base colours for uploaded themes that leave some out. */
+export const CLASSIC_THEME = BUILT_IN_THEMES.find((theme) => theme.id === 'default')!;
+
+// One time only: browsers still on the old default move to Maison. Choosing Classic again afterwards sticks.
+if (typeof window !== 'undefined') {
+  try {
+    const key = SAMPLE_KEY('themes');
+    const done = `${key}.maison-default`;
+    if (!window.localStorage.getItem(done)) {
+      const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null');
+      if (saved && saved.activeId === 'default') window.localStorage.setItem(key, JSON.stringify({ ...saved, activeId: DEFAULT_THEME_ID }));
+      window.localStorage.setItem(done, '1');
+    }
+  } catch {
+    // Blocked storage: the store simply opens on its saved or default theme.
+  }
+}
+
 export const themeSettingsStore = createStore<{ activeId: string; custom: StoreTheme[] }>(
   SAMPLE_KEY('themes'),
-  { activeId: 'default', custom: [] },
+  { activeId: DEFAULT_THEME_ID, custom: [] },
   (v) => typeof v === 'object' && v !== null && typeof (v as { activeId: unknown }).activeId === 'string' && Array.isArray((v as { custom: unknown }).custom)
 );
 
@@ -1109,7 +1129,7 @@ export const allThemes = (settings: { custom: StoreTheme[] }) => [
   ...settings.custom.filter((theme) => isThemeColors(theme.colors)).map((theme) => ({ ...theme, layout: THEME_LAYOUTS.includes(theme.layout) ? theme.layout : 'signature' as ThemeLayout })),
 ];
 export const activeTheme = (settings: { activeId: string; custom: StoreTheme[] }) =>
-  allThemes(settings).find((theme) => theme.id === settings.activeId) ?? BUILT_IN_THEMES[0];
+  allThemes(settings).find((theme) => theme.id === settings.activeId) ?? BUILT_IN_THEMES.find((theme) => theme.id === DEFAULT_THEME_ID)!;
 
 /** The CSS variables the storefront's classes read (bg-[var(--st-accent)] and friends). */
 export const themeVars = (colors: ThemeColors) => ({
