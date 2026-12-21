@@ -65,8 +65,12 @@ const NAV_LINKS = [
 /** The uploaded logo (Admin → Store Details). On dark backgrounds it sits on a white chip so dark logos stay visible. */
 function LogoImage({ src, alt, light }: { src: string; alt: string; light: boolean }) {
   return (
-    <span className={`inline-flex items-center ${light ? 'bg-white/95 rounded-xl px-2 py-1.5' : ''}`}>
-      <img src={src} alt={alt} className="h-9 sm:h-10 w-auto max-w-[150px] object-contain" />
+    <span className="inline-flex items-center">
+      <img
+        src={src}
+        alt={alt}
+        className={`h-9 sm:h-10 w-auto max-w-[190px] object-contain ${light ? 'drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]' : ''}`}
+      />
     </span>
   );
 }

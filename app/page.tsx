@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { IconName, SchoolIcon } from '@/components/school/SchoolIcons';
 import { useSchoolTheme } from '@/components/school/SchoolShell';
@@ -24,6 +24,23 @@ export default function Home() {
   const [error, setError] = useState('');
   const router = useRouter();
   const { toggleTheme, isDark } = useSchoolTheme('light');
+
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'Rakvih Academy — School Portal';
+    let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+    const prevHref = link?.getAttribute('href') || '';
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = '/academy-favicon.png';
+    return () => {
+      document.title = prevTitle;
+      if (link && prevHref) link.href = prevHref;
+    };
+  }, []);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,15 +117,14 @@ export default function Home() {
 
         {/* Brand Lockup */}
         <div className="flex flex-col items-center text-center mb-7">
-          <div className="w-14 h-14 rounded-full bg-[#211536] border border-[#33224F] flex items-center justify-center shadow-[0_12px_28px_-8px_rgba(33,21,54,0.45)] mb-4">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-[#1D122C] flex items-center justify-center shadow-inner">
-              <SchoolIcon name="graduation" className="w-5 h-5" />
-            </div>
+          <div className={`mb-3 ${isDark ? 'bg-white rounded-2xl px-4 py-2.5 shadow-sm' : ''}`}>
+            <img
+              src="/academy-logo.png"
+              alt="Rakvih Academy"
+              className="h-14 sm:h-16 w-auto max-w-full object-contain"
+            />
           </div>
-          <h1 className={`text-2xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#1D1829]'}`}>
-            Rakvih Academy
-          </h1>
-          <p className={`text-xs mt-1 font-medium ${isDark ? 'text-white/55' : 'text-[#695D80]'}`}>
+          <p className={`text-xs font-medium ${isDark ? 'text-white/55' : 'text-[#695D80]'}`}>
             Sign in to access your campus workspace
           </p>
         </div>

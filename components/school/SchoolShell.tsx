@@ -381,11 +381,15 @@ export function SchoolPortalShell({
       {/* Portal Identity Header */}
       <div className={`px-4 pt-5 pb-4 border-b ${isDark ? 'border-white/[0.07]' : 'border-black/[0.06]'}`}>
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <span className={`text-[10px] font-bold uppercase tracking-[0.2em] block ${isDark ? 'text-white/45' : 'text-black/45'}`}>
-              {schoolTitle}
-            </span>
-            <h2 className={`text-[17px] font-bold tracking-tight truncate mt-0.5 ${isDark ? 'text-white' : 'text-current'}`}>
+          <div className="min-w-0 flex-1">
+            <div className={`${isDark ? 'bg-white rounded-xl px-2 py-1.5 inline-block max-w-full' : ''}`}>
+              <img
+                src="/academy-logo.png"
+                alt={schoolTitle}
+                className="w-full max-w-[172px] h-auto object-contain"
+              />
+            </div>
+            <h2 className={`text-[14px] font-bold tracking-tight truncate mt-1.5 ${isDark ? 'text-white' : 'text-current'}`}>
               {portalName}
             </h2>
           </div>
@@ -557,9 +561,13 @@ export function SchoolPortalShell({
                 type="button"
                 onClick={() => handleNavClick(navGroups[0]?.items[0]?.id || activeTab)}
                 title={`${schoolTitle} — ${portalName}`}
-                className={`w-11 h-11 rounded-2xl ${pal.brandEmblem} flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer`}
+                className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer p-1.5"
               >
-                <SchoolIcon name="graduation" className="w-5 h-5" />
+                <img
+                  src="/academy-favicon.png"
+                  alt={schoolTitle}
+                  className="w-full h-full object-contain"
+                />
               </button>
 
               <div className="w-7 h-px bg-white/15 my-0.5" />

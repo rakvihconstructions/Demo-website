@@ -363,7 +363,7 @@ export function useStore<T>(store: Store<T>) {
 
 // The shop's own details, printed on invoices and shown in the storefront footer.
 export const STORE_INFO = {
-  name: 'Demo Jewellery',
+  name: 'RakvihStore',
   tagline: 'Hand-finished jewellery, made for every day and every occasion',
   email: 'demo.support@example.com',
   phone: '+91 00000 00000',
@@ -394,8 +394,8 @@ export const DEFAULT_STORE_DETAILS: StoreDetails = {
   ...STORE_INFO,
   footerAbout: 'Thoughtfully selected necklaces, earrings, rings and bracelets, finished with care and made to be treasured.',
   footerNote: 'A demo store: products and prices are samples, and no real payments are processed.',
-  logoUrl: '',
-  showNameWithLogo: true,
+  logoUrl: '/store-logo.png',
+  showNameWithLogo: false,
   whatsapp: STORE_INFO.phone,
   hours: 'Mon–Sun, 9am–9pm',
   social: { instagram: 'https://instagram.com/demojewellery', facebook: '', youtube: '', x: '' },
@@ -1069,11 +1069,13 @@ export const storeDetailsStore = createStore<StoreDetails>(
 export function useStoreDetails(): StoreDetails {
   const saved = useStore(storeDetailsStore);
   const social = { ...DEFAULT_STORE_DETAILS.social, ...saved.social };
-  // Keep existing demo browser data on the neutral demo identity too.
+  // Keep existing demo browser data updated to the RakvihStore branding.
   return {
     ...DEFAULT_STORE_DETAILS,
     ...saved,
-    name: saved.name === 'Aaranya Jewels' ? DEFAULT_STORE_DETAILS.name : saved.name,
+    name: saved.name === 'Aaranya Jewels' || saved.name === 'Demo Jewellery' ? DEFAULT_STORE_DETAILS.name : saved.name,
+    logoUrl: saved.logoUrl || DEFAULT_STORE_DETAILS.logoUrl,
+    showNameWithLogo: saved.logoUrl ? saved.showNameWithLogo : DEFAULT_STORE_DETAILS.showNameWithLogo,
     social: {
       ...social,
       instagram: social.instagram === 'https://instagram.com/aaranyajewels' ? DEFAULT_STORE_DETAILS.social.instagram : social.instagram,

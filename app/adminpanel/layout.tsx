@@ -1,4 +1,14 @@
+import type { Metadata } from 'next';
 import { Manrope, Inter, Poppins, Jost, Playfair_Display, Space_Grotesk, DM_Sans, Inter_Tight, Sora, Plus_Jakarta_Sans, Cormorant_Garamond, Cinzel } from 'next/font/google';
+
+export const metadata: Metadata = {
+  title: 'RakvihStore — Admin Panel',
+  icons: {
+    icon: '/store-favicon.png',
+    shortcut: '/store-favicon.png',
+    apple: '/store-favicon.png',
+  },
+};
 
 // One modern geometric family for the whole storefront: tight bold headlines, calm readable body.
 const manrope = Manrope({

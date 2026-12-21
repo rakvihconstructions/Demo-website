@@ -1214,10 +1214,11 @@ export default function EcommerceAdminPanel() {
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="text-center mb-8">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-[#2F6BFF] to-[#5A8BFF] text-white flex items-center justify-center mx-auto shadow-xl shadow-[#2F6BFF]/20 mb-5">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>
-            </div>
-            <h1 className="text-3xl font-black tracking-tight text-[#0E1A2B]">Demo Hub</h1>
+            <img
+              src="/store-logo.png"
+              alt="RakvihStore"
+              className="h-14 sm:h-16 w-auto max-w-full mx-auto mb-3 object-contain"
+            />
             <p className="text-[13px] text-[#6F7E92] font-semibold mt-1">E-Commerce Admin Control Suite</p>
           </div>
 
@@ -1337,10 +1338,11 @@ export default function EcommerceAdminPanel() {
         <div className="space-y-2 overflow-y-auto px-4 pt-8 pb-4 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.14)_transparent]">
           {/* Brand Header */}
           <div className="flex flex-col items-center text-center pb-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#2F6BFF] to-[#5A8BFF] text-white flex items-center justify-center font-black text-2xl shadow-lg shadow-[#2F6BFF]/30 ring-1 ring-white/10 mb-3 transform hover:scale-105 transition-transform">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>
-            </div>
-            <h2 className="text-xl font-black tracking-tight text-white">Commerce Hub</h2>
+            <img
+              src="/store-logo.png"
+              alt="RakvihStore"
+              className="w-full max-w-[190px] h-auto object-contain mb-2.5"
+            />
             <p className="text-[10px] text-[#8FB0FF]/80 mt-0.5 font-extrabold uppercase tracking-[0.2em]">
               Admin Control Suite
             </p>

@@ -66,6 +66,7 @@ interface InterviewSlot {
 interface CredentialAccount {
   id: string;
   accountId: string;
+  password?: string;
   tier: 'INTERNAL' | 'EXTERNAL';
   generatedOn: string;
   status: 'Active' | 'Revoked';
@@ -193,18 +194,18 @@ export default function HRRecruitmentPortal() {
   // -----------------------------------------------------------------------
   const [requirements, setRequirements] = useState<JobRequirement[]>([
     { id: 'req1', organization: 'Rakvih', jobTitle: 'Web Full Stack Development', experienceBand: '3–5 years — Mid-Senior level', vacancies: 4, skills: ['React', 'Node.js', 'TypeScript', 'PostgreSQL'], description: 'Build and maintain client-facing web applications across the stack, from API design to production-ready UI.', postedOn: '2026-08-18', status: 'Open', applicants: 5 },
-    { id: 'req2', organization: 'Dev Tech', jobTitle: 'junior developer', experienceBand: '1–3 years — Junior / Associate', vacancies: 2, skills: ['JavaScript', 'HTML/CSS'], description: 'Entry-level developer role supporting feature work on internal tools under senior guidance.', postedOn: '2026-08-25', status: 'Open', applicants: 2 },
-    { id: 'req3', organization: 'Rakvih', jobTitle: 'Web stack', experienceBand: '5–8 years — Lead Specialist', vacancies: 1, skills: ['Next.js', 'GraphQL', 'AWS'], description: 'Lead architecture decisions for the platform team and mentor mid-level engineers.', postedOn: '2026-09-01', status: 'Open', applicants: 2 },
+    { id: 'req2', organization: 'Dev Tech', jobTitle: 'Junior Developer', experienceBand: '1–3 years — Junior / Associate', vacancies: 2, skills: ['JavaScript', 'HTML/CSS'], description: 'Entry-level developer role supporting feature work on internal tools under senior guidance.', postedOn: '2026-08-25', status: 'Open', applicants: 2 },
+    { id: 'req3', organization: 'Rakvih', jobTitle: 'Web Stack Lead', experienceBand: '5–8 years — Lead Specialist', vacancies: 1, skills: ['Next.js', 'GraphQL', 'AWS'], description: 'Lead architecture decisions for the platform team and mentor mid-level engineers.', postedOn: '2026-09-01', status: 'Open', applicants: 2 },
   ]);
 
   const [candidates, setCandidates] = useState<Candidate[]>([
     { id: 'c1', firstName: 'Rohit', lastName: 'Bhatia', email: 'rohit.bhatia@mail.com', phone: '98450 11221', experienceStatus: 'Experienced', noticePeriod: '1 Month Notice', expectedSalary: '₹14 LPA', aadhar: '•••• •••• 4521', pan: 'ABCDE1234F', requirement: 'Web Full Stack Development (Rakvih)', screeningNotes: 'Strong React background, 4 yrs at a mid-size product company.', resumeFileName: 'Rohit_Bhatia_CV.pdf', stage: 'Screening', addedBy: 'admin', addedOn: '2026-08-20' },
     { id: 'c2', firstName: 'Sneha', lastName: 'Kapoor', email: 'sneha.kapoor@mail.com', phone: '98450 33441', experienceStatus: 'Experienced', noticePeriod: 'Immediate', expectedSalary: '₹16 LPA', aadhar: '•••• •••• 7842', pan: 'BCDEF2345G', requirement: 'Web Full Stack Development (Rakvih)', screeningNotes: 'Solid full-stack profile, good communication in screening call.', resumeFileName: 'Sneha_Kapoor_Resume.pdf', stage: 'Interview', addedBy: 'admin', addedOn: '2026-08-22' },
-    { id: 'c3', firstName: 'Arjun', lastName: 'Verma', email: 'arjun.verma@mail.com', phone: '98450 55112', experienceStatus: 'Fresher', noticePeriod: 'Immediate', expectedSalary: '₹5 LPA', aadhar: '•••• •••• 1290', pan: 'CDEFG3456H', requirement: 'junior developer (Dev tech)', screeningNotes: 'Recent bootcamp graduate, keen and available immediately.', resumeFileName: 'Arjun_Verma_CV.pdf', stage: 'Screening', addedBy: 'admin', addedOn: '2026-08-27' },
-    { id: 'c4', firstName: 'Lakshmi', lastName: 'Iyer', email: 'lakshmi.iyer@mail.com', phone: '98450 77332', experienceStatus: 'Experienced', noticePeriod: '3 Months Notice', expectedSalary: '₹24 LPA', aadhar: '•••• •••• 6603', pan: 'DEFGH4567I', requirement: 'Web stack (Rakvih )', screeningNotes: 'Ex-lead engineer, excellent system design round.', resumeFileName: 'Lakshmi_Iyer_Profile.pdf', stage: 'Offer', addedBy: 'admin', addedOn: '2026-09-02' },
+    { id: 'c3', firstName: 'Arjun', lastName: 'Verma', email: 'arjun.verma@mail.com', phone: '98450 55112', experienceStatus: 'Fresher', noticePeriod: 'Immediate', expectedSalary: '₹5 LPA', aadhar: '•••• •••• 1290', pan: 'CDEFG3456H', requirement: 'Junior Developer (Dev Tech)', screeningNotes: 'Recent bootcamp graduate, keen and available immediately.', resumeFileName: 'Arjun_Verma_CV.pdf', stage: 'Screening', addedBy: 'admin', addedOn: '2026-08-27' },
+    { id: 'c4', firstName: 'Lakshmi', lastName: 'Iyer', email: 'lakshmi.iyer@mail.com', phone: '98450 77332', experienceStatus: 'Experienced', noticePeriod: '3 Months Notice', expectedSalary: '₹24 LPA', aadhar: '•••• •••• 6603', pan: 'DEFGH4567I', requirement: 'Web Stack Lead (Rakvih)', screeningNotes: 'Ex-lead engineer, excellent system design round.', resumeFileName: 'Lakshmi_Iyer_Profile.pdf', stage: 'Offer', addedBy: 'admin', addedOn: '2026-09-02' },
     { id: 'c5', firstName: 'Mohit', lastName: 'Malhotra', email: 'mohit.malhotra@mail.com', phone: '98450 99213', experienceStatus: 'Fresher', noticePeriod: 'Immediate', expectedSalary: '₹6 LPA', aadhar: '•••• •••• 3387', pan: 'EFGHI5678J', requirement: 'Web Full Stack Development (Rakvih)', screeningNotes: 'Good fundamentals, needs mentoring on backend.', resumeFileName: 'Mohit_Malhotra_CV.pdf', stage: 'Interview', addedBy: 'admin', addedOn: '2026-09-03' },
-    { id: 'c6', firstName: 'Pooja', lastName: 'Agarwal', email: 'pooja.agarwal@mail.com', phone: '98450 22156', experienceStatus: 'Fresher', noticePeriod: 'Immediate', expectedSalary: '₹5.5 LPA', aadhar: '•••• •••• 9021', pan: 'FGHIJ6789K', requirement: 'junior developer (Dev tech)', screeningNotes: 'Offer accepted, awaiting joining formalities.', resumeFileName: 'Pooja_Agarwal_Resume.pdf', stage: 'Joining', addedBy: 'admin', addedOn: '2026-08-15' },
-    { id: 'c7', firstName: 'Vivek', lastName: 'Chandran', email: 'vivek.chandran@mail.com', phone: '98450 44887', experienceStatus: 'Experienced', noticePeriod: '3 Months Notice', expectedSalary: '₹28 LPA', aadhar: '•••• •••• 5514', pan: 'GHIJK7890L', requirement: 'Web stack (Rakvih )', screeningNotes: 'Salary expectations exceeded budget for this role.', resumeFileName: 'Vivek_Chandran_CV.pdf', stage: 'Rejected', addedBy: 'admin', addedOn: '2026-08-10' },
+    { id: 'c6', firstName: 'Pooja', lastName: 'Agarwal', email: 'pooja.agarwal@mail.com', phone: '98450 22156', experienceStatus: 'Fresher', noticePeriod: 'Immediate', expectedSalary: '₹5.5 LPA', aadhar: '•••• •••• 9021', pan: 'FGHIJ6789K', requirement: 'Junior Developer (Dev Tech)', screeningNotes: 'Offer accepted, awaiting joining formalities.', resumeFileName: 'Pooja_Agarwal_Resume.pdf', stage: 'Joining', addedBy: 'admin', addedOn: '2026-08-15' },
+    { id: 'c7', firstName: 'Vivek', lastName: 'Chandran', email: 'vivek.chandran@mail.com', phone: '98450 44887', experienceStatus: 'Experienced', noticePeriod: '3 Months Notice', expectedSalary: '₹28 LPA', aadhar: '•••• •••• 5514', pan: 'GHIJK7890L', requirement: 'Web Stack Lead (Rakvih)', screeningNotes: 'Salary expectations exceeded budget for this role.', resumeFileName: 'Vivek_Chandran_CV.pdf', stage: 'Rejected', addedBy: 'admin', addedOn: '2026-08-10' },
     { id: 'c8', firstName: 'Neha', lastName: 'Kulkarni', email: 'neha.kulkarni@mail.com', phone: '98450 66778', experienceStatus: 'Fresher', noticePeriod: 'Immediate', expectedSalary: '₹4.5 LPA', aadhar: '•••• •••• 2231', pan: 'HIJKL8901M', requirement: 'Web Full Stack Development (Rakvih)', screeningNotes: 'Referred through NextGen Staffing, solid portfolio projects.', resumeFileName: 'Neha_Kulkarni_CV.pdf', stage: 'Screening', addedBy: 'vendor', addedOn: '2026-09-04' },
     { id: 'c9', firstName: 'Aditya', lastName: 'Rao', email: 'aditya.rao@mail.com', phone: '98450 88990', experienceStatus: 'Experienced', noticePeriod: '1 Month Notice', expectedSalary: '₹15 LPA', aadhar: '•••• •••• 7765', pan: 'IJKLM9012N', requirement: 'Web Full Stack Development (Rakvih)', screeningNotes: 'Strong TypeScript skills, cleared technical round comfortably.', resumeFileName: 'Aditya_Rao_Resume.pdf', stage: 'Offer', addedBy: 'vendor', addedOn: '2026-09-05' },
   ]);
@@ -222,8 +223,8 @@ export default function HRRecruitmentPortal() {
   ]);
 
   const [credentialAccounts, setCredentialAccounts] = useState<CredentialAccount[]>([
-    { id: 'ca1', accountId: 'vendor@rakvih.in', tier: 'EXTERNAL', generatedOn: '2026-08-20', status: 'Active' },
-    { id: 'ca2', accountId: 'ops.lead@rakvih.in', tier: 'INTERNAL', generatedOn: '2026-07-15', status: 'Active' },
+    { id: 'ca1', accountId: 'vendor@rakvih.in', password: 'vendor123', tier: 'EXTERNAL', generatedOn: '2026-08-20', status: 'Active' },
+    { id: 'ca2', accountId: 'ops.lead@rakvih.in', password: 'ops123', tier: 'INTERNAL', generatedOn: '2026-07-15', status: 'Active' },
   ]);
 
   // -----------------------------------------------------------------------
@@ -323,7 +324,7 @@ export default function HRRecruitmentPortal() {
   const handleGenerateCredential = () => {
     if (!credAccountId.trim() || !credPassword.trim()) return;
     setCredentialAccounts([
-      { id: `ca-${Date.now()}`, accountId: credAccountId, tier: credTier, generatedOn: '2026-09-07', status: 'Active' },
+      { id: `ca-${Date.now()}`, accountId: credAccountId.trim(), password: credPassword, tier: credTier, generatedOn: '2026-09-07', status: 'Active' },
       ...credentialAccounts,
     ]);
     setCredAccountId(''); setCredPassword('');
@@ -339,10 +340,22 @@ export default function HRRecruitmentPortal() {
   // Auth handlers
   // -----------------------------------------------------------------------
   const handleLogin = () => {
-    if (loginEmail === 'admin@rakvih.in' && loginPassword === 'recruit123') {
+    const normalized = loginEmail.trim().toLowerCase();
+    if (normalized === 'admin@rakvih.in' && loginPassword === 'recruit123') {
       setRole('admin'); setCurrentUserName('Priya Sharma'); setLoginError('');
-    } else if (loginEmail === 'vendor@rakvih.in' && loginPassword === 'vendor123') {
+      return;
+    }
+    if (normalized === 'vendor@rakvih.in' && loginPassword === 'vendor123') {
       setRole('vendor'); setCurrentUserName('NextGen Staffing'); setLoginError('');
+      return;
+    }
+    const matchedAccount = credentialAccounts.find(
+      (acc) => acc.accountId.toLowerCase() === normalized && acc.password === loginPassword && acc.status === 'Active'
+    );
+    if (matchedAccount) {
+      setRole(matchedAccount.tier === 'INTERNAL' ? 'admin' : 'vendor');
+      setCurrentUserName(matchedAccount.accountId.split('@')[0] || matchedAccount.accountId);
+      setLoginError('');
     } else {
       setLoginError('Invalid credentials. Use one of the demo logins below.');
     }
@@ -370,11 +383,12 @@ export default function HRRecruitmentPortal() {
       >
         <div className="w-full max-w-[420px]">
           <div className="text-center mb-7">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0f766e] to-[#0e7490] text-white flex items-center justify-center mx-auto shadow-lg shadow-teal-500/25 mb-4">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 7h-3a2 2 0 0 1-2-2V2" /><path d="M9 22h9a2 2 0 0 0 2-2V7l-5-5H9a2 2 0 0 0-2 2v3" /><path d="M4 12h6M4 16h6M2 20h8" /><circle cx="5" cy="12" r="1" /></svg>
-            </div>
-            <h1 className="text-[26px] font-extrabold tracking-tight text-[#101615]">Rakvih HR Portal</h1>
-            <p className="text-[13px] text-[#67736f] font-medium mt-1">Recruitment &amp; onboarding workspace</p>
+            <img
+              src="/hrportal-logo.png"
+              alt="Rakvih HR Portal"
+              className="h-16 sm:h-[74px] w-auto max-w-full mx-auto mb-3 object-contain"
+            />
+            <p className="text-[13px] text-[#67736f] font-medium">Recruitment &amp; onboarding workspace</p>
           </div>
 
           <SectionCard className="p-7">
@@ -464,14 +478,13 @@ export default function HRRecruitmentPortal() {
 
       <aside className={`w-[270px] min-w-[270px] bg-white border-r border-[#e4eae8] flex flex-col justify-between h-screen z-40 transition-transform duration-300 ${isMobileSidebarOpen ? 'fixed top-0 bottom-0 left-0 translate-x-0' : 'fixed top-0 bottom-0 left-0 -translate-x-full md:translate-x-0 md:sticky md:top-0'}`}>
         <div className="overflow-y-auto px-4 pt-7 pb-4">
-          <div className="flex items-center gap-3 px-2 pb-6">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0f766e] to-[#0e7490] text-white flex items-center justify-center shadow-md shadow-teal-500/20 flex-shrink-0">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 7h-3a2 2 0 0 1-2-2V2" /><path d="M9 22h9a2 2 0 0 0 2-2V7l-5-5H9a2 2 0 0 0-2 2v3" /><path d="M4 12h6M4 16h6M2 20h8" /></svg>
-            </div>
-            <div>
-              <p className="font-extrabold text-[15px] tracking-tight leading-none">Rakvih HR</p>
-              <p className="text-[11px] text-[#67736f] font-semibold mt-1">{portalLabel}</p>
-            </div>
+          <div className="px-2 pb-6">
+            <img
+              src="/hrportal-logo.png"
+              alt="Rakvih HR Portal"
+              className="w-full max-w-[215px] h-auto object-contain"
+            />
+            <p className="text-[11px] text-[#67736f] font-semibold mt-1.5 pl-0.5">{portalLabel}</p>
           </div>
 
           <nav className="space-y-1 text-[14px]">
@@ -543,13 +556,13 @@ export default function HRRecruitmentPortal() {
               newMemberPhone={newMemberPhone} setNewMemberPhone={setNewMemberPhone}
               newMemberRoles={newMemberRoles} setNewMemberRoles={setNewMemberRoles}
               panelRoleOptions={panelRoleOptions} handleSaveMember={handleSaveMember}
-              interviews={interviews}
+              interviews={interviews} setInterviews={setInterviews}
               ivCandidate={ivCandidate} setIvCandidate={setIvCandidate}
               ivPanel={ivPanel} setIvPanel={setIvPanel}
               ivDate={ivDate} setIvDate={setIvDate}
               ivTime={ivTime} setIvTime={setIvTime}
               handleScheduleInterview={handleScheduleInterview}
-              credentialAccounts={credentialAccounts}
+              credentialAccounts={credentialAccounts} setCredentialAccounts={setCredentialAccounts}
               credAccountId={credAccountId} setCredAccountId={setCredAccountId}
               credPassword={credPassword} setCredPassword={setCredPassword}
               credTier={credTier} setCredTier={setCredTier}
@@ -645,8 +658,7 @@ function CandidateProfileForm({
             </>
           ) : (
             <>
-              <option value="">Open Pipeline Requirement (Optional)</option>
-              <option value="">Keep in general candidate pool queue</option>
+              <option value="">Open Pipeline Requirement (Optional — General pool)</option>
               {requirementOptions.map((r) => <option key={r} value={r}>{r}</option>)}
             </>
           )}
@@ -673,20 +685,23 @@ function AdminContent(props: any) {
     handleDiscardReq, handleDeployReq, candidates, adminCandidateForm, setAdminCandidateForm, addCandidate,
     isBulkUploadOpen, setIsBulkUploadOpen, bulkUploadText, setBulkUploadText, setCandidates, panelMembers,
     newMemberName, setNewMemberName, newMemberEmail, setNewMemberEmail, newMemberPhone, setNewMemberPhone,
-    newMemberRoles, setNewMemberRoles, panelRoleOptions, handleSaveMember, interviews, ivCandidate, setIvCandidate,
-    ivPanel, setIvPanel, ivDate, setIvDate, ivTime, setIvTime, handleScheduleInterview, credentialAccounts,
+    newMemberRoles, setNewMemberRoles, panelRoleOptions, handleSaveMember, interviews, setInterviews, ivCandidate, setIvCandidate,
+    ivPanel, setIvPanel, ivDate, setIvDate, ivTime, setIvTime, handleScheduleInterview, credentialAccounts, setCredentialAccounts,
     credAccountId, setCredAccountId, credPassword, setCredPassword, credTier, setCredTier, handleGenerateCredential,
     searchTerm, setSearchTerm, searchExpFilter, setSearchExpFilter,
   } = props;
 
+  const [previewCandidate, setPreviewCandidate] = useState<Candidate | null>(null);
   const requirementOptions = requirements.map((r: JobRequirement) => `${r.jobTitle} (${r.organization})`);
   const stages: CandidateStage[] = ['Screening', 'Interview', 'Offer', 'Joining', 'Rejected'];
+  const getApplicantCount = (r: JobRequirement) =>
+    candidates.filter((c: Candidate) => c.requirement === `${r.jobTitle} (${r.organization})`).length;
 
   if (tab === 'dashboard') {
     const stats = [
       { label: 'Open Requirements', value: requirements.filter((r: JobRequirement) => r.status === 'Open').length.toString(), sub: `${requirements.length} total posted`, icon: '📋' },
       { label: 'Candidates in Pool', value: candidates.length.toString(), sub: 'Across all pipelines', icon: '🧑‍💻' },
-      { label: 'Interviews This Week', value: interviews.filter((i: InterviewSlot) => i.status === 'Scheduled').length.toString(), sub: 'Scheduled sessions', icon: '🗓️' },
+      { label: 'Scheduled Interviews', value: interviews.filter((i: InterviewSlot) => i.status === 'Scheduled').length.toString(), sub: 'Scheduled sessions', icon: '🗓️' },
       { label: 'Offers Extended', value: candidates.filter((c: Candidate) => c.stage === 'Offer' || c.stage === 'Joining').length.toString(), sub: 'This quarter', icon: '🤝' },
     ];
     return (
@@ -732,7 +747,7 @@ function AdminContent(props: any) {
                 <div key={r.id} className="p-4 bg-[#f2f7f5] rounded-2xl flex justify-between items-center">
                   <div>
                     <span className="font-bold text-[13px]">{r.jobTitle}</span>
-                    <p className="text-[12px] text-[#67736f] font-medium">{r.organization} · {r.vacancies} vacancies · {r.applicants} applicants</p>
+                    <p className="text-[12px] text-[#67736f] font-medium">{r.organization} · {r.vacancies} vacancies · {getApplicantCount(r)} applicants</p>
                   </div>
                   <StatusPill status={r.status} />
                 </div>
@@ -846,7 +861,7 @@ function AdminContent(props: any) {
                   {r.skills.map((s) => <span key={s} className="px-2.5 py-1 bg-white text-[#4b544f] rounded-full text-[11px] font-bold border border-[#e0ebe7]">{s}</span>)}
                 </div>
                 <div className="flex justify-between text-[12px] font-semibold text-[#67736f] pt-2 border-t border-[#e0ebe7] mt-2">
-                  <span>{r.vacancies} vacancies</span><span>{r.applicants} applicants</span>
+                  <span>{r.vacancies} vacancies</span><span>{getApplicantCount(r)} applicants</span>
                 </div>
               </div>
             ))}
@@ -894,10 +909,42 @@ function AdminContent(props: any) {
                 <p className="text-[12px] text-[#67736f] font-medium mb-3">{c.experienceStatus} · {c.noticePeriod} · {c.expectedSalary}</p>
                 <div className="flex items-center justify-between pt-3 border-t border-[#f0f3f2]">
                   <span className="text-[12px] font-bold text-[#0f766e]">📄 {c.resumeFileName}</span>
-                  <button onClick={() => alert(`Opening ${c.resumeFileName}…`)} className="px-3.5 py-1.5 bg-[#f2f7f5] hover:bg-[#eaf4f1] text-[#0f766e] rounded-full text-[12px] font-bold">View Resume</button>
+                  <button onClick={() => setPreviewCandidate(c)} className="px-3.5 py-1.5 bg-[#f2f7f5] hover:bg-[#eaf4f1] text-[#0f766e] rounded-full text-[12px] font-bold">View Resume</button>
                 </div>
               </SectionCard>
             ))}
+          </div>
+        )}
+
+        {previewCandidate && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setPreviewCandidate(null)}>
+            <div className="bg-white rounded-[28px] p-8 max-w-lg w-full shadow-2xl space-y-5" onClick={(e) => e.stopPropagation()}>
+              <div className="flex justify-between items-start">
+                <div className="flex items-center gap-3">
+                  <img src={avatarUrl(`${previewCandidate.firstName} ${previewCandidate.lastName}`)} className="w-12 h-12 rounded-full" />
+                  <div>
+                    <h3 className="text-lg font-bold leading-tight">{previewCandidate.firstName} {previewCandidate.lastName}</h3>
+                    <p className="text-[12px] text-[#67736f] font-medium">{previewCandidate.email} · {previewCandidate.phone}</p>
+                  </div>
+                </div>
+                <button onClick={() => setPreviewCandidate(null)} className="w-8 h-8 rounded-full bg-[#f2f7f5] hover:bg-[#e4eae8] flex items-center justify-center font-bold">✕</button>
+              </div>
+              <div className="space-y-2.5 text-[13px] border-t border-b border-[#e4eae8] py-4">
+                <div className="flex justify-between"><span className="text-[#8a938f] font-semibold">Requirement</span><span className="font-bold text-right">{previewCandidate.requirement}</span></div>
+                <div className="flex justify-between"><span className="text-[#8a938f] font-semibold">Experience</span><span className="font-bold">{previewCandidate.experienceStatus}</span></div>
+                <div className="flex justify-between"><span className="text-[#8a938f] font-semibold">Notice Period</span><span className="font-bold">{previewCandidate.noticePeriod}</span></div>
+                <div className="flex justify-between"><span className="text-[#8a938f] font-semibold">Expected Salary</span><span className="font-bold">{previewCandidate.expectedSalary}</span></div>
+                <div className="flex justify-between items-center"><span className="text-[#8a938f] font-semibold">Current Stage</span><StatusPill status={previewCandidate.stage} /></div>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold text-[#8a938f] uppercase tracking-wide mb-1.5">Screening Notes</p>
+                <p className="text-[13px] text-[#4b544f] font-medium bg-[#f2f7f5] rounded-xl p-3.5">{previewCandidate.screeningNotes || 'No screening notes recorded.'}</p>
+              </div>
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-[12px] font-bold text-[#0f766e]">📄 {previewCandidate.resumeFileName}</span>
+                <button onClick={() => setPreviewCandidate(null)} className="px-5 py-2 bg-gradient-to-r from-[#0f766e] to-[#0e7490] text-white rounded-xl text-[12px] font-bold">Close</button>
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -1037,11 +1084,14 @@ const newOnes: Candidate[] = lines.map((line: string, idx: number) => {
   }
 
   if (tab === 'track-stages') {
+    const activeStages: CandidateStage[] = ['Screening', 'Interview', 'Offer', 'Joining'];
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {stages.map((stage) => {
           const stageCandidates = candidates.filter((c: Candidate) => c.stage === stage);
-          const nextStage = stages[stages.indexOf(stage) + 1];
+          const activeIdx = activeStages.indexOf(stage);
+          const nextStage = activeIdx >= 0 && activeIdx < activeStages.length - 1 ? activeStages[activeIdx + 1] : undefined;
+          const canReject = stage === 'Screening' || stage === 'Interview' || stage === 'Offer';
           return (
             <div key={stage} className="space-y-3">
               <div className="flex items-center justify-between px-1">
@@ -1055,13 +1105,25 @@ const newOnes: Candidate[] = lines.map((line: string, idx: number) => {
                   <SectionCard key={c.id} className="p-4">
                     <p className="font-bold text-[13px] leading-tight">{c.firstName} {c.lastName}</p>
                     <p className="text-[11px] text-[#8a938f] font-medium mt-0.5 truncate">{c.requirement}</p>
-                    {nextStage && stage !== 'Rejected' && (
-                      <button
-                        onClick={() => setCandidates((prev: Candidate[]) => prev.map((x) => x.id === c.id ? { ...x, stage: nextStage } : x))}
-                        className="mt-3 w-full py-1.5 bg-[#f2f7f5] hover:bg-[#eaf4f1] text-[#0f766e] rounded-lg text-[11px] font-bold"
-                      >
-                        Move to {nextStage} →
-                      </button>
+                    {(nextStage || canReject) && (
+                      <div className="mt-3 space-y-1.5">
+                        {nextStage && (
+                          <button
+                            onClick={() => setCandidates((prev: Candidate[]) => prev.map((x) => x.id === c.id ? { ...x, stage: nextStage } : x))}
+                            className="w-full py-1.5 bg-[#f2f7f5] hover:bg-[#eaf4f1] text-[#0f766e] rounded-lg text-[11px] font-bold"
+                          >
+                            Move to {nextStage} →
+                          </button>
+                        )}
+                        {canReject && (
+                          <button
+                            onClick={() => setCandidates((prev: Candidate[]) => prev.map((x) => x.id === c.id ? { ...x, stage: 'Rejected' } : x))}
+                            className="w-full py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[10px] font-bold"
+                          >
+                            Reject
+                          </button>
+                        )}
+                      </div>
                     )}
                   </SectionCard>
                 ))}
@@ -1113,7 +1175,17 @@ const newOnes: Candidate[] = lines.map((line: string, idx: number) => {
                     <td className="py-3 px-3 font-bold whitespace-nowrap">{i.candidateName}</td>
                     <td className="py-3 px-3 text-[#67736f] font-medium">{i.panelMember}</td>
                     <td className="py-3 px-3 text-[#67736f] font-medium whitespace-nowrap">{i.date} · {i.time}</td>
-                    <td className="py-3 px-3"><StatusPill status={i.status} /></td>
+                    <td className="py-3 px-3">
+                      <select
+                        value={i.status}
+                        onChange={(e) => setInterviews((prev: InterviewSlot[]) => prev.map((slot) => slot.id === i.id ? { ...slot, status: e.target.value as InterviewSlot['status'] } : slot))}
+                        className="px-2.5 py-1 bg-[#f2f7f5] border border-[#e0ebe7] rounded-full text-[11px] font-bold text-[#101615] focus:outline-none focus:border-[#0f766e]"
+                      >
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                      </select>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -1163,6 +1235,7 @@ const newOnes: Candidate[] = lines.map((line: string, idx: number) => {
                   <th className="pb-3 px-3 font-bold uppercase text-[10px] tracking-wide">Tier</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[10px] tracking-wide">Generated</th>
                   <th className="pb-3 px-3 font-bold uppercase text-[10px] tracking-wide">Status</th>
+                  <th className="pb-3 px-3 font-bold uppercase text-[10px] tracking-wide text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f0f3f2]">
@@ -1172,6 +1245,14 @@ const newOnes: Candidate[] = lines.map((line: string, idx: number) => {
                     <td className="py-3 px-3"><StatusPill status={c.tier} /></td>
                     <td className="py-3 px-3 text-[#67736f] font-medium">{c.generatedOn}</td>
                     <td className="py-3 px-3"><StatusPill status={c.status} /></td>
+                    <td className="py-3 px-3 text-right">
+                      <button
+                        onClick={() => setCredentialAccounts((prev: CredentialAccount[]) => prev.map((acc) => acc.id === c.id ? { ...acc, status: acc.status === 'Active' ? 'Revoked' : 'Active' } : acc))}
+                        className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all ${c.status === 'Active' ? 'bg-rose-50 hover:bg-rose-100 text-rose-700' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700'}`}
+                      >
+                        {c.status === 'Active' ? 'Revoke' : 'Restore'}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -1190,6 +1271,7 @@ const newOnes: Candidate[] = lines.map((line: string, idx: number) => {
 // =============================================================================
 function VendorContent(props: any) {
   const { tab, vendorCandidates, requirements, vendorCandidateForm, setVendorCandidateForm, addCandidate, interviews, setCandidates } = props;
+  const [vendorFormError, setVendorFormError] = useState('');
   const requirementOptions = requirements.map((r: JobRequirement) => `${r.jobTitle} (${r.organization})`).filter((r: string) => r.includes('Web Full Stack'));
   const poolCap = 20;
 
@@ -1249,7 +1331,13 @@ function VendorContent(props: any) {
           </div>
           <div className="flex items-center gap-2">
             <span className="px-4 py-2.5 bg-[#eaf4f1] text-[#0f766e] rounded-full text-[12px] font-extrabold">{vendorCandidates.length} / {poolCap} Candidates</span>
-            <span className="px-4 py-2.5 bg-[#f2f7f5] text-[#4b544f] border border-[#e0ebe7] rounded-full text-[12px] font-extrabold">View All {vendorCandidates.length}</span>
+            <button
+              type="button"
+              onClick={() => document.getElementById('vendor-submitted-candidates')?.scrollIntoView({ behavior: 'smooth' })}
+              className="px-4 py-2.5 bg-[#f2f7f5] hover:bg-[#eaf4f1] text-[#4b544f] hover:text-[#0f766e] border border-[#e0ebe7] rounded-full text-[12px] font-extrabold transition-all"
+            >
+              View All {vendorCandidates.length}
+            </button>
           </div>
         </div>
 
@@ -1258,13 +1346,17 @@ function VendorContent(props: any) {
             <h3 className="text-lg font-bold tracking-tight">New Candidate Profile</h3>
             <p className="text-[12px] text-[#67736f] font-medium mb-1">Parse a single resume into your pipeline</p>
             <p className="text-[11px] font-bold text-[#0f766e] mb-5">{poolCap - vendorCandidates.length} slots left</p>
+            {vendorFormError && <p className="mb-4 text-rose-600 text-[12px] font-semibold bg-rose-50 border border-rose-200 px-3.5 py-2.5 rounded-xl">{vendorFormError}</p>}
             <CandidateProfileForm
               form={vendorCandidateForm}
               setForm={setVendorCandidateForm}
               requirementOptions={requirementOptions}
               restrictedPipeline
               onSubmit={() => {
-                if (vendorCandidates.length >= poolCap) { alert('Your candidate pool is full.'); return; }
+                if (vendorCandidates.length >= poolCap) { setVendorFormError('Your candidate pool is full.'); return; }
+                if (!vendorCandidateForm.firstName.trim() || !vendorCandidateForm.email.trim()) { setVendorFormError('Please enter the candidate\'s first name and contact email.'); return; }
+                if (!vendorCandidateForm.requirement) { setVendorFormError('Please select a pipeline requirement before submitting.'); return; }
+                setVendorFormError('');
                 addCandidate(vendorCandidateForm, 'vendor', () => setVendorCandidateForm(blankCandidateForm));
               }}
               submitLabel="Parse & Upload Profile"
@@ -1308,7 +1400,7 @@ function VendorContent(props: any) {
               </div>
             </div>
 
-            <div className="mt-7 pt-6 border-t border-[#e4eae8]">
+            <div id="vendor-submitted-candidates" className="mt-7 pt-6 border-t border-[#e4eae8]">
               <h4 className="font-bold text-[14px] mb-3">Your submitted candidates</h4>
               <div className="space-y-2.5 max-h-64 overflow-y-auto">
                 {vendorCandidates.length === 0 ? <EmptyState icon="🗂️" title="No candidates yet" note="Submit your first profile using the form." /> : vendorCandidates.map((c: Candidate) => (
