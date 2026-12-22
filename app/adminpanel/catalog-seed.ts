@@ -51,6 +51,20 @@ export const PHOTOS = {
   kundanStuds: '1626784215021-2e39ccf971cd',
   knotEarrings: '1603974372039-adc49044b6bd',
   roseGoldDrops: '1629224316810-9d8805b95e76',
+  // Category tiles: fashion shots of a model wearing that kind of piece.
+  catNecklaces: '1590548784585-643d2b9f2925',
+  catEarrings: '1693212793204-bcea856c75fe',
+  catRings: '1633934542430-0905ccb5f050',
+  catBracelets: '1583292650898-7d22cd27ca6f',
+  catBridal: '1617627143750-d86bc21e42bb',
+  // Hero banners: their own photos, so no slide repeats a category tile or product.
+  bannerNecklace: '1616837874254-8d5aaa63e273',
+  bannerEarrings: '1590166223826-12dee1677420',
+  bannerRings: '1583937443566-6fe1a1c6e400',
+  bannerBridal: '1597983073493-88cd35cf93b0',
+  // Wide desktop versions where the phone photo is too close-up for a banner.
+  bannerRingsWide: '1561828995-aa79a2db86dd',
+  bannerBridalWide: '1610030469983-98e550d6193c',
 };
 
 export const SEED_PRODUCTS: SeedProduct[] = [

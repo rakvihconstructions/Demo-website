@@ -342,7 +342,7 @@ export default function EcommerceAdminPanel() {
   const [newProdSku, setNewProdSku] = useState('');
   const [newProdBarcode, setNewProdBarcode] = useState('');
   const [newProdCategory, setNewProdCategory] = useState('Necklaces');
-  const [newProdSubCategory, setNewProdSubCategory] = useState('Chains & Pendants');
+  const [newProdSubCategory, setNewProdSubCategory] = useState('Daily Wear Chains');
   const [newProdSubSubCategory, setNewProdSubSubCategory] = useState('');
   const [newProdPrice, setNewProdPrice] = useState('');
   const [newProdMrp, setNewProdMrp] = useState('');
@@ -372,7 +372,7 @@ export default function EcommerceAdminPanel() {
   const subSubCategories = useStore(subSubCategoriesStore);
   const setSubSubCategories = subSubCategoriesStore.set;
   const [newSubSubCatName, setNewSubSubCatName] = useState('');
-  const [newSubSubCatSubParent, setNewSubSubCatSubParent] = useState('Chains & Pendants');
+  const [newSubSubCatSubParent, setNewSubSubCatSubParent] = useState('Daily Wear Chains');
   const [newSubSubCatParent, setNewSubSubCatParent] = useState('Necklaces');
 
   // Coupons State
@@ -2991,7 +2991,7 @@ export default function EcommerceAdminPanel() {
               <div className="bg-white border border-[#E7E5E4] rounded-[36px] p-8 shadow-sm max-w-4xl">
                 <h3 className="text-xl font-bold tracking-tight text-[#18181B] mb-2">Create Sub Sub Category (Level 3)</h3>
                 <p className="text-[13px] text-[#71717A] font-semibold mb-6">
-                  Niche classification (e.g. Jewellery → Necklaces → Temple & Heritage).
+                  Niche classification (e.g. Jewellery → Necklaces → Temple Design).
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">

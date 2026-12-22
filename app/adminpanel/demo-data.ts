@@ -278,7 +278,43 @@ const DEMO_SEED_CONTACTS: Record<string, { name: string; email: string; phone: s
   'acc-1': { name: 'Demo Shopper', email: 'demo.shopper@example.com', phone: '' },
 };
 
+/** Earlier sample photos of each category and banner, swapped for the current one in saved data. */
+const OLD_SEED_PHOTOS: Record<string, string[]> = {
+  'c-1': [PHOTOS.layeredNecklaces, '1635767798638-3e25273a8236'],
+  'c-2': [PHOTOS.goldHoops, '1588444650733-d0767b753fc8', '1581044777550-4cfa60707c03'],
+  'c-4': [PHOTOS.stackedRings, '1611955167811-4711904bb9f8'],
+  'c-5': [PHOTOS.handsStacked, '1619119069152-a2b331eb392a'],
+  'c-6': [PHOTOS.templeNecklace, '1601121141418-c1caa10a2a0b', PHOTOS.catBridal],
+  'bn-1': [PHOTOS.necklaceModel], 'bn-2': [PHOTOS.twistedHoops], 'bn-3': [PHOTOS.weddingBands, PHOTOS.bannerRings],
+  'bn-4': [PHOTOS.templeNecklace, '1618403088890-3d9ff6f4c8b1', PHOTOS.bannerBridal, PHOTOS.bannerBridalWide],
+};
+
+/** Old sub category names and the plain names that replaced them, so saved data follows along. */
+const RENAMED_SUB_CATEGORIES: Record<string, string> = {
+  'Chains & Pendants': 'Daily Wear Chains',
+  'Statement Necklaces': 'Heavy Necklaces',
+  'Stud Earrings': 'Small Studs',
+  'Drops & Jhumkas': 'Hanging Earrings',
+  'Solitaire Rings': 'Single Stone Rings',
+  'Statement Rings': 'Party Rings',
+  'Bridal Sets': 'Wedding Sets',
+  'Festive Jewellery': 'Festival Wear',
+  'Temple & Heritage': 'Temple Design',
+  'Pearl & Kundan': 'Pearl Studs',
+  'Halo & Solitaire': 'Diamond Look',
+  'Traditional Sets': 'Full Bridal Sets'
+};
+
+const renameSub = (name: unknown) => (typeof name === 'string' && RENAMED_SUB_CATEGORIES[name]) || name;
+
 function normalizeStoredDemoContacts(key: string, value: unknown): unknown {
+  if (Array.isArray(value) && ['demo.v4.subCategories', 'demo.v4.subSubCategories', 'demo.v4.products'].includes(key)) {
+    return value.map((item) => {
+      if (!item || typeof item !== 'object') return item;
+      if (key === 'demo.v4.products') return { ...item, subCategory: renameSub(item.subCategory), ...(item.subSubCategory ? { subSubCategory: renameSub(item.subSubCategory) } : {}) };
+      return { ...item, name: renameSub(item.name), ...(item.parentSubCategory ? { parentSubCategory: renameSub(item.parentSubCategory) } : {}) };
+    });
+  }
   if (Array.isArray(value) && ['demo.v2.orders', 'demo.v2.customers', 'demo.v2.shoppers'].includes(key)) {
     return value.map((item) => {
       if (!item || typeof item !== 'object' || typeof item.id !== 'string') return item;
@@ -286,6 +322,21 @@ function normalizeStoredDemoContacts(key: string, value: unknown): unknown {
       if (!replacement) return item;
       const { name, ...contact } = replacement;
       return key === 'demo.v2.orders' ? { ...item, ...contact, customerName: name } : { ...item, ...replacement };
+    });
+  }
+  // Saved category tiles and banners still showing an old sample photo get the new one; uploaded images stay.
+  if (Array.isArray(value) && (key === 'demo.v4.categories' || key === 'demo.v4.banners')) {
+    const seeds: { id: string }[] = key === 'demo.v4.categories' ? SEED_CATEGORIES : SEED_BANNERS;
+    const fields = key === 'demo.v4.categories' ? ['image'] : ['imageUrl', 'mobileImageUrl'];
+    return value.map((item) => {
+      const seed = item && typeof item === 'object' ? (seeds.find((s) => s.id === item.id) as Record<string, unknown> | undefined) : undefined;
+      const old = seed && OLD_SEED_PHOTOS[item.id];
+      if (!seed || !old) return item;
+      const next = { ...item };
+      for (const field of fields) if (typeof next[field] === 'string' && old.some((id) => next[field].includes(`photo-${id}?`))) next[field] = seed[field];
+      // A banner that just got a new desktop photo also takes its text side, which is chosen to suit that photo.
+      if (key === 'demo.v4.banners' && next.imageUrl !== item.imageUrl && seed.textAlign) next.textAlign = seed.textAlign;
+      return next;
     });
   }
   if (key === 'demo.v2.admin' && value && typeof value === 'object' && (value as { email?: string }).email === 'shop@admin.com') {
@@ -681,6 +732,10 @@ export function returnToStock(lines: StockLine[]) {
 // =============================================================================
 
 const U = (id: string, width = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80&w=${width}`;
+/** A wide desktop banner crop; `faces` keeps a model's face in frame. */
+const UW = (id: string, crop = '') => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop${crop}&q=80&w=1800&h=750`;
+/** A square crop centred on the model's face, so earrings and bridal sets stay in every tile shape. */
+const UF = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=faces&q=80&w=800&h=800`;
 const UM = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=85&w=900&h=1200`;
 
 /** A few hero product shots, used for decorative collages on the storefront. */
@@ -716,38 +771,38 @@ const SEED_TAGS: TagOption[] = [
 ];
 
 const SEED_CATEGORIES: CategoryItem[] = [
-  { id: 'c-1', name: 'Necklaces', slug: 'necklaces', icon: '📿', image: U(PHOTOS.layeredNecklaces), blurb: 'Delicate chains, statement pendants and heirloom-inspired designs', status: 'Active' },
-  { id: 'c-2', name: 'Earrings', slug: 'earrings', icon: '✨', image: U(PHOTOS.goldHoops), blurb: 'Everyday studs, graceful drops and festive jhumkas', status: 'Active' },
-  { id: 'c-4', name: 'Rings', slug: 'rings', icon: '💍', image: U(PHOTOS.stackedRings), blurb: 'Solitaire, halo and keepsake rings in considered sizes', status: 'Active' },
-  { id: 'c-5', name: 'Bracelets & Bangles', slug: 'bracelets', icon: '◉', image: U(PHOTOS.handsStacked), blurb: 'Polished cuffs, delicate links and traditional bangles', status: 'Active' },
-  { id: 'c-6', name: 'Bridal & Occasion', slug: 'bridal', icon: '✿', image: U(PHOTOS.templeNecklace), blurb: 'Jewellery for celebrations, ceremonies and gifting', status: 'Active' },
+  { id: 'c-1', name: 'Necklaces', slug: 'necklaces', icon: '📿', image: U(PHOTOS.catNecklaces), blurb: 'Delicate chains, statement pendants and heirloom-inspired designs', status: 'Active' },
+  { id: 'c-2', name: 'Earrings', slug: 'earrings', icon: '✨', image: U(PHOTOS.catEarrings), blurb: 'Everyday studs, graceful drops and festive jhumkas', status: 'Active' },
+  { id: 'c-4', name: 'Rings', slug: 'rings', icon: '💍', image: U(PHOTOS.catRings), blurb: 'Solitaire, halo and keepsake rings in considered sizes', status: 'Active' },
+  { id: 'c-5', name: 'Bracelets & Bangles', slug: 'bracelets', icon: '◉', image: U(PHOTOS.catBracelets), blurb: 'Polished cuffs, delicate links and traditional bangles', status: 'Active' },
+  { id: 'c-6', name: 'Bridal & Occasion', slug: 'bridal', icon: '✿', image: UF(PHOTOS.catBridal), blurb: 'Jewellery for celebrations, ceremonies and gifting', status: 'Active' },
 ];
 
 const SEED_SUB_CATEGORIES: SubCategoryItem[] = [
-  ['Chains & Pendants', 'Necklaces'], ['Statement Necklaces', 'Necklaces'],
-  ['Stud Earrings', 'Earrings'], ['Drops & Jhumkas', 'Earrings'],
-  ['Solitaire Rings', 'Rings'], ['Statement Rings', 'Rings'],
+  ['Daily Wear Chains', 'Necklaces'], ['Heavy Necklaces', 'Necklaces'],
+  ['Small Studs', 'Earrings'], ['Hanging Earrings', 'Earrings'],
+  ['Single Stone Rings', 'Rings'], ['Party Rings', 'Rings'],
   ['Bracelets', 'Bracelets & Bangles'], ['Bangles', 'Bracelets & Bangles'],
-  ['Bridal Sets', 'Bridal & Occasion'], ['Festive Jewellery', 'Bridal & Occasion'],
+  ['Wedding Sets', 'Bridal & Occasion'], ['Festival Wear', 'Bridal & Occasion'],
 ].map(([name, parentCategory], i) => ({ id: `sc-${i + 1}`, name, parentCategory, status: 'Active' as const }));
 
 const SEED_SUB_SUB_CATEGORIES: SubSubCategoryItem[] = [
-  { id: 'ssc-1', name: 'Temple & Heritage', parentSubCategory: 'Statement Necklaces', parentCategory: 'Necklaces', status: 'Active' },
-  { id: 'ssc-2', name: 'Pearl & Kundan', parentSubCategory: 'Stud Earrings', parentCategory: 'Earrings', status: 'Active' },
-  { id: 'ssc-3', name: 'Halo & Solitaire', parentSubCategory: 'Solitaire Rings', parentCategory: 'Rings', status: 'Active' },
-  { id: 'ssc-4', name: 'Traditional Sets', parentSubCategory: 'Bridal Sets', parentCategory: 'Bridal & Occasion', status: 'Active' },
+  { id: 'ssc-1', name: 'Temple Design', parentSubCategory: 'Heavy Necklaces', parentCategory: 'Necklaces', status: 'Active' },
+  { id: 'ssc-2', name: 'Pearl Studs', parentSubCategory: 'Small Studs', parentCategory: 'Earrings', status: 'Active' },
+  { id: 'ssc-3', name: 'Diamond Look', parentSubCategory: 'Single Stone Rings', parentCategory: 'Rings', status: 'Active' },
+  { id: 'ssc-4', name: 'Full Bridal Sets', parentSubCategory: 'Wedding Sets', parentCategory: 'Bridal & Occasion', status: 'Active' },
 ];
 
 // Sample jewellery products; the size and colour variants remain managed through the same admin controls.
 const ADMIN_PRODUCTS: Product[] = [
   {
-    id: 'wireless-nc-headphones-pro', name: 'Mehr Pearl Strand Necklace', description: 'A single strand of lustrous pearls finished with a slim gold clasp, made to be worn every day.', sku: 'MEH-NK-01', barcode: '8901234567890', category: 'Necklaces', subCategory: 'Chains & Pendants', price: 24999, mrp: 29999, stock: 45, status: 'In Stock', image: U(PHOTOS.pearlNecklace), images: [U(PHOTOS.pearlNecklace), U(PHOTOS.pearlPendant)], sizes: [], colors: ['Pearl', 'Yellow Gold'], variantStock: { [STANDARD]: { Pearl: 30, 'Yellow Gold': 15 } }, colorImages: {}, tags: ['Bestseller', 'Premium'], isNewArrival: false, isFeatured: true, rating: 4.8, reviews: 1284, highlights: ['Hand-knotted freshwater pearls', 'Lightweight for all-day wear', 'Slim gold box clasp', 'Presented in a keepsake box'], specs: [['Style', 'Pearl strand'], ['Pearl', 'Freshwater, 7–8 mm'], ['Length', '18 in'], ['Care', 'Wipe with a soft cloth']],
+    id: 'wireless-nc-headphones-pro', name: 'Mehr Pearl Strand Necklace', description: 'A single strand of lustrous pearls finished with a slim gold clasp, made to be worn every day.', sku: 'MEH-NK-01', barcode: '8901234567890', category: 'Necklaces', subCategory: 'Daily Wear Chains', price: 24999, mrp: 29999, stock: 45, status: 'In Stock', image: U(PHOTOS.pearlNecklace), images: [U(PHOTOS.pearlNecklace), U(PHOTOS.pearlPendant)], sizes: [], colors: ['Pearl', 'Yellow Gold'], variantStock: { [STANDARD]: { Pearl: 30, 'Yellow Gold': 15 } }, colorImages: {}, tags: ['Bestseller', 'Premium'], isNewArrival: false, isFeatured: true, rating: 4.8, reviews: 1284, highlights: ['Hand-knotted freshwater pearls', 'Lightweight for all-day wear', 'Slim gold box clasp', 'Presented in a keepsake box'], specs: [['Style', 'Pearl strand'], ['Pearl', 'Freshwater, 7–8 mm'], ['Length', '18 in'], ['Care', 'Wipe with a soft cloth']],
   },
   {
-    id: 'ultra-slim-smartwatch-7', name: 'Nila Sapphire Drop Earrings', description: 'Deep blue sapphire-hued stones framed in sparkling halos, made for evenings and celebrations.', sku: 'MIR-ER-02', barcode: '8901234567891', category: 'Earrings', subCategory: 'Drops & Jhumkas', price: 9499, mrp: 12999, stock: 18, status: 'In Stock', image: U(PHOTOS.sapphireEarrings), images: [U(PHOTOS.sapphireEarrings)], sizes: [], colors: ['White Gold', 'Yellow Gold'], variantStock: { [STANDARD]: { 'White Gold': 10, 'Yellow Gold': 8 } }, colorImages: {}, tags: ['Bestseller', 'Gifting'], isNewArrival: true, isFeatured: true, rating: 4.7, reviews: 612, highlights: ['Sapphire-hued centre stones', 'Hypoallergenic posts', 'Secure push-back fastening', 'Gift-ready presentation'], specs: [['Style', 'Statement drop'], ['Stone', 'Lab-created sapphire'], ['Closure', 'Push back'], ['Pair', 'Sold as a pair']],
+    id: 'ultra-slim-smartwatch-7', name: 'Nila Sapphire Drop Earrings', description: 'Deep blue sapphire-hued stones framed in sparkling halos, made for evenings and celebrations.', sku: 'MIR-ER-02', barcode: '8901234567891', category: 'Earrings', subCategory: 'Hanging Earrings', price: 9499, mrp: 12999, stock: 18, status: 'In Stock', image: U(PHOTOS.sapphireEarrings), images: [U(PHOTOS.sapphireEarrings)], sizes: [], colors: ['White Gold', 'Yellow Gold'], variantStock: { [STANDARD]: { 'White Gold': 10, 'Yellow Gold': 8 } }, colorImages: {}, tags: ['Bestseller', 'Gifting'], isNewArrival: true, isFeatured: true, rating: 4.7, reviews: 612, highlights: ['Sapphire-hued centre stones', 'Hypoallergenic posts', 'Secure push-back fastening', 'Gift-ready presentation'], specs: [['Style', 'Statement drop'], ['Stone', 'Lab-created sapphire'], ['Closure', 'Push back'], ['Pair', 'Sold as a pair']],
   },
   {
-    id: 'ergonomic-mechanical-keyboard-rgb', name: 'Gulab Pink Stone Ring', description: 'A soft pink oval stone held in a fine gold setting on a comfortable polished band.', sku: 'GUL-RG-03', barcode: '8901234567892', category: 'Rings', subCategory: 'Statement Rings', price: 11999, mrp: 14999, stock: 12, status: 'In Stock', image: U(PHOTOS.pinkStoneRing), images: [U(PHOTOS.pinkStoneRing), U(PHOTOS.gemRings)], sizes: ['6', '7', '8'], colors: ['Yellow Gold', 'Rose Gold'], variantStock: { '6': { 'Yellow Gold': 2, 'Rose Gold': 2 }, '7': { 'Yellow Gold': 2, 'Rose Gold': 2 }, '8': { 'Yellow Gold': 2, 'Rose Gold': 2 } }, colorImages: {}, tags: ['Premium', 'Gifting'], isNewArrival: false, isFeatured: true, rating: 4.6, reviews: 402, highlights: ['Pink oval centre stone', 'Comfort-fit band', 'Available in sizes 6, 7 and 8', 'Polished keepsake box'], specs: [['Style', 'Cocktail ring'], ['Finish', 'Gold tone'], ['Stone', 'Pink quartz'], ['Care', 'Store separately']],
+    id: 'ergonomic-mechanical-keyboard-rgb', name: 'Gulab Pink Stone Ring', description: 'A soft pink oval stone held in a fine gold setting on a comfortable polished band.', sku: 'GUL-RG-03', barcode: '8901234567892', category: 'Rings', subCategory: 'Party Rings', price: 11999, mrp: 14999, stock: 12, status: 'In Stock', image: U(PHOTOS.pinkStoneRing), images: [U(PHOTOS.pinkStoneRing), U(PHOTOS.gemRings)], sizes: ['6', '7', '8'], colors: ['Yellow Gold', 'Rose Gold'], variantStock: { '6': { 'Yellow Gold': 2, 'Rose Gold': 2 }, '7': { 'Yellow Gold': 2, 'Rose Gold': 2 }, '8': { 'Yellow Gold': 2, 'Rose Gold': 2 } }, colorImages: {}, tags: ['Premium', 'Gifting'], isNewArrival: false, isFeatured: true, rating: 4.6, reviews: 402, highlights: ['Pink oval centre stone', 'Comfort-fit band', 'Available in sizes 6, 7 and 8', 'Polished keepsake box'], specs: [['Style', 'Cocktail ring'], ['Finish', 'Gold tone'], ['Stone', 'Pink quartz'], ['Care', 'Store separately']],
   },
   {
     id: 'minimalist-matte-leather-backpack', name: 'Ira Textured Gold Bangles', description: 'A polished pair of bangles with subtle engraved texture and a secure clasp.', sku: 'IRA-BG-04', barcode: '8901234567893', category: 'Bracelets & Bangles', subCategory: 'Bangles', price: 8999, mrp: 11999, stock: 0, status: 'Out of Stock', image: U(PHOTOS.bangles), images: [U(PHOTOS.bangles)], sizes: ['2.4', '2.6', '2.8'], colors: ['Yellow Gold'], variantStock: { '2.4': { 'Yellow Gold': 0 }, '2.6': { 'Yellow Gold': 0 }, '2.8': { 'Yellow Gold': 0 } }, colorImages: {}, tags: ['Gifting'], isNewArrival: false, isFeatured: false, rating: 4.5, reviews: 318, highlights: ['Matching pair', 'Textured polished finish', 'Traditional sizes', 'Keepsake pouch included'], specs: [['Style', 'Bangle pair'], ['Finish', 'Gold tone'], ['Sizes', '2.4, 2.6 and 2.8'], ['Closure', 'Hinged clasp']],
@@ -764,17 +819,17 @@ const CATEGORY_NAMES: Record<string, string> = {
 
 // Jewellery variants use ring and bangle sizes plus wearable metal finishes.
 const SEED_META: Record<string, { sku: string; sub: string; subSub?: string; sizes?: string[]; colors?: string[] }> = {
-  'studio-one-headphones': { sku: 'HER-NK-05', sub: 'Statement Necklaces', colors: ['Yellow Gold', 'Rose Gold'] },
-  'pulse-buds-pro': { sku: 'MIR-ER-06', sub: 'Drops & Jhumkas', colors: ['Rose Gold', 'Yellow Gold'] },
-  'wave-capsule-speaker': { sku: 'ZIY-BR-07', sub: 'Bridal Sets', subSub: 'Traditional Sets', colors: ['Yellow Gold', 'Antique Gold'] },
+  'studio-one-headphones': { sku: 'HER-NK-05', sub: 'Heavy Necklaces', colors: ['Yellow Gold', 'Rose Gold'] },
+  'pulse-buds-pro': { sku: 'MIR-ER-06', sub: 'Hanging Earrings', colors: ['Rose Gold', 'Yellow Gold'] },
+  'wave-capsule-speaker': { sku: 'ZIY-BR-07', sub: 'Wedding Sets', subSub: 'Full Bridal Sets', colors: ['Yellow Gold', 'Antique Gold'] },
   'resonance-bookshelf-pair': { sku: 'SAA-BR-08', sub: 'Bracelets', colors: ['Yellow Gold', 'Rose Gold'] },
-  'orbit-smartwatch': { sku: 'AUR-RG-09', sub: 'Solitaire Rings', subSub: 'Halo & Solitaire', sizes: ['6', '7', '8'], colors: ['Yellow Gold', 'Rose Gold'] },
-  'vital-active-watch': { sku: 'MEH-ER-10', sub: 'Stud Earrings', colors: ['Yellow Gold', 'Rose Gold'] },
-  'nova-classic-watch': { sku: 'TAR-NK-11', sub: 'Chains & Pendants', colors: ['Silver', 'White Gold'] },
-  'phantom-gaming-mouse': { sku: 'KAV-ER-12', sub: 'Stud Earrings', subSub: 'Pearl & Kundan', colors: ['Yellow Gold', 'Pearl'] },
-  'vista-27-monitor': { sku: 'RUH-NK-13', sub: 'Chains & Pendants', colors: ['Rose Gold'] },
+  'orbit-smartwatch': { sku: 'AUR-RG-09', sub: 'Single Stone Rings', subSub: 'Diamond Look', sizes: ['6', '7', '8'], colors: ['Yellow Gold', 'Rose Gold'] },
+  'vital-active-watch': { sku: 'MEH-ER-10', sub: 'Small Studs', colors: ['Yellow Gold', 'Rose Gold'] },
+  'nova-classic-watch': { sku: 'TAR-NK-11', sub: 'Daily Wear Chains', colors: ['Silver', 'White Gold'] },
+  'phantom-gaming-mouse': { sku: 'KAV-ER-12', sub: 'Small Studs', subSub: 'Pearl Studs', colors: ['Yellow Gold', 'Pearl'] },
+  'vista-27-monitor': { sku: 'RUH-NK-13', sub: 'Daily Wear Chains', colors: ['Rose Gold'] },
   'volt-gan-charger': { sku: 'LEE-BR-14', sub: 'Bracelets', colors: ['White Gold'] },
-  'alpha-m-camera': { sku: 'NOO-RG-15', sub: 'Solitaire Rings', subSub: 'Halo & Solitaire', sizes: ['6', '7', '8'], colors: ['White Gold'] },
+  'alpha-m-camera': { sku: 'NOO-RG-15', sub: 'Single Stone Rings', subSub: 'Diamond Look', sizes: ['6', '7', '8'], colors: ['White Gold'] },
   'retro-compact-camera': { sku: 'ANI-BR-16', sub: 'Bracelets', colors: ['Yellow Gold', 'Rose Gold'] },
 };
 
@@ -875,10 +930,10 @@ const SEED_COUPONS: Coupon[] = [
 ];
 
 const SEED_BANNERS: HeroBanner[] = [
-  { id: 'bn-1', title: 'Made to be treasured.', subtitle: 'Hand-finished gold jewellery for every day and every occasion.', imageUrl: U(PHOTOS.necklaceModel, 1800), mobileImageUrl: UM(PHOTOS.necklaceModel), ctaText: 'Explore Necklaces', ctaLink: '#/shop?cat=necklaces', isActive: true, textAlign: 'left', textColor: '#ffffff' },
-  { id: 'bn-2', title: 'A little light, always.', subtitle: 'Sculpted hoops and handcrafted earrings with thoughtful detail.', imageUrl: U(PHOTOS.twistedHoops, 1800), mobileImageUrl: UM(PHOTOS.twistedHoops), ctaText: 'Shop Earrings', ctaLink: '#/shop?cat=earrings', isActive: true, textAlign: 'center', textColor: '#ffffff' },
-  { id: 'bn-3', title: 'Mark the moment.', subtitle: 'Rings and keepsakes designed for the stories you carry.', imageUrl: U(PHOTOS.weddingBands, 1800), mobileImageUrl: UM(PHOTOS.weddingBands), ctaText: 'Discover Rings', ctaLink: '#/shop?cat=rings', isActive: true, textAlign: 'right', textColor: '#ffffff' },
-  { id: 'bn-4', title: 'For every celebration.', subtitle: 'Heirloom-inspired pieces for your most memorable days.', imageUrl: U(PHOTOS.templeNecklace, 1800), mobileImageUrl: UM(PHOTOS.templeNecklace), ctaText: 'Explore Bridal', ctaLink: '#/shop?cat=bridal', isActive: false, textAlign: 'left', textColor: '#ffffff' },
+  { id: 'bn-1', title: 'Made to be treasured.', subtitle: 'Hand-finished gold jewellery for every day and every occasion.', imageUrl: U(PHOTOS.bannerNecklace, 1800), mobileImageUrl: UM(PHOTOS.bannerNecklace), ctaText: 'Explore Necklaces', ctaLink: '#/shop?cat=necklaces', isActive: true, textAlign: 'left', textColor: '#ffffff' },
+  { id: 'bn-2', title: 'A little light, always.', subtitle: 'Sculpted hoops and handcrafted earrings with thoughtful detail.', imageUrl: U(PHOTOS.bannerEarrings, 1800), mobileImageUrl: UM(PHOTOS.bannerEarrings), ctaText: 'Shop Earrings', ctaLink: '#/shop?cat=earrings', isActive: true, textAlign: 'center', textColor: '#ffffff' },
+  { id: 'bn-3', title: 'Mark the moment.', subtitle: 'Rings and keepsakes designed for the stories you carry.', imageUrl: UW(PHOTOS.bannerRingsWide), mobileImageUrl: UM(PHOTOS.bannerRings), ctaText: 'Discover Rings', ctaLink: '#/shop?cat=rings', isActive: true, textAlign: 'left', textColor: '#ffffff' },
+  { id: 'bn-4', title: 'For every celebration.', subtitle: 'Heirloom-inspired pieces for your most memorable days.', imageUrl: UW(PHOTOS.bannerBridalWide, '&crop=focalpoint&fp-x=0.6&fp-y=0.24&fp-z=1.2'), mobileImageUrl: UM(PHOTOS.bannerBridal), ctaText: 'Explore Bridal', ctaLink: '#/shop?cat=bridal', isActive: false, textAlign: 'right', textColor: '#ffffff' },
 ];
 
 const SEED_INSTAGRAM: InstagramPost[] = [

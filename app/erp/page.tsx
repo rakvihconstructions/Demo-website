@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 /* ============================================================================
-   HRMS PORTAL — Demo
+   ERP PORTAL — Demo
    Single-file demo: shared login + Employee Console + Management Panel
    ============================================================================ */
 
@@ -491,7 +491,7 @@ export default function HRMSPortal() {
     p4: { code: 'PRJ-2026-004', manager: 'Ananya Reddy', startDate: '2026-03-10', budget: 540000, billed: 540000, health: 'On Track', phase: 'Delivered' },
   });
 
-  // Sales CRM demo data (cross-linked with project clients)
+  // Sales demo data (cross-linked with project clients)
   const [salesAccounts, setSalesAccounts] = useState<SalesAccount[]>([
     { id: 'acc1', name: 'Nimbus Retail', industry: 'Retail & POS', city: 'Bengaluru', owner: 'Priya Sharma', tier: 'Enterprise', status: 'Active' },
     { id: 'acc2', name: 'Orbit Health', industry: 'Healthcare', city: 'Chennai', owner: 'Priya Sharma', tier: 'Enterprise', status: 'Active' },
@@ -525,8 +525,8 @@ export default function HRMSPortal() {
   ]);
 
   const [salesProducts, setSalesProducts] = useState<SalesProduct[]>([
-    { id: 'pr1', sku: 'RKV-CRM-01', name: 'Demo CRM Enterprise Suite', category: 'Software', price: 180000, billing: 'Annual', stock: 99, status: 'Active' },
-    { id: 'pr2', sku: 'RKV-HRM-02', name: 'HRMS & Payroll Module', category: 'Software', price: 120000, billing: 'Annual', stock: 99, status: 'Active' },
+    { id: 'pr1', sku: 'RKV-ERP-01', name: 'Demo ERP Enterprise Suite', category: 'Software', price: 180000, billing: 'Annual', stock: 99, status: 'Active' },
+    { id: 'pr2', sku: 'RKV-HRM-02', name: 'ERP & Payroll Module', category: 'Software', price: 120000, billing: 'Annual', stock: 99, status: 'Active' },
     { id: 'pr3', sku: 'RKV-POS-03', name: 'POS Integration Service', category: 'Service', price: 250000, billing: 'One-Time', stock: 12, status: 'In Stock' },
     { id: 'pr4', sku: 'RKV-AMC-04', name: 'Managed Cloud Support', category: 'Retainer', price: 45000, billing: 'Monthly', stock: 20, status: 'Active' },
     { id: 'pr5', sku: 'RKV-BIO-05', name: 'Biometric Attendance Terminal', category: 'Hardware', price: 18500, billing: 'One-Time', stock: 4, status: 'Low Stock' },
@@ -808,8 +808,8 @@ export default function HRMSPortal() {
           <div className="relative hr-rise flex items-center gap-3">
             <span className="w-12 h-12 rounded-2xl bg-[#FBFAF3] flex items-center justify-center shadow-[0_10px_30px_-10px_rgba(245,180,0,0.6)]"><img src="/hrms-favicon.png" alt="" className="w-9 h-9 object-contain" /></span>
             <span className="leading-none">
-              <span className="block text-[21px] font-extrabold tracking-[-0.03em]">Demo Rakvih <span className="text-[#F5B400]">HRMS</span></span>
-              <span className="block mt-1.5 text-[10.5px] font-bold uppercase tracking-[0.24em] text-white/50">HRMS · People & Sales</span>
+              <span className="block text-[21px] font-extrabold tracking-[-0.03em]">Demo Rakvih <span className="text-[#F5B400]">ERP</span></span>
+              <span className="block mt-1.5 text-[10.5px] font-bold uppercase tracking-[0.24em] text-white/50">ERP · People & Sales</span>
             </span>
           </div>
 
@@ -838,7 +838,7 @@ export default function HRMSPortal() {
           </div>
 
           <div className="relative grid grid-cols-4 gap-3 text-[12px] font-semibold text-white/70">
-            {[['🕘', 'Attendance'], ['🌴', 'Leaves'], ['💳', 'Payroll'], ['📈', 'Sales CRM']].map(([icon, label]) => (
+            {[['🕘', 'Attendance'], ['🌴', 'Leaves'], ['💳', 'Payroll'], ['📈', 'Sales ERP']].map(([icon, label]) => (
               <div key={label} className="rounded-2xl bg-white/[0.05] border border-white/10 px-3 py-3 text-center"><span className="block text-[18px]">{icon}</span><span className="mt-1 block">{label}</span></div>
             ))}
           </div>
@@ -848,9 +848,9 @@ export default function HRMSPortal() {
         <main className="flex-1 flex items-center justify-center p-5 sm:p-10 relative overflow-hidden">
           <span aria-hidden="true" className="lg:hidden absolute -top-32 -right-24 w-[360px] h-[360px] rounded-full bg-[#F5B400]/15 blur-[90px]" />
           <div className="relative w-full max-w-[440px]">
-            <img src="/hrms-logo.png" alt="Demo Rakvih HRMS" className="lg:hidden h-14 w-auto mx-auto mb-8 object-contain" />
+            <img src="/erp-logo.png" alt="Demo Rakvih ERP" className="lg:hidden h-14 w-auto mx-auto mb-8 object-contain" />
             <div className="hr-rise">
-              <p className="inline-flex items-center gap-2 h-8 px-3 rounded-full bg-[#F1F5E6] border border-[#D5E0B5] text-[12px] font-bold text-[#3F5A12]"><span className="w-2 h-2 rounded-full bg-[#7A9A2E] animate-pulse" /> HRMS workspace</p>
+              <p className="inline-flex items-center gap-2 h-8 px-3 rounded-full bg-[#F1F5E6] border border-[#D5E0B5] text-[12px] font-bold text-[#3F5A12]"><span className="w-2 h-2 rounded-full bg-[#7A9A2E] animate-pulse" /> ERP workspace</p>
               <h2 className="mt-5 text-[32px] sm:text-[36px] font-extrabold tracking-[-0.035em] leading-[1.05]">Welcome back 👋</h2>
               <p className="mt-2 text-[15px] text-[#6B6B60] font-medium">Sign in with your work email to continue.</p>
             </div>
@@ -910,7 +910,7 @@ export default function HRMSPortal() {
                 ))}
               </div>
             </div>
-            <p className="mt-8 text-center text-[12px] font-medium text-[#8A8A7E]">© {new Date().getFullYear()} Demo Rakvih HRMS · Demo data only</p>
+            <p className="mt-8 text-center text-[12px] font-medium text-[#8A8A7E]">© {new Date().getFullYear()} Demo Rakvih ERP · Demo data only</p>
           </div>
         </main>
       </div>
@@ -988,7 +988,7 @@ export default function HRMSPortal() {
           <div className="shrink-0 mx-4 mt-7 flex items-center gap-3 px-2 pb-5 border-b border-white/[0.08]">
             <span className="w-11 h-11 shrink-0 rounded-2xl bg-[#FBFAF3] flex items-center justify-center shadow-[0_10px_24px_-10px_rgba(245,180,0,0.55)]"><img src="/hrms-favicon.png" alt="" className="w-8 h-8 object-contain" /></span>
             <span className="min-w-0 leading-none">
-              <span className="block text-[16px] font-extrabold tracking-[-0.03em] text-white whitespace-nowrap">Demo Rakvih <span className="text-[#F5B400]">HRMS</span></span>
+              <span className="block text-[16px] font-extrabold tracking-[-0.03em] text-white whitespace-nowrap">Demo Rakvih <span className="text-[#F5B400]">ERP</span></span>
               <span className="block mt-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">{portalLabel}</span>
             </span>
           </div>
@@ -2238,7 +2238,7 @@ function AdminContent(props: any) {
 }
 
 // =============================================================================
-// PROJECT REGISTER & SALES CRM CONTENT
+// PROJECT REGISTER & SALES CONTENT
 // =============================================================================
 function ProjectRegisterAndSalesContent(props: {
   tab: AdminTab;

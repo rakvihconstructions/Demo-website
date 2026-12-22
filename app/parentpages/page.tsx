@@ -57,9 +57,9 @@ const TAB_META: Record<string, string> = {
 
 export default function StudentPortal() {
   const router = useRouter();
-  const { theme, toggleTheme, isDark } = useSchoolTheme('light');
+  const { theme, toggleTheme, isDark } = useSchoolTheme('dark');
   const { toasts, pushToast, dismissToast } = useSchoolToasts();
-  const accent = 'botanical' as const;
+  const accent = 'chancellery' as const;
   const pal = resolvePalette(accent);
 
   const [activeTab, setActiveTab] = useState('Dashboard');
@@ -243,7 +243,7 @@ export default function StudentPortal() {
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2.5 max-w-2xl">
                 <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold border ${isDark ? pal.pillDark : pal.pillLight}`}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0D9488] animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#6D28D9] animate-pulse" />
                   {studentProfile.grade} — {studentProfile.section} • Guardian: {studentProfile.parentName}
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Welcome, {studentProfile.name}</h2>
@@ -278,8 +278,8 @@ export default function StudentPortal() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <KpiCard isDark={isDark} label="Attendance Rate" value="96.5%" subtext="4 consecutive days on time" trend="Excellent" icon="attendance" tone="teal" spark={[92, 94, 95, 96, 97, 96, 97]} />
-            <KpiCard isDark={isDark} label="Pending Homework" value={`${pendingHomeworkCount} Tasks`} subtext={`${homeworkList.length} total assigned`} trend={pendingHomeworkCount === 0 ? 'Clear' : 'Action'} icon="homework" tone="amber" spark={[60, 50, 70, 40, 60, 40, 35]} />
+            <KpiCard isDark={isDark} label="Attendance Rate" value="96.5%" subtext="4 consecutive days on time" trend="Excellent" icon="attendance" tone="violet" spark={[92, 94, 95, 96, 97, 96, 97]} />
+            <KpiCard isDark={isDark} label="Pending Homework" value={`${pendingHomeworkCount} Tasks`} subtext={`${homeworkList.length} total assigned`} trend={pendingHomeworkCount === 0 ? 'Clear' : 'Action'} icon="homework" tone="rose" spark={[60, 50, 70, 40, 60, 40, 35]} />
             <KpiCard isDark={isDark} label="Fee Balance Due" value={`₹${feeDetails.dueAmount.toLocaleString()}`} subtext={`Due by ${feeDetails.dueDate}`} trend={feeDetails.dueAmount === 0 ? 'Settled' : 'Partial'} icon="feeManagement" tone="blue" spark={[30, 50, 65, 71, 71, 71, feePaidPct]} />
             <KpiCard isDark={isDark} label="Term Avg Score" value={`${overallReportPct}%`} subtext="Across 4 core subjects" trend="Grade A+" icon="award" tone="emerald" spark={[78, 82, 84, 85, 86, 87, overallReportPct]} />
           </div>
@@ -348,7 +348,7 @@ export default function StudentPortal() {
                       <p className="font-bold truncate">{ex.subject}</p>
                       <p className="text-[11px] opacity-55">{ex.time}</p>
                     </div>
-                    <span className={`font-mono text-[11px] font-bold shrink-0 ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>{ex.date}</span>
+                    <span className={`font-mono text-[11px] font-bold shrink-0 ${isDark ? 'text-[#C4B5FD]' : 'text-[#6D28D9]'}`}>{ex.date}</span>
                   </div>
                 ))}
               </SurfaceCard>
@@ -471,7 +471,7 @@ export default function StudentPortal() {
             {galleryItems.map((item) => (
               <SurfaceCard key={item.id} isDark={isDark} accent={accent} className="overflow-hidden group">
                 <button type="button" onClick={() => setSelectedPhoto(item)} className="w-full text-left cursor-pointer">
-                  <div className="relative h-48 overflow-hidden bg-teal-950/20">
+                  <div className="relative h-48 overflow-hidden bg-violet-950/20">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
@@ -479,7 +479,7 @@ export default function StudentPortal() {
                       {item.category}
                     </span>
                     <div className="absolute bottom-3 left-4 right-4 text-white">
-                      <p className="text-[11px] text-teal-200 font-mono">{item.date}</p>
+                      <p className="text-[11px] text-violet-200 font-mono">{item.date}</p>
                       <h4 className="font-bold text-sm">{item.title}</h4>
                     </div>
                   </div>
@@ -585,7 +585,7 @@ export default function StudentPortal() {
                   <span className="text-xs font-bold opacity-60">{pct}% Revised</span>
                 </div>
                 <div className={`h-2 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/[0.06]'}`}>
-                  <div className="h-full rounded-full bg-[#0D9488] transition-all duration-300" style={{ width: `${pct}%` }} />
+                  <div className="h-full rounded-full bg-[#6D28D9] transition-all duration-300" style={{ width: `${pct}%` }} />
                 </div>
                 <div className="space-y-2.5">
                   {sec.chapters.map((ch) => {
@@ -654,7 +654,7 @@ export default function StudentPortal() {
                     </div>
                   </div>
                   <div className={`h-2 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/[0.07]'}`}>
-                    <div className="h-full rounded-full bg-[#0D9488]" style={{ width: `${pct}%` }} />
+                    <div className="h-full rounded-full bg-[#6D28D9]" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -699,7 +699,7 @@ export default function StudentPortal() {
                 <span className={linkColor}>{feePaidPct}% Paid</span>
               </div>
               <div className={`h-3 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/[0.06]'}`}>
-                <div className="h-full rounded-full bg-[#0D9488] transition-all duration-500" style={{ width: `${feePaidPct}%` }} />
+                <div className="h-full rounded-full bg-[#6D28D9] transition-all duration-500" style={{ width: `${feePaidPct}%` }} />
               </div>
             </div>
 
@@ -714,7 +714,7 @@ export default function StudentPortal() {
               </div>
               <div className={`p-4 rounded-2xl border ${isDark ? 'bg-black/20 border-white/10' : 'bg-black/[0.02] border-black/[0.06]'}`}>
                 <span className="opacity-60 block">Balance Due</span>
-                <span className={`text-xl font-bold mt-1 block ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>₹{feeDetails.dueAmount.toLocaleString()}</span>
+                <span className={`text-xl font-bold mt-1 block ${isDark ? 'text-orange-400' : 'text-orange-600'}`}>₹{feeDetails.dueAmount.toLocaleString()}</span>
               </div>
             </div>
 
@@ -816,13 +816,13 @@ export default function StudentPortal() {
                     <span
                       className={`w-3 h-3 rounded-full shrink-0 ${
                         st.active
-                          ? 'bg-amber-500 ring-4 ring-amber-500/20'
+                          ? 'bg-[#7C3AED] ring-4 ring-[#7C3AED]/20'
                           : st.done
                             ? 'bg-emerald-500'
                             : 'bg-gray-400/50'
                       }`}
                     />
-                    <span className={st.active ? `font-bold ${isDark ? 'text-amber-300' : 'text-amber-700'}` : 'font-medium'}>{st.stop}</span>
+                    <span className={st.active ? `font-bold ${isDark ? 'text-[#C4B5FD]' : 'text-[#6D28D9]'}` : 'font-medium'}>{st.stop}</span>
                   </div>
                   <span className="font-mono opacity-60">{st.time}</span>
                 </div>

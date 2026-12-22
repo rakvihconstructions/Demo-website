@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import type { HeroBanner } from './demo-data';
 
+/** Desktop shade: darkest on the side the text sits, so white text reads on bright photos too. */
+const shadeClass = (a: HeroBanner['textAlign']) =>
+  a === 'right' ? 'bg-gradient-to-l from-black/70 via-black/25 to-black/5' : a === 'center' ? 'bg-black/40' : 'bg-gradient-to-r from-black/70 via-black/25 to-black/5';
 const alignClass = (a: HeroBanner['textAlign']) => (a === 'center' ? 'items-center text-center' : a === 'right' ? 'items-end text-right' : 'items-start text-left');
 
 function SlideArt({ banner, phone = false, big = false }: { banner: HeroBanner; phone?: boolean; big?: boolean }) {
@@ -10,7 +13,7 @@ function SlideArt({ banner, phone = false, big = false }: { banner: HeroBanner; 
   return (
     <>
       {src ? <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" /> : <div className="absolute inset-0 bg-[#27272A]" />}
-      <div className={`absolute inset-0 ${phone ? 'bg-gradient-to-t from-black/75 via-black/15 to-transparent' : 'bg-gradient-to-r from-black/65 via-black/20 to-black/45'}`} />
+      <div className={`absolute inset-0 ${phone ? 'bg-gradient-to-t from-black/75 via-black/15 to-transparent' : shadeClass(banner.textAlign)}`} />
       <div className={`absolute inset-0 flex flex-col ${phone ? 'justify-end items-center text-center p-4' : `justify-center ${alignClass(banner.textAlign)} ${big ? 'p-8 sm:p-12' : 'p-5'}`}`} style={{ color: banner.textColor }}>
         <p className={`font-black tracking-tight leading-[1.05] ${phone ? 'text-[15px]' : big ? 'text-[26px] sm:text-[40px] max-w-xl' : 'text-[17px] max-w-[80%]'}`}>{banner.title || 'Untitled slide'}</p>
         {banner.subtitle && <p className={`mt-1.5 font-semibold opacity-90 ${phone ? 'text-[10px]' : big ? 'text-[14px] sm:text-[16px] max-w-md' : 'text-[11.5px] max-w-[75%] line-clamp-1'}`}>{banner.subtitle}</p>}
@@ -54,29 +57,28 @@ export function BannersManager({ banners, onChange, onAdd, onEdit }: { banners: 
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <section className="relative overflow-hidden rounded-[28px] bg-[#18181B] text-white p-6 sm:p-8">
-        <span aria-hidden="true" className="absolute -right-20 -top-24 w-[320px] h-[320px] rounded-full bg-[#FF6B4A]/25 blur-[80px]" />
-        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div>
-            <p className="text-[11.5px] font-extrabold uppercase tracking-[0.2em] text-[#FF9466]">Storefront · Home page</p>
-            <h2 className="mt-2 text-[26px] sm:text-[30px] font-extrabold tracking-tight">Hero banners</h2>
-            <p className="mt-1.5 text-[14px] text-white/65 max-w-lg">The big slides at the top of your home page. Live slides play in the order below.</p>
+      {/* Header: one compact strip */}
+      <section className="relative overflow-hidden rounded-[22px] bg-[#18181B] text-white px-5 py-4 sm:px-6">
+        <span aria-hidden="true" className="absolute -right-16 -top-20 w-[220px] h-[220px] rounded-full bg-[#FF6B4A]/25 blur-[70px]" />
+        <div className="relative flex flex-col xl:flex-row xl:items-center gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.2em] text-[#FF9466]">Storefront · Home page</p>
+            <h2 className="mt-1 text-[19px] font-extrabold tracking-tight leading-tight">Hero banners</h2>
+            <p className="mt-0.5 text-[12.5px] font-semibold text-white/55 truncate">The big slides at the top of your home page, played in the order below.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <a href="/adminpanel/store" target="_blank" rel="noreferrer" className="h-11 px-5 rounded-full border border-white/20 bg-white/5 text-[13px] font-bold flex items-center hover:bg-white/10">View website ↗</a>
-            <button type="button" onClick={onAdd} className="h-11 px-6 rounded-full bg-gradient-to-r from-[#FF6B4A] to-[#FF9466] text-[13px] font-extrabold shadow-[0_12px_30px_-12px_rgba(255,107,74,0.8)] flex items-center gap-2 hover:brightness-110">
-              <span className="text-[18px] leading-none">+</span> Add banner
+          <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
+            {stats.map((s) => (
+              <span key={s.label} className="h-9 pl-1.5 pr-3 whitespace-nowrap rounded-full bg-white/[0.07] border border-white/10 flex items-center gap-2 text-[12px] font-semibold text-white/70">
+                <span className="min-w-6 h-6 px-1.5 rounded-full bg-white/10 text-white text-[12.5px] font-black tabular-nums flex items-center justify-center">{s.value}</span>{s.label}
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
+            <a href="/adminpanel/store" target="_blank" rel="noreferrer" className="h-9 px-4 rounded-full border border-white/20 bg-white/5 text-[12.5px] font-bold flex items-center hover:bg-white/10">View website ↗</a>
+            <button type="button" onClick={onAdd} className="h-9 px-4 rounded-full bg-gradient-to-r from-[#FF6B4A] to-[#FF9466] text-[12.5px] font-extrabold shadow-[0_10px_24px_-12px_rgba(255,107,74,0.8)] flex items-center gap-1.5 hover:brightness-110">
+              <span className="text-[16px] leading-none">+</span> Add banner
             </button>
           </div>
-        </div>
-        <div className="relative mt-6 grid grid-cols-3 gap-3 max-w-xl">
-          {stats.map((s) => (
-            <div key={s.label} className="rounded-2xl bg-white/[0.06] border border-white/10 px-4 py-3">
-              <p className="text-[24px] font-black leading-none tabular-nums">{s.value}</p>
-              <p className="mt-1.5 text-[11.5px] font-semibold text-white/60">{s.label}</p>
-            </div>
-          ))}
         </div>
       </section>
 

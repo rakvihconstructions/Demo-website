@@ -161,7 +161,7 @@ function DashboardContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const role = searchParams.get('role') || 'admin';
-  const { theme, toggleTheme, isDark } = useSchoolTheme('light');
+  const { theme, toggleTheme, isDark } = useSchoolTheme('dark');
   const { toasts, pushToast, dismissToast } = useSchoolToasts();
   const accent = 'chancellery' as const;
   const pal = resolvePalette(accent);
@@ -428,7 +428,7 @@ function DashboardContent() {
 
   return (
     <SchoolPortalShell
-      portalName="Chancellery Suite"
+      portalName="Academy Admin"
       schoolTitle={schoolName}
       subtitle="Administration"
       roleBadge={`Role: ${role.toUpperCase()}`}
@@ -502,7 +502,7 @@ function DashboardContent() {
             <KpiCard isDark={isDark} label="Active Students" value={students.length} subtext="Enrolled across active grades" trend="+12% term" icon="students" tone="violet" spark={[62, 74, 70, 82, 88, 95, 100]} />
             <KpiCard isDark={isDark} label="Verified Faculty" value={teachers.length} subtext="100% timetable coverage" trend="Verified" icon="teachers" tone="indigo" spark={[80, 80, 85, 90, 90, 95, 100]} />
             <KpiCard isDark={isDark} label="Fee Collection" value={`${feeCollectionRate}%`} subtext={`₹${totalFeeCollected.toLocaleString()} of ₹${totalFeeExpected.toLocaleString()}`} trend="On Track" icon="feeManagement" tone="emerald" spark={[45, 58, 63, 71, 79, 84, feeCollectionRate]} />
-            <KpiCard isDark={isDark} label="Live Circulars" value={announcements.length} subtext="Broadcasted to campus" trend="Active" icon="notices" tone="amber" spark={[30, 50, 40, 70, 60, 85, 90]} />
+            <KpiCard isDark={isDark} label="Live Circulars" value={announcements.length} subtext="Broadcasted to campus" trend="Active" icon="notices" tone="rose" spark={[30, 50, 40, 70, 60, 85, 90]} />
           </div>
 
           {/* Analytics Row */}
@@ -522,7 +522,7 @@ function DashboardContent() {
                     <span className="text-[11px] font-mono font-bold opacity-60 group-hover:opacity-100">{d.val}%</span>
                     <div className={`w-full max-w-[42px] h-28 rounded-2xl p-1 flex items-end ${isDark ? 'bg-white/[0.05]' : 'bg-black/[0.04]'}`}>
                       <div
-                        className="w-full rounded-xl bg-gradient-to-t from-[#5B21B6] via-[#7C3AED] to-[#F59E0B] transition-all duration-500 group-hover:brightness-110"
+                        className="w-full rounded-xl bg-gradient-to-t from-[#5B21B6] via-[#7C3AED] to-[#C084FC] transition-all duration-500 group-hover:brightness-110"
                         style={{ height: `${d.val}%` }}
                       />
                     </div>
@@ -535,7 +535,7 @@ function DashboardContent() {
                 {[
                   { label: 'Overall Attendance', pct: 94.2, color: 'bg-emerald-500' },
                   { label: 'Fee Collection', pct: feeCollectionRate, color: 'bg-[#6D28D9]' },
-                  { label: 'Fleet Utilization', pct: 78.0, color: 'bg-[#D97706]' },
+                  { label: 'Fleet Utilization', pct: 78.0, color: 'bg-[#C084FC]' },
                 ].map((m) => (
                   <div key={m.label} className="space-y-1.5">
                     <div className="flex justify-between text-xs font-semibold">
@@ -556,7 +556,7 @@ function DashboardContent() {
                   <p className="text-[11px] font-bold uppercase tracking-wider opacity-55">Fee Health</p>
                   <h3 className="text-lg font-bold">₹{totalFeeCollected.toLocaleString()}</h3>
                   <p className="text-xs opacity-65">
-                    Pending: <span className={`font-semibold ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>₹{(totalFeeExpected - totalFeeCollected).toLocaleString()}</span>
+                    Pending: <span className={`font-semibold ${isDark ? 'text-orange-400' : 'text-orange-600'}`}>₹{(totalFeeExpected - totalFeeCollected).toLocaleString()}</span>
                   </p>
                 </div>
                 <ProgressRing percentage={feeCollectionRate} size={88} stroke={8} color="#059669" label="PAID" isDark={isDark} />
@@ -813,7 +813,7 @@ function DashboardContent() {
                   <span>{cls.capacity}</span>
                 </div>
                 <div className={`h-2 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/[0.06]'}`}>
-                  <div className="h-full rounded-full bg-gradient-to-r from-[#5B21B6] to-[#D97706]" style={{ width: `${cls.pct}%` }} />
+                  <div className="h-full rounded-full bg-gradient-to-r from-[#5B21B6] to-[#C084FC]" style={{ width: `${cls.pct}%` }} />
                 </div>
               </div>
 
@@ -1064,7 +1064,7 @@ function DashboardContent() {
                                 ? opt === 'Present'
                                   ? 'bg-emerald-600 text-white border-emerald-600'
                                   : opt === 'Late'
-                                    ? 'bg-amber-500 text-white border-amber-500'
+                                    ? 'bg-orange-500 text-white border-orange-500'
                                     : 'bg-rose-600 text-white border-rose-600'
                                 : isDark
                                   ? 'bg-white/[0.04] border-white/10 text-white/65'
@@ -1505,7 +1505,7 @@ function DashboardContent() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <KpiCard isDark={isDark} label="Expected Revenue" value={`₹${totalFeeExpected.toLocaleString()}`} subtext="Total billed tuition" icon="feeSetup" tone="violet" />
             <KpiCard isDark={isDark} label="Collected Amount" value={`₹${totalFeeCollected.toLocaleString()}`} subtext={`${feeCollectionRate}% recovered`} icon="checkCircle" tone="emerald" />
-            <KpiCard isDark={isDark} label="Outstanding Balance" value={`₹${(totalFeeExpected - totalFeeCollected).toLocaleString()}`} subtext="Pending installments" icon="clock" tone="amber" />
+            <KpiCard isDark={isDark} label="Outstanding Balance" value={`₹${(totalFeeExpected - totalFeeCollected).toLocaleString()}`} subtext="Pending installments" icon="clock" tone="rose" />
           </div>
 
           <SurfaceCard isDark={isDark} accent={accent} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

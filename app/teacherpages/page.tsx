@@ -68,9 +68,9 @@ function computeGrade(score: number, max: number) {
 
 export default function TeacherPortal() {
   const router = useRouter();
-  const { theme, toggleTheme, isDark } = useSchoolTheme('light');
+  const { theme, toggleTheme, isDark } = useSchoolTheme('dark');
   const { toasts, pushToast, dismissToast } = useSchoolToasts();
-  const accent = 'atelier' as const;
+  const accent = 'chancellery' as const;
   const pal = resolvePalette(accent);
 
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -234,7 +234,7 @@ export default function TeacherPortal() {
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2.5 max-w-2xl">
                 <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold border ${isDark ? pal.pillDark : pal.pillLight}`}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#EA580C] animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#6D28D9] animate-pulse" />
                   {teacherProfile.gradeAssigned}
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Good afternoon, {teacherProfile.name}</h2>
@@ -265,8 +265,8 @@ export default function TeacherPortal() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <KpiCard isDark={isDark} label="Classes Assigned" value="4 Sections" subtext="9th A, 10th A & 10th B" trend="Active" icon="classes" tone="rose" spark={[70, 80, 75, 90, 85, 95, 100]} />
-            <KpiCard isDark={isDark} label="Active Homework" value={homeworkList.length} subtext="Assigned to sections" trend="Live" icon="homework" tone="amber" spark={[40, 60, 55, 70, 80, 75, 90]} />
+            <KpiCard isDark={isDark} label="Classes Assigned" value="4 Sections" subtext="9th A, 10th A & 10th B" trend="Active" icon="classes" tone="violet" spark={[70, 80, 75, 90, 85, 95, 100]} />
+            <KpiCard isDark={isDark} label="Active Homework" value={homeworkList.length} subtext="Assigned to sections" trend="Live" icon="homework" tone="rose" spark={[40, 60, 55, 70, 80, 75, 90]} />
             <KpiCard isDark={isDark} label="Syllabus Progress" value={`${syllabusPct}%`} subtext={`${completedChapters}/${syllabusChapters.length} chapters`} trend="On Pace" icon="syllabus" tone="blue" spark={[30, 45, 50, 60, 65, 75, syllabusPct]} />
             <KpiCard isDark={isDark} label="Attendance Marked" value="100%" subtext="Today's register synced" trend="Verified" icon="checkCircle" tone="emerald" spark={[92, 95, 94, 98, 96, 100, 100]} />
           </div>
@@ -291,7 +291,7 @@ export default function TeacherPortal() {
                 ].map((slot) => (
                   <div key={slot.period} className={`px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${tableRowClass(isDark)}`}>
                     <div className="flex items-center gap-3.5">
-                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-xs shrink-0 ${isDark ? 'bg-[#FB7144]/15 text-[#FFA88C] border border-[#FB7144]/25' : 'bg-[#FFF0E8] text-[#C2410C]'}`}>
+                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-xs shrink-0 ${isDark ? 'bg-[#7C3AED]/15 text-[#C4B5FD] border border-[#7C3AED]/25' : 'bg-[#EFE8FD] text-[#5B21B6]'}`}>
                         {slot.period.replace('Period ', 'P')}
                       </div>
                       <div>
@@ -569,7 +569,7 @@ export default function TeacherPortal() {
                             ? opt === 'Present'
                               ? 'bg-emerald-600 text-white border-emerald-600'
                               : opt === 'Late'
-                                ? 'bg-amber-500 text-white border-amber-500'
+                                ? 'bg-orange-500 text-white border-orange-500'
                                 : 'bg-rose-600 text-white border-rose-600'
                             : isDark
                               ? 'bg-white/[0.04] border-white/10 text-white/65 hover:text-white'
@@ -737,7 +737,7 @@ export default function TeacherPortal() {
           </div>
 
           <div className={`h-2.5 rounded-full overflow-hidden ${isDark ? 'bg-white/10' : 'bg-black/[0.06]'}`}>
-            <div className="h-full rounded-full bg-[#EA580C] transition-all duration-300" style={{ width: `${syllabusPct}%` }} />
+            <div className="h-full rounded-full bg-[#6D28D9] transition-all duration-300" style={{ width: `${syllabusPct}%` }} />
           </div>
 
           <div className="space-y-2.5">

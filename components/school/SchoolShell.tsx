@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useRef, useState, useSyncE
 import { IconName, SchoolIcon } from './SchoolIcons';
 
 export type PortalAccent =
+  | 'academy'
   | 'chancellery'
   | 'atelier'
   | 'botanical'
@@ -35,7 +36,8 @@ export interface ToastItem {
   tone?: 'success' | 'info' | 'warning';
 }
 
-const THEME_STORAGE_KEY = 'rakvih_school_atelier_theme';
+// v2: dark became the default, so light choices saved before that are not carried over.
+const THEME_STORAGE_KEY = 'rakvih_school_theme_v2';
 const themeListeners = new Set<() => void>();
 
 function subscribeTheme(listener: () => void) {
@@ -71,7 +73,7 @@ const getLightServerSnapshot = (): PortalTheme => 'light';
 const getDarkServerSnapshot = (): PortalTheme => 'dark';
 
 /** Persistent light/dark Atelier theme hook synchronized across tabs via useSyncExternalStore. */
-export function useSchoolTheme(defaultTheme: PortalTheme = 'light') {
+export function useSchoolTheme(defaultTheme: PortalTheme = 'dark') {
   const theme = useSyncExternalStore(
     subscribeTheme,
     defaultTheme === 'dark' ? getDarkClientSnapshot : getLightClientSnapshot,
@@ -111,7 +113,7 @@ export function useSchoolToasts() {
 }
 
 export interface PaletteTokens {
-  key: 'chancellery' | 'atelier' | 'botanical';
+  key: 'academy' | 'chancellery' | 'atelier' | 'botanical';
   canvasLight: string;
   canvasDark: string;
   drawerLight: string;
@@ -145,6 +147,42 @@ export interface PaletteTokens {
   cardBorderLight: string;
 }
 
+// Rakvih Academy: the olive + amber of the logo, matching the Rakvih ERP and HR portals.
+const ACADEMY_TOKENS: PaletteTokens = {
+  key: 'academy',
+  canvasLight: 'bg-[#F6F6F0] text-[#1C2111]',
+  canvasDark: 'bg-[#0E1108] text-[#F3F4EC]',
+  drawerLight: 'bg-[#FFFFFF] border-[#E6E6DC]',
+  drawerDark: 'bg-[#151A0C] border-[#283016]',
+  dockBg: 'bg-gradient-to-b from-[#24300F] via-[#1C2111] to-[#141909]',
+  dockBorder: 'border-[#2D3818]',
+  dockActive: 'bg-gradient-to-br from-[#F5B400] to-[#FFCB3D] text-[#1C2111] shadow-[0_8px_20px_-6px_rgba(245,180,0,0.6)]',
+  dockIdle: 'text-white/60 hover:text-white hover:bg-white/10',
+  dockBadgeBg: 'bg-[#F5B400] text-[#1C2111]',
+  brandEmblem: 'bg-gradient-to-br from-[#F5B400] to-[#E39A00] text-[#1C2111]',
+  navActiveLight: 'bg-[#EEF3DF] text-[#3F5A12] border-[#D5E0B5]',
+  navActiveDark: 'bg-[#7A9A2E]/20 text-[#D9E8B0] border-[#7A9A2E]/40',
+  navIconActive: 'bg-gradient-to-br from-[#4A6B1A] to-[#7A9A2E] text-white shadow-sm',
+  navIconIdleLight: 'bg-[#F1F1E8] text-[#6B6B60]',
+  navIconIdleDark: 'bg-[#20271A] text-[#A9B394]',
+  pillLight: 'bg-[#FFF3CC] text-[#8A5A00] border-[#F7DF94]',
+  pillDark: 'bg-[#F5B400]/15 text-[#FFD54F] border-[#F5B400]/30',
+  subTabActiveLight: 'bg-[#1C2111] text-[#FFD54F] shadow-sm',
+  subTabActiveDark: 'bg-[#F5B400] text-[#1C2111] shadow-sm',
+  primaryBtn: 'bg-gradient-to-r from-[#4A6B1A] to-[#7A9A2E] hover:brightness-110 text-white shadow-[0_10px_22px_-8px_rgba(74,107,26,0.65)]',
+  primaryTextLight: 'text-[#4A6B1A]',
+  primaryTextDark: 'text-[#B5CC6A]',
+  dotColor: 'bg-[#F5B400]',
+  ringHex: '#4A6B1A',
+  heroLight: 'bg-gradient-to-br from-[#FFFFFF] via-[#FAF9F1] to-[#EEF3DF] border-[#E6E6DC]',
+  heroDark: 'bg-gradient-to-br from-[#161C0C] via-[#1B2310] to-[#232B12] border-[#2D3818]',
+  heroOrbA: 'bg-[#7A9A2E]/16',
+  heroOrbB: 'bg-[#F5B400]/18',
+  focusLight: 'focus:border-[#4A6B1A] focus:ring-2 focus:ring-[#4A6B1A]/15',
+  focusDark: 'focus:border-[#B5CC6A] focus:ring-2 focus:ring-[#B5CC6A]/20',
+  cardBorderLight: 'border-[#E6E6DC]',
+};
+
 const CHANCELLERY_TOKENS: PaletteTokens = {
   key: 'chancellery',
   canvasLight: 'bg-[#F6F2EA] text-[#1D1829]',
@@ -153,28 +191,28 @@ const CHANCELLERY_TOKENS: PaletteTokens = {
   drawerDark: 'bg-[#191426] border-[#2E2544]',
   dockBg: 'bg-[#211536]',
   dockBorder: 'border-[#33224F]',
-  dockActive: 'bg-[#F59E0B] text-[#1D122C] shadow-[0_6px_18px_-4px_rgba(245,158,11,0.55)]',
+  dockActive: 'bg-gradient-to-br from-[#7C3AED] to-[#A855F7] text-white shadow-[0_6px_18px_-4px_rgba(124,58,237,0.6)]',
   dockIdle: 'text-[#C6B8E2]/75 hover:text-white hover:bg-white/10',
   dockBadgeBg: 'bg-[#6D28D9] text-white',
-  brandEmblem: 'bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-[#1D122C]',
+  brandEmblem: 'bg-gradient-to-br from-[#7C3AED] to-[#A855F7] text-white',
   navActiveLight: 'bg-[#EFE8FD] text-[#4C1D95] border-[#D8C7FB]',
   navActiveDark: 'bg-[#6D28D9]/25 text-[#DDD6FE] border-[#7C3AED]/40',
   navIconActive: 'bg-[#6D28D9] text-white shadow-sm',
   navIconIdleLight: 'bg-[#F3EFE6] text-[#695D80]',
   navIconIdleDark: 'bg-[#261E38] text-[#A89CC2]',
-  pillLight: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
-  pillDark: 'bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/30',
-  subTabActiveLight: 'bg-[#211536] text-[#FDE68A] shadow-sm',
+  pillLight: 'bg-[#F3EEFF] text-[#5B21B6] border-[#DDD0FB]',
+  pillDark: 'bg-[#7C3AED]/15 text-[#C4B5FD] border-[#7C3AED]/35',
+  subTabActiveLight: 'bg-[#211536] text-[#DDD6FE] shadow-sm',
   subTabActiveDark: 'bg-[#6D28D9] text-white shadow-sm',
   primaryBtn: 'bg-[#5B21B6] hover:bg-[#4C1D95] text-white shadow-[0_8px_20px_-6px_rgba(91,33,182,0.5)]',
   primaryTextLight: 'text-[#5B21B6]',
   primaryTextDark: 'text-[#C4B5FD]',
-  dotColor: 'bg-[#D97706]',
+  dotColor: 'bg-[#7C3AED]',
   ringHex: '#6D28D9',
   heroLight: 'bg-gradient-to-br from-[#FFFDF9] via-[#FAF4EC] to-[#F2E9FB] border-[#E7DEC9]',
   heroDark: 'bg-gradient-to-br from-[#1C152B] via-[#221836] to-[#2B1D3D] border-[#382A52]',
   heroOrbA: 'bg-[#7C3AED]/12',
-  heroOrbB: 'bg-[#F59E0B]/14',
+  heroOrbB: 'bg-[#C084FC]/14',
   focusLight: 'focus:border-[#6D28D9] focus:ring-2 focus:ring-[#6D28D9]/15',
   focusDark: 'focus:border-[#A78BFA] focus:ring-2 focus:ring-[#A78BFA]/20',
   cardBorderLight: 'border-[#E7E0D3]',
@@ -251,6 +289,7 @@ const BOTANICAL_TOKENS: PaletteTokens = {
 };
 
 const PALETTE_MAP: Record<PortalAccent, PaletteTokens> = {
+  academy: ACADEMY_TOKENS,
   chancellery: CHANCELLERY_TOKENS,
   violet: CHANCELLERY_TOKENS,
   royal: CHANCELLERY_TOKENS,
@@ -382,16 +421,19 @@ export function SchoolPortalShell({
       <div className={`px-4 pt-5 pb-4 border-b ${isDark ? 'border-white/[0.07]' : 'border-black/[0.06]'}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <div className={`${isDark ? 'bg-white rounded-xl px-2 py-1.5 inline-block max-w-full' : ''}`}>
-              <img
-                src="/academy-logo.png"
-                alt={schoolTitle}
-                className="w-full max-w-[172px] h-auto object-contain"
-              />
+            <div className="flex items-center gap-3">
+              <span className="w-11 h-11 shrink-0 flex items-center justify-center">
+                <img src="/academy-favicon-v2.png" alt="" className="w-11 h-11 object-contain" />
+              </span>
+              <span className="min-w-0 leading-none">
+                <span className={`block text-[16px] font-extrabold tracking-[-0.03em] whitespace-nowrap ${isDark ? 'text-white' : 'text-[#1D1829]'}`}>
+                  Rakvih <span className={isDark ? 'text-[#C4B5FD]' : 'text-[#7C3AED]'}>Academy</span>
+                </span>
+                <h2 className={`mt-1.5 text-[10px] font-bold uppercase tracking-[0.2em] truncate ${isDark ? 'text-white/50' : 'text-black/45'}`}>
+                  {portalName}
+                </h2>
+              </span>
             </div>
-            <h2 className={`text-[14px] font-bold tracking-tight truncate mt-1.5 ${isDark ? 'text-white' : 'text-current'}`}>
-              {portalName}
-            </h2>
           </div>
           {isMobile ? (
             <button
@@ -561,10 +603,10 @@ export function SchoolPortalShell({
                 type="button"
                 onClick={() => handleNavClick(navGroups[0]?.items[0]?.id || activeTab)}
                 title={`${schoolTitle} — ${portalName}`}
-                className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer p-1.5"
+                className="w-11 h-11 flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
               >
                 <img
-                  src="/academy-favicon.png"
+                  src="/academy-favicon-v2.png"
                   alt={schoolTitle}
                   className="w-full h-full object-contain"
                 />
@@ -869,7 +911,7 @@ export function SchoolPortalShell({
                   title={isDark ? 'Switch to Daylight Mode' : 'Switch to Evening Mode'}
                   className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
                     isDark
-                      ? 'bg-white/[0.05] hover:bg-white/[0.1] border-white/10 text-amber-300'
+                      ? 'bg-white/[0.05] hover:bg-white/[0.1] border-white/10 text-[#C4B5FD]'
                       : 'bg-white hover:bg-black/[0.03] border-black/10 text-current'
                   }`}
                   aria-label="Toggle theme"
@@ -929,8 +971,8 @@ export function SchoolPortalShell({
               className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                 t.tone === 'warning'
                   ? isDark
-                    ? 'bg-amber-500/15 text-amber-300'
-                    : 'bg-amber-500/15 text-amber-600'
+                    ? 'bg-orange-500/15 text-orange-300'
+                    : 'bg-orange-500/15 text-orange-600'
                   : t.tone === 'info'
                     ? isDark
                       ? 'bg-sky-500/15 text-sky-300'
@@ -1003,10 +1045,22 @@ export function KpiCard({
   subtext: string;
   trend?: string;
   icon: IconName;
-  tone?: 'violet' | 'rose' | 'teal' | 'amber' | 'blue' | 'indigo' | 'emerald';
+  tone?: 'olive' | 'gold' | 'violet' | 'rose' | 'teal' | 'amber' | 'blue' | 'indigo' | 'emerald';
   spark?: number[];
 }) {
   const toneMap = {
+    olive: {
+      chip: 'bg-gradient-to-br from-[#4A6B1A] to-[#7A9A2E] text-white shadow-[0_6px_16px_-4px_rgba(74,107,26,0.5)]',
+      bar: 'bg-[#7A9A2E]',
+      trend: isDark ? 'bg-[#7A9A2E]/25 text-[#D9E8B0]' : 'bg-[#EEF3DF] text-[#3F5A12]',
+      wash: 'from-[#7A9A2E]/12 to-transparent',
+    },
+    gold: {
+      chip: 'bg-gradient-to-br from-[#F5B400] to-[#E39A00] text-[#1C2111] shadow-[0_6px_16px_-4px_rgba(245,180,0,0.55)]',
+      bar: 'bg-[#F5B400]',
+      trend: isDark ? 'bg-[#F5B400]/20 text-[#FFD54F]' : 'bg-[#FFF3CC] text-[#8A5A00]',
+      wash: 'from-[#F5B400]/14 to-transparent',
+    },
     violet: {
       chip: 'bg-[#6D28D9] text-white shadow-[0_6px_16px_-4px_rgba(109,40,217,0.45)]',
       bar: 'bg-[#7C3AED]',
@@ -1253,7 +1307,7 @@ export function StatusChip({
 }) {
   const styles = {
     success: isDark ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    warning: isDark ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' : 'bg-amber-50 text-amber-800 border-amber-200',
+    warning: isDark ? 'bg-orange-500/20 text-orange-300 border-orange-500/30' : 'bg-orange-50 text-orange-800 border-orange-200',
     danger: isDark ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' : 'bg-rose-50 text-rose-700 border-rose-200',
     info: isDark ? 'bg-sky-500/20 text-sky-300 border-sky-500/30' : 'bg-sky-50 text-sky-700 border-sky-200',
     neutral: isDark ? 'bg-white/10 text-white/75 border-white/15' : 'bg-black/[0.04] text-black/70 border-black/10',

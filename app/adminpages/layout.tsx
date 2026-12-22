@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Rakvih Academy — Admin Portal',
   icons: {
-    icon: '/academy-favicon.png',
-    shortcut: '/academy-favicon.png',
-    apple: '/academy-favicon.png',
+    icon: '/academy-favicon-v2.png',
+    shortcut: '/academy-favicon-v2.png',
+    apple: '/academy-favicon-v2.png',
   },
 };
 

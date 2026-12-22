@@ -23,7 +23,7 @@ export default function Home() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
-  const { toggleTheme, isDark } = useSchoolTheme('light');
+  const { toggleTheme, isDark } = useSchoolTheme('dark');
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -35,7 +35,7 @@ export default function Home() {
       link.rel = 'icon';
       document.head.appendChild(link);
     }
-    link.href = '/academy-favicon.png';
+    link.href = '/academy-favicon-v2.png';
     return () => {
       document.title = prevTitle;
       if (link && prevHref) link.href = prevHref;
@@ -77,7 +77,7 @@ export default function Home() {
     >
       {/* Subtle Chancellery Plum & Gold Aura */}
       <div className="pointer-events-none fixed -top-24 -right-24 w-96 h-96 rounded-full bg-[#7C3AED]/14 blur-3xl" />
-      <div className="pointer-events-none fixed -bottom-28 -left-24 w-96 h-96 rounded-full bg-[#F59E0B]/14 blur-3xl" />
+      <div className="pointer-events-none fixed -bottom-28 -left-24 w-96 h-96 rounded-full bg-[#C084FC]/14 blur-3xl" />
 
       {/* Main Porcelain / Obsidian Plum Card */}
       <div
@@ -92,11 +92,11 @@ export default function Home() {
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border ${
               isDark
-                ? 'bg-[#F59E0B]/15 text-[#FCD34D] border-[#F59E0B]/30'
-                : 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+                ? 'bg-[#7C3AED]/15 text-[#C4B5FD] border-[#7C3AED]/35'
+                : 'bg-[#F3EEFF] text-[#5B21B6] border-[#DDD0FB]'
             }`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#7C3AED]" />
             2026–27 Portal
           </span>
 
@@ -106,7 +106,7 @@ export default function Home() {
             title={isDark ? 'Switch to Daylight Mode' : 'Switch to Evening Mode'}
             className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
               isDark
-                ? 'bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-amber-300'
+                ? 'bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-[#C4B5FD]'
                 : 'bg-[#F3EFE6] hover:bg-[#EAE3D5] border-[#E7E0D3] text-[#211536]'
             }`}
             aria-label="Toggle theme"
@@ -117,9 +117,9 @@ export default function Home() {
 
         {/* Brand Lockup */}
         <div className="flex flex-col items-center text-center mb-7">
-          <div className={`mb-3 ${isDark ? 'bg-white rounded-2xl px-4 py-2.5 shadow-sm' : ''}`}>
+          <div className="mb-3">
             <img
-              src="/academy-logo.png"
+              src={isDark ? '/academy-logo-v2-dark.png' : '/academy-logo-v2.png'}
               alt="Rakvih Academy"
               className="h-14 sm:h-16 w-auto max-w-full object-contain"
             />
@@ -146,7 +146,7 @@ export default function Home() {
                   isSelected
                     ? isDark
                       ? 'bg-[#6D28D9] text-white shadow-sm'
-                      : 'bg-[#211536] text-[#FDE68A] shadow-sm'
+                      : 'bg-[#211536] text-[#DDD6FE] shadow-sm'
                     : isDark
                       ? 'text-[#C6B8E2]/80 hover:text-white hover:bg-white/[0.06]'
                       : 'text-[#695D80] hover:text-[#1D1829] hover:bg-white/60'
