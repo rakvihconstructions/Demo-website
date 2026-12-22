@@ -3,12 +3,12 @@
  * Charcoal + coral. Everything here is scoped to .rk-admin so the storefront is untouched.
  */
 .rk-admin {
-  --rk-ink: #18181b;
-  --rk-coral: #ff6b4a;
-  --rk-coral-2: #ff9466;
-  --rk-coral-dark: #e8502e;
-  --rk-coral-soft: #fff0eb;
-  --rk-line: #e7e5e4;
+  --rk-ink: #111012;
+  --rk-coral: #A8636D;
+  --rk-coral-2: #C98F8A;
+  --rk-coral-dark: #8C4D57;
+  --rk-coral-soft: #F7ECEA;
+  --rk-line: #EBE4E2;
   --rk-ease: cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -30,7 +30,7 @@
   50%, 100% { left: 130%; }
 }
 @keyframes rk-glow {
-  50% { box-shadow: 0 10px 30px -8px rgba(255, 107, 74, .65); }
+  50% { box-shadow: 0 10px 30px -8px rgba(168, 99, 109, .65); }
 }
 
 .rk-rise { animation: rk-rise .7s var(--rk-ease) both; }
@@ -56,8 +56,8 @@
 }
 .rk-admin main .grid > [class*="rounded-["]:hover {
   transform: translateY(-3px);
-  box-shadow: 0 18px 40px -22px rgba(24, 24, 27, .35);
-  border-color: #ffcdbe;
+  box-shadow: 0 18px 40px -22px rgba(17, 16, 18, .35);
+  border-color: #E6C8C4;
 }
 
 /* Icon tiles inside cards get a little bounce when their card is hovered */
@@ -70,17 +70,17 @@
   transition: background-color .25s, color .25s, transform .25s var(--rk-ease), box-shadow .25s;
 }
 .rk-admin aside button:hover { transform: translateX(3px); }
-.rk-admin aside button[class*="from-[#FF6B4A]"] { animation: rk-glow 3.2s ease-in-out infinite; }
+.rk-admin aside button[class*="from-[#A8636D]"] { animation: rk-glow 3.2s ease-in-out infinite; }
 
 /* ---------- Primary (coral gradient) buttons: lift + light sweep ---------- */
-.rk-admin button[class*="from-[#FF6B4A]"],
-.rk-admin a[class*="from-[#FF6B4A]"] {
+.rk-admin button[class*="from-[#A8636D]"],
+.rk-admin a[class*="from-[#A8636D]"] {
   position: relative;
   overflow: hidden;
   transition: transform .2s var(--rk-ease), box-shadow .2s, filter .2s;
 }
-.rk-admin button[class*="from-[#FF6B4A]"]::after,
-.rk-admin a[class*="from-[#FF6B4A]"]::after {
+.rk-admin button[class*="from-[#A8636D]"]::after,
+.rk-admin a[class*="from-[#A8636D]"]::after {
   content: '';
   position: absolute;
   top: 0;
@@ -91,18 +91,18 @@
   transform: skewX(-20deg);
   pointer-events: none;
 }
-.rk-admin button[class*="from-[#FF6B4A]"]:hover::after,
-.rk-admin a[class*="from-[#FF6B4A]"]:hover::after { animation: rk-sweep .9s ease-out; }
-.rk-admin button[class*="from-[#FF6B4A]"]:hover:not(:disabled),
-.rk-admin a[class*="from-[#FF6B4A]"]:hover { transform: translateY(-1px); }
-.rk-admin button[class*="from-[#FF6B4A]"]:active:not(:disabled) { transform: scale(.98); }
+.rk-admin button[class*="from-[#A8636D]"]:hover::after,
+.rk-admin a[class*="from-[#A8636D]"]:hover::after { animation: rk-sweep .9s ease-out; }
+.rk-admin button[class*="from-[#A8636D]"]:hover:not(:disabled),
+.rk-admin a[class*="from-[#A8636D]"]:hover { transform: translateY(-1px); }
+.rk-admin button[class*="from-[#A8636D]"]:active:not(:disabled) { transform: scale(.98); }
 
 /* Aside buttons keep their own hover (no sweep on the active nav pill) */
-.rk-admin aside button[class*="from-[#FF6B4A]"]::after { display: none; }
+.rk-admin aside button[class*="from-[#A8636D]"]::after { display: none; }
 
 /* ---------- Tables ---------- */
 .rk-admin tbody tr { transition: background-color .2s; }
-.rk-admin tbody tr:hover { background-color: #fff8f5; }
+.rk-admin tbody tr:hover { background-color: #FBF6F5; }
 
 /* ---------- Form fields ---------- */
 .rk-admin input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -113,7 +113,7 @@
 .rk-admin input:not([type="checkbox"]):not([type="radio"]):focus,
 .rk-admin select:focus,
 .rk-admin textarea:focus {
-  box-shadow: 0 0 0 4px rgba(255, 107, 74, .14);
+  box-shadow: 0 0 0 4px rgba(168, 99, 109, .14);
 }
 .rk-admin input[type="checkbox"],
 .rk-admin input[type="radio"] { accent-color: var(--rk-coral); }
@@ -137,7 +137,7 @@
   height: 42vmax;
   left: -14vmax;
   top: -16vmax;
-  background: radial-gradient(circle, rgba(255, 107, 74, .35), transparent 65%);
+  background: radial-gradient(circle, rgba(168, 99, 109, .35), transparent 65%);
   animation: rk-drift 16s ease-in-out infinite alternate;
 }
 .rk-login::after {
@@ -145,10 +145,10 @@
   height: 36vmax;
   right: -12vmax;
   bottom: -14vmax;
-  background: radial-gradient(circle, rgba(24, 24, 27, .18), transparent 65%);
+  background: radial-gradient(circle, rgba(201, 143, 138, .16), transparent 65%);
   animation: rk-drift 20s ease-in-out infinite alternate-reverse;
 }
-.rk-login img[src*="rakvih-store-logo"] { animation: rk-pop .7s var(--rk-ease) both; }
+.rk-login img[src*="rakvih-admin-logo"] { animation: rk-pop .7s var(--rk-ease) both; }
 
 
 /* ---------- Login: brand panel ---------- */
@@ -171,12 +171,12 @@
 }
 .rk-brand-panel .rk-orb-a {
   width: 520px; height: 520px; right: -180px; top: -160px;
-  background: radial-gradient(circle, rgba(255, 107, 74, .55), transparent 65%);
+  background: radial-gradient(circle, rgba(168, 99, 109, .55), transparent 65%);
   animation: rk-orb-move 14s ease-in-out infinite alternate;
 }
 .rk-brand-panel .rk-orb-b {
   width: 420px; height: 420px; left: -160px; bottom: -140px;
-  background: radial-gradient(circle, rgba(255, 148, 102, .32), transparent 65%);
+  background: radial-gradient(circle, rgba(201, 143, 138, .32), transparent 65%);
   animation: rk-orb-move 18s ease-in-out infinite alternate-reverse;
 }
 .rk-brand-panel .rk-grid {
@@ -201,8 +201,8 @@
 
 /* Scrollbars in the coral family */
 .rk-admin ::-webkit-scrollbar { width: 10px; height: 10px; }
-.rk-admin ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
-.rk-admin ::-webkit-scrollbar-thumb:hover { background: #ffb39e; background-clip: content-box; }
+.rk-admin ::-webkit-scrollbar-thumb { background: #DDD3D0; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+.rk-admin ::-webkit-scrollbar-thumb:hover { background: #DDB2AC; background-clip: content-box; }
 
 /* People who turn motion off get none of it */
 @media (prefers-reduced-motion: reduce) {
@@ -215,3 +215,8 @@
     transition: none !important;
   }
 }
+
+/* Login photo: a very slow zoom so the brand side feels alive */
+@keyframes rk-lux-zoom { from { transform: scale(1.04); } to { transform: scale(1.14); } }
+.rk-lux-photo { animation: rk-lux-zoom 24s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .rk-lux-photo { animation: none; } }

@@ -27,7 +27,7 @@ export interface LayoutStyle {
 }
 
 export const LAYOUT_STYLES: Record<ThemeLayout, LayoutStyle> = {
-  signature: { header: 'overlay', card: 'signature', shape: 'round', body: 'var(--font-manrope)', display: 'var(--font-manrope)', displayWeight: 700, displayTracking: '-0.04em', displayCase: 'none' },
+  signature: { header: 'overlay', card: 'signature', shape: 'round', body: 'var(--font-manrope)', display: 'var(--font-cormorant)', displayWeight: 600, displayTracking: '-0.015em', displayCase: 'none' },
   maison: { header: 'slim', card: 'showcase', shape: 'round', body: 'var(--font-jakarta)', display: 'var(--font-playfair)', displayWeight: 500, displayTracking: '-0.025em', displayCase: 'none' },
   pearl: { header: 'inline', card: 'soft', shape: 'round', body: 'var(--font-inter)', display: 'var(--font-jakarta)', displayWeight: 700, displayTracking: '-0.045em', displayCase: 'none' },
   jade: { header: 'overlay', card: 'signature', shape: 'soft', body: 'var(--font-jost)', display: 'var(--font-jost)', displayWeight: 300, displayTracking: '0.01em', displayCase: 'uppercase' },
@@ -132,6 +132,27 @@ export const STORE_CSS = `
         .modal-in { animation: modal-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
         @keyframes modal-in { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
         @keyframes drawer-right { from { transform: translateX(100%); } to { transform: none; } }
+        /* ---------- Classic (signature): rose-gold motion layer ---------- */
+        .scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--st-accent), var(--st-accent-2), var(--st-accent-light)); pointer-events: none; }
+        @supports (animation-timeline: scroll()) { .scroll-progress { animation: scroll-grow linear both; animation-timeline: scroll(root); } }
+        @keyframes scroll-grow { to { transform: scaleX(1); } }
+        .store-root[data-layout="signature"] em { background-image: linear-gradient(100deg, var(--st-accent-dark) 0%, var(--st-accent) 30%, var(--st-accent-light) 50%, var(--st-accent) 70%, var(--st-accent-dark) 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: rose-shine 7s ease-in-out infinite; padding-right: 0.06em; }
+        .store-root[data-layout="signature"] .on-dark em { background-image: linear-gradient(100deg, var(--st-accent-light) 0%, #FFF4F1 45%, var(--st-accent-2) 70%, var(--st-accent-light) 100%); background-size: 220% 100%; }
+        @keyframes rose-shine { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .store-root[data-layout="signature"] [class*="text-[#F5B000]"] { color: var(--st-accent); }
+        .store-root[data-layout="signature"] svg[fill="#F5B000"] { fill: var(--st-accent); }
+        .store-root[data-layout="signature"] a.group.rounded-\[24px\]::after,
+        .store-root[data-layout="signature"] a.group.rounded-\[28px\]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%); transform: translateX(-120%); transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; }
+        .store-root[data-layout="signature"] a.group.rounded-\[24px\]:hover::after,
+        .store-root[data-layout="signature"] a.group.rounded-\[28px\]:hover::after { transform: translateX(120%); }
+        .store-root[data-layout="signature"] .btn-accent { position: relative; overflow: hidden; }
+        .store-root[data-layout="signature"] .btn-accent::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: skewX(-20deg); animation: btn-sheen 3.6s ease-in-out infinite; pointer-events: none; }
+        @keyframes btn-sheen { 0%, 55% { left: -60%; } 100% { left: 140%; } }
+        .twinkle { position: absolute; width: 6px; height: 6px; border-radius: 9999px; background: var(--st-accent-light); box-shadow: 0 0 12px 3px color-mix(in srgb, var(--st-accent-light) 70%, transparent); animation: twinkle 3.2s ease-in-out infinite; pointer-events: none; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.15); } }
+        .tilt-card { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s; }
+        .store-root[data-layout="signature"] .tilt-card:hover { transform: translateY(-6px) rotate(-0.4deg); }
+        @media (prefers-reduced-motion: reduce) { .scroll-progress, .twinkle, .store-root[data-layout="signature"] em, .store-root[data-layout="signature"] .btn-accent::after { animation: none; } }
         @media (prefers-reduced-motion: reduce) { .rise, .kenburns, .progress, .fade, .drop, .drawer, .drawer-right, .float, .modal-in, .hero-left, .hero-right, .hero-pop, .drift, .progress-7, .aurora-a, .aurora-b, .aurora-c, .atl-spin, .slow-spin, .swing, .pearl-glow, .jade-ping { animation: none; } .marquee { animation-duration: 120s; } }
 `;
 
@@ -349,25 +370,26 @@ export function formatDate(iso: string, withTime = false) {
 // =============================================================================
 
 const ICONS: Record<string, ReactNode> = {
-  search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
-  bag: <><path d="M5.5 8h13l1 13h-15l1-13Z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /></>,
-  heart: <path d="M12 20s-7.5-4.6-9.2-9.1C1.6 7.6 3.8 4.5 7 4.5c2 0 3.6 1 5 3 1.4-2 3-3 5-3 3.2 0 5.4 3.1 4.2 6.4C19.5 15.4 12 20 12 20Z" />,
+  gem: <><path d="M6.5 4h11l3.5 5-9 11-9-11 3.5-5Z" /><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" /></>,
+  search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /><path d="M7.6 8.6a3.3 3.3 0 0 1 2.4-1.5" /></>,
+  bag: <><path d="M5.2 8.5h13.6l-.9 10.7a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8L5.2 8.5Z" /><path d="M8.8 11V7.2a3.2 3.2 0 0 1 6.4 0V11" /></>,
+  heart: <path d="M12 20.2s-7.8-4.4-9.3-9.5C1.7 7.3 4 4.3 7.2 4.3c2 0 3.6 1.1 4.8 2.9 1.2-1.8 2.8-2.9 4.8-2.9 3.2 0 5.5 3 4.5 6.4-1.5 5.1-9.3 9.5-9.3 9.5Z" />,
   box: <><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" /><path d="m4 7.5 8 4.5 8-4.5M12 12v9" /></>,
-  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
-  menu: <path d="M4 8h16M4 16h16" />,
+  user: <><circle cx="12" cy="8.2" r="3.7" /><path d="M4.8 20.2c.9-3.7 3.7-5.7 7.2-5.7s6.3 2 7.2 5.7" /></>,
+  menu: <path d="M4 7h16M4 12h11M4 17h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
   back: <path d="M19 12H5m5-5-5 5 5 5" />,
   chevron: <path d="m6 9 6 6 6-6" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
-  truck: <><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z" /><circle cx="7" cy="18.5" r="1.8" /><circle cx="18" cy="18.5" r="1.8" /></>,
-  shield: <><path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></>,
-  refresh: <><path d="M4 11a8 8 0 0 1 14-4.5L20 9" /><path d="M20 4v5h-5M20 13a8 8 0 0 1-14 4.5L4 15" /><path d="M4 20v-5h5" /></>,
-  card: <><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 10h19" /></>,
+  truck: <><path d="M2.5 6.5h11v10h-11z" /><path d="M13.5 10h4.2l3.3 3.4v3.1h-7.5" /><circle cx="6.5" cy="17.8" r="1.9" /><circle cx="17.3" cy="17.8" r="1.9" /><path d="M5 9.5h4" /></>,
+  shield: <><path d="M12 2.8 4.8 5.6v5.9c0 4.6 3.1 7.9 7.2 9.7 4.1-1.8 7.2-5.1 7.2-9.7V5.6L12 2.8Z" /><path d="m8.8 12 2.2 2.2 4.3-4.4" /></>,
+  refresh: <><path d="M20 11.5A8 8 0 0 0 6.2 6.3L4 8.5" /><path d="M4 3.8v4.7h4.7" /><path d="M4 12.5a8 8 0 0 0 13.8 5.2l2.2-2.2" /><path d="M20 20.2v-4.7h-4.7" /></>,
+  card: <><rect x="2.5" y="5" width="19" height="14" rx="2.8" /><path d="M2.5 9.8h19M6.5 15h3" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   filter: <path d="M4 6h16M7 12h10M10 18h4" />,
-  tag: <><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z" /><circle cx="7.5" cy="7.5" r="1.2" /></>,
+  tag: <><path d="M20.4 13.2 13.2 20.4a2 2 0 0 1-2.8 0L3.5 13.5V3.5h10l6.9 6.9a2 2 0 0 1 0 2.8Z" /><circle cx="8" cy="8" r="1.4" /></>,
   instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" /></>,
   eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
   eyeOff: <><path d="m3 3 18 18" /><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3.1-.4 4.4-1.1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>,
@@ -379,11 +401,11 @@ const ICONS: Record<string, ReactNode> = {
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   chat: <path d="M4 18.5V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H8l-4 3.5Z" />,
   leaf: <><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15" /><path d="M5 19 13 11" /></>,
-  spark: <path d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />,
+  spark: <><path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5Z" /><path d="M18.5 15.5c.3 1.6 1 2.3 2.5 2.5-1.5.2-2.2.9-2.5 2.5-.3-1.6-1-2.3-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5Z" /></>,
   flask: <><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" /><path d="M7.5 14h9" /></>,
   wrench: <path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2Z" />,
   bolt: <path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z" />,
-  gift: <><rect x="3" y="8" width="18" height="4" /><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 3.8C6 4.5 7 8 12 8Zm0 0s1.5-5 4-4.2C18 4.5 17 8 12 8Z" /></>,
+  gift: <><rect x="3.5" y="8" width="17" height="4.2" rx="1" /><path d="M5.2 12.2v7.3a1.5 1.5 0 0 0 1.5 1.5h10.6a1.5 1.5 0 0 0 1.5-1.5v-7.3M12 8v13" /><path d="M12 8C9.6 8 7.5 7 7.5 5.3S9.4 2.8 12 8Zm0 0c2.4 0 4.5-1 4.5-2.7S14.6 2.8 12 8Z" /></>,
 };
 
 export function Icon({ name, size = 20, filled = false, stroke = 1.5 }: { name: string; size?: number; filled?: boolean; stroke?: number }) {
@@ -420,7 +442,7 @@ export function Button({ href, onClick, children, variant = 'ink', disabled = fa
     ink: 'bg-[var(--st-ink)] text-white hover:bg-[var(--st-ink-3)] shadow-[0_12px_30px_-14px_rgba(24,24,27,0.7)]',
     light: 'bg-white text-[var(--st-ink)] hover:bg-[#F0EFED] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.5)]',
     outline: 'border border-[#D6D3D1] text-[var(--st-ink)] hover:border-[var(--st-ink)] bg-white/60',
-    accent: 'bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white hover:brightness-110 shadow-[0_14px_34px_-12px_color-mix(in_srgb,var(--st-accent)_65%,transparent)]',
+    accent: 'btn-accent bg-gradient-to-r from-[var(--st-accent)] to-[var(--st-accent-2)] text-white hover:brightness-110 shadow-[0_14px_34px_-12px_color-mix(in_srgb,var(--st-accent)_65%,transparent)]',
     ghost: 'border border-white/30 text-white bg-white/5 backdrop-blur-md hover:bg-white hover:text-[var(--st-ink)]',
   };
   const classes = `st-btn inline-flex items-center justify-center gap-2.5 px-8 h-[52px] rounded-full text-[14px] font-semibold tracking-[-0.005em] transition-all duration-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--st-accent)] ${disabled ? 'bg-[#E7E5E4] text-[#8B8B94] cursor-not-allowed' : looks[variant]} ${className}`;

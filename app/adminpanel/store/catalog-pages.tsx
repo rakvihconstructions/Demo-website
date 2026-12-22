@@ -280,7 +280,7 @@ function DealOfTheDay({ product }: { product: Product }) {
 }
 
 const WHY_US = [
-  ['shield', 'Thoughtfully chosen pieces', 'Reviewed for finish, comfort and thoughtful details before joining the collection.'],
+  ['gem', 'Thoughtfully chosen pieces', 'Reviewed for finish, comfort and thoughtful details before joining the collection.'],
   ['spark', 'Finished with care', 'We review materials, finish and comfort before every piece earns a place in the collection.'],
   ['bolt', '48-hour dispatch', 'Orders leave our Bengaluru warehouse within two days, with live tracking to your door.'],
   ['chat', 'Experts, not scripts', 'Real people who use the products answer every question — 7 days a week.'],
@@ -424,7 +424,7 @@ export function HomePage() {
       <section className={`${T.shell} pt-12 sm:pt-16 pb-4`}>
         <Reveal from="scale" className="max-w-5xl mx-auto text-center">
           <p className={`${T.eyebrow} mb-5`}>The {storeInfo.name} way</p>
-          <p className="text-[28px] sm:text-[46px] font-semibold leading-[1.18] tracking-[-0.035em] text-[var(--st-ink)]">
+          <p className={`${T.display} text-[30px] sm:text-[52px] leading-[1.12] text-[var(--st-ink)]`}>
             We choose <em className="text-[var(--st-accent)]">fewer pieces</em>, and choose them well — timeless designs made to be <em>worn for years</em>, treasured and passed along.
           </p>
         </Reveal>
@@ -494,7 +494,7 @@ export function HomePage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {WHY_US.map(([icon, title, text], i) => (
               <Reveal key={title} from={i % 2 ? 'right' : 'left'} delay={i * 110} className="h-full">
-                <div className="group h-full p-7 rounded-[26px] bg-white border border-[#E7E5E4] hover:border-[var(--st-accent)]/30 hover:-translate-y-1 hover:shadow-[0_30px_60px_-40px_rgba(24,24,27,0.5)] transition-all duration-500">
+                <div className="tilt-card group h-full p-7 rounded-[26px] bg-white border border-[#E7E5E4] hover:border-[var(--st-accent)]/30 hover:-translate-y-1 hover:shadow-[0_30px_60px_-40px_rgba(24,24,27,0.5)] transition-all duration-500">
                   <span className="w-12 h-12 rounded-[16px] bg-gradient-to-br from-[var(--st-accent)] to-[var(--st-ink)] text-white flex items-center justify-center shadow-[0_12px_24px_-10px_color-mix(in_srgb,var(--st-accent)_70%,transparent)] group-hover:scale-110 transition-transform duration-500"><Icon name={icon} size={21} /></span>
                   <h3 className="mt-6 text-[18px] font-bold tracking-[-0.02em]">{title}</h3>
                   <p className="mt-2 text-[14.5px] leading-relaxed text-[#52525B]">{text}</p>
@@ -509,6 +509,14 @@ export function HomePage() {
       {spotlight && (
         <section className="on-dark relative mt-12 sm:mt-16 bg-[var(--st-deep)] text-white overflow-hidden">
           <span aria-hidden="true" className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] rounded-full bg-[var(--st-accent)]/25 blur-[140px]" />
+          <span aria-hidden="true" className="twinkle" style={{ left: '8%', top: '18%', animationDelay: '0s' }} />
+          <span aria-hidden="true" className="twinkle" style={{ left: '18%', top: '62%', animationDelay: '1.1s' }} />
+          <span aria-hidden="true" className="twinkle" style={{ left: '30%', top: '30%', animationDelay: '2.2s' }} />
+          <span aria-hidden="true" className="twinkle" style={{ left: '70%', top: '22%', animationDelay: '0.6s' }} />
+          <span aria-hidden="true" className="twinkle" style={{ left: '84%', top: '58%', animationDelay: '1.7s' }} />
+          <span aria-hidden="true" className="twinkle" style={{ left: '92%', top: '30%', animationDelay: '2.6s' }} />
+          <span aria-hidden="true" className="twinkle" style={{ left: '60%', top: '80%', animationDelay: '0.9s' }} />
+          <span aria-hidden="true" className="twinkle" style={{ left: '12%', top: '84%', animationDelay: '2.0s' }} />
           <div className={`${T.shell} relative py-12 sm:py-16`}>
             <Reveal className="text-center max-w-3xl mx-auto">
               <p className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--st-accent)]/15 border border-[var(--st-accent)]/30 text-[12.5px] font-bold text-[var(--st-accent-light)] mb-7">In focus · {percentOff(spotlight)}% off this week</p>

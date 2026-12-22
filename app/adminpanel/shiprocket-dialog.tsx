@@ -124,34 +124,34 @@ export function ShiprocketDialog({
     );
   };
 
-  const inputClass = 'w-full rounded-xl border border-[#E7E5E4] bg-[#F5F5F3] px-3 py-3 text-base sm:text-[14px] font-semibold text-[#18181B] outline-none focus:bg-white focus:border-[#FF6B4A] focus:ring-4 focus:ring-[#FF6B4A]/10 transition-all disabled:opacity-60';
+  const inputClass = 'w-full rounded-xl border border-[#EBE4E2] bg-[#F7F4F3] px-3 py-3 text-base sm:text-[14px] font-semibold text-[#111012] outline-none focus:bg-white focus:border-[#A8636D] focus:ring-4 focus:ring-[#A8636D]/10 transition-all disabled:opacity-60';
   const pickup = PICKUP_LOCATIONS.find((location) => location.name === pickupLocation);
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-labelledby="shipping-title" className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-[28px] bg-white shadow-2xl">
-        <div className="flex items-center justify-between gap-4 bg-[#18181B] text-white p-5 sticky top-0 z-10">
+        <div className="flex items-center justify-between gap-4 bg-[#111012] text-white p-5 sticky top-0 z-10">
           <div>
             <h2 id="shipping-title" className="text-xl font-bold tracking-tight flex items-center gap-2">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF9466" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="3" width="15" height="13" /><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /></svg>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C98F8A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="3" width="15" height="13" /><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /></svg>
               Shiprocket shipment
             </h2>
-            <p className="text-xs font-semibold text-[#FF9466] mt-1">{order.orderNumber} · {order.customerName}</p>
+            <p className="text-xs font-semibold text-[#C98F8A] mt-1">{order.orderNumber} · {order.customerName}</p>
           </div>
           <button type="button" aria-label="Close shipment form" disabled={busy} onClick={onClose} className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold disabled:opacity-50">✕</button>
         </div>
 
         <div className="px-5 pt-4 space-y-3">
-          <button type="button" disabled={busy} onClick={refresh} className="w-full rounded-xl border border-[#FF6B4A] text-[#FF6B4A] hover:bg-[#FFF0EB] px-4 py-3 text-[13px] font-bold transition-colors disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={refresh} className="w-full rounded-xl border border-[#A8636D] text-[#A8636D] hover:bg-[#F7ECEA] px-4 py-3 text-[13px] font-bold transition-colors disabled:opacity-50">
             {busy ? 'Checking Shiprocket…' : 'Refresh Shiprocket status'}
           </button>
           {error && <p role="alert" className="text-[13px] font-semibold text-red-600">{error}</p>}
         </div>
 
         {showSummary && shipping ? (
-          <div className="p-5 space-y-4 text-[14px] text-[#18181B]">
+          <div className="p-5 space-y-4 text-[14px] text-[#111012]">
             <p className="font-bold">{shipping.srOrderId ? 'Order linked to Shiprocket' : 'Shipment booked'}</p>
-            <p>Shiprocket status: <strong className="text-[#FF6B4A]">{remoteStatusOf(shipping)}</strong></p>
+            <p>Shiprocket status: <strong className="text-[#A8636D]">{remoteStatusOf(shipping)}</strong></p>
             {shipping.srOrderId && (
               <p>Shiprocket order: <strong>{shipping.srOrderId}</strong><br />Shipment: <strong>{shipping.srShipmentId}</strong></p>
             )}
@@ -167,7 +167,7 @@ export function ShiprocketDialog({
                 : 'Choose a courier, generate your shipping label and schedule pickup in Shiprocket. Creating this order does not mark it as shipped — use Refresh to pull the latest status.'}
             </p>
             <div className="flex flex-wrap items-center gap-4">
-              <a href="https://app.shiprocket.in/seller/orders" target="_blank" rel="noreferrer" className="inline-block rounded-xl bg-gradient-to-r from-[#FF6B4A] to-[#FF9466] text-white px-5 py-3 text-[13px] font-bold shadow-sm">Open Shiprocket</a>
+              <a href="https://app.shiprocket.in/seller/orders" target="_blank" rel="noreferrer" className="inline-block rounded-xl bg-gradient-to-r from-[#A8636D] to-[#C98F8A] text-white px-5 py-3 text-[13px] font-bold shadow-sm">Open Shiprocket</a>
               {shipping.status !== 'Delivered' && (
                 <button type="button" disabled={busy} onClick={simulateCancel} className="text-[12px] font-semibold text-[#71717A] hover:text-red-600 underline underline-offset-2">
                   Demo: cancel this shipment in Shiprocket
@@ -184,15 +184,15 @@ export function ShiprocketDialog({
                 <p className="mt-2">Confirm the parcel details below to create a replacement. The website order number and payment stay unchanged.</p>
               </div>
             )}
-            <div className="bg-[#F7F7F5] rounded-xl border border-[#E7E5E4] p-4 text-[13px]">
-              <p className="font-bold text-[#18181B]">Delivery address</p>
+            <div className="bg-[#F8F5F4] rounded-xl border border-[#EBE4E2] p-4 text-[13px]">
+              <p className="font-bold text-[#111012]">Delivery address</p>
               <p className="text-[#71717A] font-semibold mt-1">{order.shippingAddress}, {order.city} · {order.postalCode}</p>
             </div>
-            <label className="block text-[13px] font-bold text-[#18181B]">
+            <label className="block text-[13px] font-bold text-[#111012]">
               Delivery state
               <input required value={deliveryState} onChange={(event) => setDeliveryState(event.target.value)} className={`${inputClass} mt-2`} placeholder="Customer's state, e.g. Karnataka" />
             </label>
-            <label className="block text-[13px] font-bold text-[#18181B]">
+            <label className="block text-[13px] font-bold text-[#111012]">
               Pickup location
               <select required disabled={loading || busy} value={pickupLocation} onChange={(event) => setPickupLocation(event.target.value)} className={`${inputClass} mt-2 cursor-pointer`}>
                 <option value="">{loading ? 'Loading registered pickups…' : 'Select your pickup location'}</option>
@@ -201,10 +201,10 @@ export function ShiprocketDialog({
             </label>
             {pickup && <p className="-mt-3 text-[12px] font-semibold text-[#71717A]">{pickup.address}</p>}
             <fieldset>
-              <legend className="text-[17px] font-bold tracking-tight text-[#18181B] mb-3">Packed parcel measurements</legend>
+              <legend className="text-[17px] font-bold tracking-tight text-[#111012] mb-3">Packed parcel measurements</legend>
               <div className="grid grid-cols-2 gap-4">
                 {([['weight', 'Weight (kg)'], ['length', 'Length (cm)'], ['width', 'Width (cm)'], ['height', 'Height (cm)']] as const).map(([key, label]) => (
-                  <label key={key} className="text-[13px] font-bold text-[#18181B]">
+                  <label key={key} className="text-[13px] font-bold text-[#111012]">
                     {label}
                     <input
                       type="number"
@@ -223,7 +223,7 @@ export function ShiprocketDialog({
               </div>
               <p className="text-[12px] font-semibold text-[#71717A] mt-3">Measure the sealed parcel, including its packaging.</p>
             </fieldset>
-            <button disabled={loading || busy || !canShip || order.orderStatus === 'Cancelled'} className="w-full rounded-xl bg-gradient-to-r from-[#FF6B4A] to-[#FF9466] text-white p-3.5 text-[14px] font-bold shadow-md disabled:opacity-50">
+            <button disabled={loading || busy || !canShip || order.orderStatus === 'Cancelled'} className="w-full rounded-xl bg-gradient-to-r from-[#A8636D] to-[#C98F8A] text-white p-3.5 text-[14px] font-bold shadow-md disabled:opacity-50">
               {busy ? 'Creating shipment…' : needsReplacement ? 'Create replacement shipment' : 'Create Shiprocket order'}
             </button>
             {!canShip && <p className="text-[12px] font-semibold text-red-600">Payment must be confirmed before creating a shipment. Use “Check pending payments” first.</p>}

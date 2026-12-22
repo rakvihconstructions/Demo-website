@@ -5,9 +5,9 @@ import { Manrope, Inter, Poppins, Jost, Playfair_Display, Space_Grotesk, DM_Sans
 export const metadata: Metadata = {
   title: 'Rakvih E-Commerce — Admin Panel',
   icons: {
-    icon: '/rakvih-store-mark.svg',
-    shortcut: '/rakvih-store-mark.svg',
-    apple: '/rakvih-store-mark.svg',
+    icon: '/rakvih-admin-mark.svg',
+    shortcut: '/rakvih-admin-mark.svg',
+    apple: '/rakvih-admin-mark.svg',
   },
 };
 

@@ -19,7 +19,7 @@ function Stars({ rating }: { rating: number }) {
   return (
     <span aria-label={`${rating} out of 5 stars`} className="text-[15px] tracking-[0.1em] leading-none">
       <span className="text-[#F5B000]">{'★'.repeat(rating)}</span>
-      <span className="text-[#D6D3D1]">{'★'.repeat(5 - rating)}</span>
+      <span className="text-[#DDD3D0]">{'★'.repeat(5 - rating)}</span>
     </span>
   );
 }
@@ -80,36 +80,36 @@ export function ReviewsManager({ kind }: { kind: Kind }) {
         {[
           { label: 'Waiting for approval', value: pending.length, tone: 'bg-amber-50 text-amber-600', icon: <path d="M12 6v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z" /> },
           { label: 'Live on website', value: approved.length, tone: 'bg-emerald-50 text-emerald-600', icon: <path d="M20 6 9 17l-5-5" /> },
-          { label: 'Average rating', value: avg ? avg.toFixed(1) : '–', tone: 'bg-[#FFF0EB] text-[#FF6B4A]', icon: <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" /> },
-          { label: 'Total received', value: reviews.length, tone: 'bg-[#18181B] text-white', icon: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /> },
+          { label: 'Average rating', value: avg ? avg.toFixed(1) : '–', tone: 'bg-[#F7ECEA] text-[#A8636D]', icon: <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" /> },
+          { label: 'Total received', value: reviews.length, tone: 'bg-[#111012] text-white', icon: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /> },
         ].map((card) => (
-          <div key={card.label} className="bg-white border border-[#E7E5E4] rounded-[24px] p-5 shadow-sm">
+          <div key={card.label} className="bg-white border border-[#EBE4E2] rounded-[24px] p-5 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <p className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#71717A]">{card.label}</p>
               <span className={`p-2 rounded-xl ${card.tone}`}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">{card.icon}</svg>
               </span>
             </div>
-            <p className="mt-2 text-3xl font-black tracking-tight text-[#18181B]">{card.value}</p>
+            <p className="mt-2 text-3xl font-black tracking-tight text-[#111012]">{card.value}</p>
           </div>
         ))}
       </div>
 
       {/* Toolbar */}
-      <div className="bg-white border border-[#E7E5E4] rounded-[24px] p-4 shadow-sm flex flex-col xl:flex-row xl:items-center gap-3">
-        <div className="flex p-1 rounded-full bg-[#F5F5F3] self-start">
+      <div className="bg-white border border-[#EBE4E2] rounded-[24px] p-4 shadow-sm flex flex-col xl:flex-row xl:items-center gap-3">
+        <div className="flex p-1 rounded-full bg-[#F7F4F3] self-start">
           {(['Pending', 'Approved', 'All'] as Filter[]).map((f) => {
             const count = f === 'Pending' ? pending.length : f === 'Approved' ? approved.length : reviews.length;
             return (
-              <button key={f} onClick={() => setFilter(f)} className={`px-4 py-2 rounded-full text-[13px] font-bold transition-all ${filter === f ? 'bg-white text-[#18181B] shadow-sm' : 'text-[#71717A] hover:text-[#18181B]'}`}>
-                {f === 'Approved' ? 'Live' : f} <span className={`ml-1 text-[11px] px-1.5 py-0.5 rounded-full ${filter === f && f === 'Pending' && count ? 'bg-[#FF6B4A] text-white' : 'bg-[#E7E5E4] text-[#52525B]'}`}>{count}</span>
+              <button key={f} onClick={() => setFilter(f)} className={`px-4 py-2 rounded-full text-[13px] font-bold transition-all ${filter === f ? 'bg-white text-[#111012] shadow-sm' : 'text-[#71717A] hover:text-[#111012]'}`}>
+                {f === 'Approved' ? 'Live' : f} <span className={`ml-1 text-[11px] px-1.5 py-0.5 rounded-full ${filter === f && f === 'Pending' && count ? 'bg-[#A8636D] text-white' : 'bg-[#EBE4E2] text-[#52525B]'}`}>{count}</span>
               </button>
             );
           })}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {STAR_FILTERS.map((n) => (
-            <button key={n} onClick={() => setStars(n)} className={`px-3 py-1.5 rounded-full text-[12.5px] font-bold border transition-all ${stars === n ? 'bg-[#18181B] text-white border-[#18181B]' : 'bg-white text-[#52525B] border-[#E7E5E4] hover:border-[#FF6B4A]'}`}>
+            <button key={n} onClick={() => setStars(n)} className={`px-3 py-1.5 rounded-full text-[12.5px] font-bold border transition-all ${stars === n ? 'bg-[#111012] text-white border-[#111012]' : 'bg-white text-[#52525B] border-[#EBE4E2] hover:border-[#A8636D]'}`}>
               {n ? `${n} ★` : 'All stars'}
             </button>
           ))}
@@ -118,10 +118,10 @@ export function ReviewsManager({ kind }: { kind: Kind }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={kind === 'product' ? 'Search name, product or text…' : 'Search name, city or text…'}
-          className="flex-1 min-w-[200px] px-4 py-2.5 bg-[#F5F5F3] border border-[#E7E5E4] rounded-full text-[13px] font-semibold outline-none focus:bg-white focus:border-[#FF6B4A]"
+          className="flex-1 min-w-[200px] px-4 py-2.5 bg-[#F7F4F3] border border-[#EBE4E2] rounded-full text-[13px] font-semibold outline-none focus:bg-white focus:border-[#A8636D]"
         />
         {pending.length > 1 && (
-          <button onClick={approveAll} className="px-4 py-2.5 bg-gradient-to-r from-[#FF6B4A] to-[#FF9466] text-white rounded-full text-[13px] font-extrabold shadow-sm whitespace-nowrap">
+          <button onClick={approveAll} className="px-4 py-2.5 bg-gradient-to-r from-[#A8636D] to-[#C98F8A] text-white rounded-full text-[13px] font-extrabold shadow-sm whitespace-nowrap">
             Approve all {pending.length}
           </button>
         )}
@@ -131,8 +131,8 @@ export function ReviewsManager({ kind }: { kind: Kind }) {
 
       {/* List */}
       {shown.length === 0 ? (
-        <div className="bg-white border border-dashed border-[#D6D3D1] rounded-[24px] p-12 text-center">
-          <p className="text-[16px] font-bold text-[#18181B]">{filter === 'Pending' ? 'You’re all caught up' : `No ${noun}s here`}</p>
+        <div className="bg-white border border-dashed border-[#DDD3D0] rounded-[24px] p-12 text-center">
+          <p className="text-[16px] font-bold text-[#111012]">{filter === 'Pending' ? 'You’re all caught up' : `No ${noun}s here`}</p>
           <p className="mt-1 text-[13px] text-[#71717A]">{filter === 'Pending' ? `New ${noun}s from shoppers will wait here for your approval.` : 'Try another filter or search.'}</p>
         </div>
       ) : (
@@ -141,13 +141,13 @@ export function ReviewsManager({ kind }: { kind: Kind }) {
             const product = productOf(r.productId);
             const isPending = r.status === 'Pending';
             return (
-              <article key={r.id} className={`rk-rise bg-white border rounded-[24px] p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row gap-5 ${isPending ? 'border-amber-200' : 'border-[#E7E5E4]'}`}>
+              <article key={r.id} className={`rk-rise bg-white border rounded-[24px] p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row gap-5 ${isPending ? 'border-amber-200' : 'border-[#EBE4E2]'}`}>
                 {kind === 'product' && (
                   <a href={product ? `/adminpanel/store#/product/${product.id}` : undefined} target="_blank" rel="noopener" className="flex lg:flex-col items-center lg:items-start gap-3 lg:w-[150px] shrink-0 group">
                     {product?.image
-                      ? <img src={product.image} alt="" className="w-14 h-14 lg:w-full lg:h-[110px] rounded-2xl object-cover bg-[#F5F5F3]" />
-                      : <span className="w-14 h-14 rounded-2xl bg-[#F5F5F3]" />}
-                    <span className="text-[12.5px] font-bold text-[#18181B] leading-snug group-hover:text-[#FF6B4A]">{product?.name ?? 'Deleted product'}</span>
+                      ? <img src={product.image} alt="" className="w-14 h-14 lg:w-full lg:h-[110px] rounded-2xl object-cover bg-[#F7F4F3]" />
+                      : <span className="w-14 h-14 rounded-2xl bg-[#F7F4F3]" />}
+                    <span className="text-[12.5px] font-bold text-[#111012] leading-snug group-hover:text-[#A8636D]">{product?.name ?? 'Deleted product'}</span>
                   </a>
                 )}
                 <div className="flex-1 min-w-0">
@@ -156,22 +156,22 @@ export function ReviewsManager({ kind }: { kind: Kind }) {
                     <span className={`px-2.5 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider ${isPending ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'}`}>{isPending ? 'Waiting for approval' : 'Live on website'}</span>
                     <span className="text-[12px] text-[#8B8B94] font-semibold">{ago(r.createdAt)}</span>
                   </div>
-                  {r.title && <h3 className="mt-3 text-[16px] font-extrabold text-[#18181B]">{r.title}</h3>}
+                  {r.title && <h3 className="mt-3 text-[16px] font-extrabold text-[#111012]">{r.title}</h3>}
                   <p className={`${r.title ? 'mt-1' : 'mt-3'} text-[14.5px] leading-relaxed text-[#3F3F46]`}>{r.text}</p>
                   <p className="mt-3 text-[12.5px] text-[#71717A] font-semibold">
-                    <span className="text-[#18181B]">{r.name}</span>{r.city && ` · ${r.city}`} · <a href={`mailto:${r.email}`} className="hover:text-[#FF6B4A]">{r.email}</a>
+                    <span className="text-[#111012]">{r.name}</span>{r.city && ` · ${r.city}`} · <a href={`mailto:${r.email}`} className="hover:text-[#A8636D]">{r.email}</a>
                   </p>
                 </div>
                 <div className="flex lg:flex-col gap-2 lg:w-[150px] shrink-0">
                   {isPending ? (
-                    <button onClick={() => setStatus(r.id, 'Approved')} className="flex-1 lg:flex-none px-4 py-2.5 rounded-full bg-gradient-to-r from-[#FF6B4A] to-[#FF9466] text-white text-[13px] font-extrabold shadow-sm">Approve</button>
+                    <button onClick={() => setStatus(r.id, 'Approved')} className="flex-1 lg:flex-none px-4 py-2.5 rounded-full bg-gradient-to-r from-[#A8636D] to-[#C98F8A] text-white text-[13px] font-extrabold shadow-sm">Approve</button>
                   ) : (
-                    <button onClick={() => setStatus(r.id, 'Pending')} className="flex-1 lg:flex-none px-4 py-2.5 rounded-full border border-[#E7E5E4] bg-white text-[#18181B] text-[13px] font-bold hover:border-[#FF6B4A]">Unpublish</button>
+                    <button onClick={() => setStatus(r.id, 'Pending')} className="flex-1 lg:flex-none px-4 py-2.5 rounded-full border border-[#EBE4E2] bg-white text-[#111012] text-[13px] font-bold hover:border-[#A8636D]">Unpublish</button>
                   )}
                   {confirmDelete === r.id ? (
                     <div className="flex-1 lg:flex-none flex gap-2">
                       <button onClick={() => remove(r.id)} className="flex-1 px-3 py-2.5 rounded-full bg-red-500 text-white text-[12.5px] font-extrabold">Delete</button>
-                      <button onClick={() => setConfirmDelete(null)} className="flex-1 px-3 py-2.5 rounded-full bg-[#F5F5F3] text-[#52525B] text-[12.5px] font-bold">Keep</button>
+                      <button onClick={() => setConfirmDelete(null)} className="flex-1 px-3 py-2.5 rounded-full bg-[#F7F4F3] text-[#52525B] text-[12.5px] font-bold">Keep</button>
                     </div>
                   ) : (
                     <button onClick={() => setConfirmDelete(r.id)} className="flex-1 lg:flex-none px-4 py-2.5 rounded-full border border-red-100 bg-red-50 text-red-600 text-[13px] font-bold hover:bg-red-100">Delete</button>

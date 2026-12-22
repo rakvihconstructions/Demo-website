@@ -193,16 +193,16 @@ export function CameraScanner({
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white border border-[#E7E5E4] rounded-[36px] p-6 sm:p-8 max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl space-y-4">
+      <div className="bg-white border border-[#EBE4E2] rounded-[36px] p-6 sm:p-8 max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl space-y-4">
         <div className="flex justify-between items-center">
           <div>
-            <h3 className="text-xl font-bold text-[#18181B]">Scan QR Code</h3>
+            <h3 className="text-xl font-bold text-[#111012]">Scan QR Code</h3>
             <p className="text-[12px] text-[#71717A] font-semibold">Scanned items go straight onto the current bill</p>
           </div>
           <button
             onClick={onClose}
             aria-label="Close scanner"
-            className="w-8 h-8 flex-shrink-0 rounded-full bg-[#F5F5F3] hover:bg-[#E7E5E4] flex items-center justify-center text-sm font-bold"
+            className="w-8 h-8 flex-shrink-0 rounded-full bg-[#F7F4F3] hover:bg-[#EBE4E2] flex items-center justify-center text-sm font-bold"
           >
             ✕
           </button>
@@ -215,7 +215,7 @@ export function CameraScanner({
             <div
               ref={guide}
               aria-hidden="true"
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[80%] aspect-square rounded-2xl border-2 border-[#FF9466] shadow-[0_0_0_999px_rgba(0,0,0,0.5)] flex items-center justify-center"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[80%] aspect-square rounded-2xl border-2 border-[#C98F8A] shadow-[0_0_0_999px_rgba(0,0,0,0.5)] flex items-center justify-center"
             >
               <div className="w-[88%] h-0.5 bg-red-500 shadow-[0_0_8px_red] animate-pulse"></div>
             </div>
@@ -232,35 +232,35 @@ export function CameraScanner({
 
         <p
           aria-live="polite"
-          className={`px-4 py-2.5 rounded-2xl text-[13px] font-bold break-words ${last ? (last.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600') : 'bg-[#F5F5F3] text-[#52525B]'}`}
+          className={`px-4 py-2.5 rounded-2xl text-[13px] font-bold break-words ${last ? (last.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600') : 'bg-[#F7F4F3] text-[#52525B]'}`}
         >
           {readingPhoto ? 'Reading the photo...' : last ? last.message : 'Hold the QR code inside the box, about 10-20 cm away.'}
         </p>
 
         {/* Scanned Product Details */}
         {last?.product && (
-          <div className="p-3 bg-[#F5F5F3] rounded-2xl flex items-center gap-3 border border-[#E7E5E4]">
+          <div className="p-3 bg-[#F7F4F3] rounded-2xl flex items-center gap-3 border border-[#EBE4E2]">
             <img
               src={last.product.image}
               alt={last.product.name}
-              className="w-14 h-14 rounded-xl object-cover border border-[#E7E5E4] bg-white flex-shrink-0"
+              className="w-14 h-14 rounded-xl object-cover border border-[#EBE4E2] bg-white flex-shrink-0"
             />
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-[#18181B] text-[13px] leading-snug line-clamp-2">{last.product.name}</p>
+              <p className="font-bold text-[#111012] text-[13px] leading-snug line-clamp-2">{last.product.name}</p>
               <p className="font-mono text-[11px] text-[#71717A] font-semibold truncate">{last.product.code}</p>
             </div>
             <div className="text-right flex-shrink-0">
-              <p className="text-[15px] font-black text-[#FF6B4A]">₹{last.product.price.toLocaleString()}</p>
+              <p className="text-[15px] font-black text-[#A8636D]">₹{last.product.price.toLocaleString()}</p>
               <p className="text-[11px] text-[#71717A] font-semibold">Stock: {last.product.stock}</p>
             </div>
           </div>
         )}
 
         {added.length > 0 && (
-          <div className="px-4 py-3 border border-[#E7E5E4] rounded-2xl space-y-1">
+          <div className="px-4 py-3 border border-[#EBE4E2] rounded-2xl space-y-1">
             <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#71717A]">Added to bill</p>
             {added.map((a) => (
-              <p key={a.item} className="text-[13px] font-semibold text-[#18181B]">
+              <p key={a.item} className="text-[13px] font-semibold text-[#111012]">
                 {a.item} × {a.count}
               </p>
             ))}
@@ -268,7 +268,7 @@ export function CameraScanner({
         )}
 
         <div className="flex flex-wrap gap-3">
-          <label className={`flex-1 min-w-fit text-center px-4 py-3.5 bg-white border border-[#E7E5E4] hover:bg-[#F5F5F3] text-[#18181B] font-extrabold text-[13px] rounded-full cursor-pointer ${readingPhoto ? 'opacity-50' : ''}`}>
+          <label className={`flex-1 min-w-fit text-center px-4 py-3.5 bg-white border border-[#EBE4E2] hover:bg-[#F7F4F3] text-[#111012] font-extrabold text-[13px] rounded-full cursor-pointer ${readingPhoto ? 'opacity-50' : ''}`}>
             Take / Upload Photo
             <input
               ref={photo}
@@ -286,14 +286,14 @@ export function CameraScanner({
           {canSwitch && (
             <button
               onClick={switchCamera}
-              className="flex-1 min-w-fit px-4 py-3.5 bg-white border border-[#E7E5E4] hover:bg-[#F5F5F3] text-[#18181B] font-extrabold text-[13px] rounded-full"
+              className="flex-1 min-w-fit px-4 py-3.5 bg-white border border-[#EBE4E2] hover:bg-[#F7F4F3] text-[#111012] font-extrabold text-[13px] rounded-full"
             >
               Switch Camera
             </button>
           )}
           <button
             onClick={onClose}
-            className="flex-1 min-w-fit px-6 py-3.5 bg-gradient-to-r from-[#FF6B4A] to-[#FF9466] text-white font-extrabold text-[13px] rounded-full shadow-md"
+            className="flex-1 min-w-fit px-6 py-3.5 bg-gradient-to-r from-[#A8636D] to-[#C98F8A] text-white font-extrabold text-[13px] rounded-full shadow-md"
           >
             Done
           </button>

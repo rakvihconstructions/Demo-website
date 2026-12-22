@@ -46,16 +46,16 @@ export function ImageListField({
         <div className="flex flex-wrap gap-3">
           {images.map((src, idx) => (
             <div key={`${idx}-${src.slice(-24)}`} className="relative group">
-              <img src={src} alt={`${label} ${idx + 1}`} className="w-20 h-20 rounded-2xl object-cover border border-[#E7E5E4] bg-white shadow-sm" />
+              <img src={src} alt={`${label} ${idx + 1}`} className="w-20 h-20 rounded-2xl object-cover border border-[#EBE4E2] bg-white shadow-sm" />
               {showCover && idx === 0 && (
-                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-[#FF6B4A] text-white rounded-md text-[9px] font-black uppercase">Cover</span>
+                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-[#A8636D] text-white rounded-md text-[9px] font-black uppercase">Cover</span>
               )}
               {showCover && idx > 0 && (
                 <button
                   type="button"
                   onClick={() => onChange([src, ...images.filter((_, i) => i !== idx)])}
                   title="Make cover photo"
-                  className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-white/90 text-[#18181B] rounded-md text-[9px] font-black uppercase opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-white/90 text-[#111012] rounded-md text-[9px] font-black uppercase opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   Cover
                 </button>
@@ -64,7 +64,7 @@ export function ImageListField({
                 type="button"
                 onClick={() => onChange(images.filter((_, i) => i !== idx))}
                 aria-label={`Remove photo ${idx + 1}`}
-                className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white border border-[#E7E5E4] text-red-500 text-[11px] font-black shadow-sm hover:bg-red-50"
+                className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white border border-[#EBE4E2] text-red-500 text-[11px] font-black shadow-sm hover:bg-red-50"
               >
                 ✕
               </button>
@@ -85,19 +85,19 @@ export function ImageListField({
           }}
           placeholder="https://images.unsplash.com/photo-..."
           aria-label={`${label} URL`}
-          className="flex-1 px-6 py-3.5 bg-[#F5F5F3] border border-[#E7E5E4] rounded-full text-[14px] text-[#18181B] focus:outline-none focus:bg-white focus:border-[#FF6B4A] transition-all font-semibold"
+          className="flex-1 px-6 py-3.5 bg-[#F7F4F3] border border-[#EBE4E2] rounded-full text-[14px] text-[#111012] focus:outline-none focus:bg-white focus:border-[#A8636D] transition-all font-semibold"
         />
         <button
           type="button"
           onClick={addUrl}
-          className="px-5 py-3 bg-[#F5F5F3] hover:bg-[#FFF0EB] text-[#FF6B4A] border border-[#E7E5E4] rounded-full text-[13px] font-extrabold transition-all"
+          className="px-5 py-3 bg-[#F7F4F3] hover:bg-[#F7ECEA] text-[#A8636D] border border-[#EBE4E2] rounded-full text-[13px] font-extrabold transition-all"
         >
           Add URL
         </button>
         <button
           type="button"
           onClick={() => fileInput.current?.click()}
-          className="px-5 py-3 bg-white hover:bg-[#F5F5F3] text-[#18181B] border border-[#E7E5E4] rounded-full text-[13px] font-extrabold transition-all"
+          className="px-5 py-3 bg-white hover:bg-[#F7F4F3] text-[#111012] border border-[#EBE4E2] rounded-full text-[13px] font-extrabold transition-all"
         >
           Upload Photos
         </button>

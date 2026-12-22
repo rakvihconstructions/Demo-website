@@ -805,7 +805,7 @@ function SiteFooter() {
         </div>
         <div className="mt-10 pt-5 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-3 text-[12px] text-[#71717A]">
           <p>© {YEAR} {storeInfo.name}.{storeInfo.footerNote && ` ${storeInfo.footerNote}`}</p>
-          <p>Designed and Powered by <a href="https://www.rakvih.in" target="_blank" rel="noopener noreferrer" className="font-bold text-[#FACC15] hover:text-[#FDE047] hover:underline underline-offset-2">Rakvih</a></p>
+          <p>Designed and Powered by <a href="https://www.rakvih.in" target="_blank" rel="noopener noreferrer" className="font-bold text-[var(--st-accent-light)] hover:text-white hover:underline underline-offset-2">Rakvih</a></p>
         </div>
       </div>
     </footer>
@@ -962,6 +962,7 @@ export default function JewelleryStoreWebsite() {
       style={{ ...themeVars(theme.colors), ...layoutVars(look), fontFamily: 'var(--st-font-body), -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', colorScheme: 'light' }}
     >
       <style>{STORE_CSS}</style>
+      {theme.layout === 'signature' && <span aria-hidden="true" className="scroll-progress" />}
       <a href="#store-main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:px-4 focus:py-2 focus:bg-[var(--st-ink)] focus:text-white">Skip to content</a>
       <AnnouncementBar />
       <SiteHeader page={page} params={params} />
